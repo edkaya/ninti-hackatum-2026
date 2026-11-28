@@ -56,7 +56,7 @@ When one is decided, move it into the Decisions table and add any env vars (e.g.
 | Gate Engine | Ege Dogu Kaya | `apps/api/src/gate/` | [gate-engine](modules/gate-engine.md) |
 | Live Coach (add-on) | Ege Dogu Kaya | `apps/api/src/coach/` | TBD |
 | Case Engine | Burak Ayaz | `apps/api/src/case/` | TBD |
-| Realtime 3D Avatar | Burak Ayaz | `apps/web/src/app/core/` (avatar), `apps/web/src/assets/` | TBD |
+| Realtime 3D Avatar | Burak Ayaz | `apps/web/src/app/core/avatar/`, `apps/web/public/avatars/` | [realtime-avatar](modules/realtime-avatar.md) |
 | Feedback Engine | Burak Ayaz | `apps/api/src/feedback/` | TBD |
 | Angular screens / app shell | TBD | `apps/web/src/app/features/` | TBD |
 | Evaluation + Inspector view | TBD | `data/evals/` | TBD |

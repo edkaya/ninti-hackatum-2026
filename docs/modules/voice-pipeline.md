@@ -56,7 +56,7 @@ Backend paths are relative to `apps/api/src/realtime/`.
 | Supervisor mode: `recall` and `wait_for_user` tools, plus a stub supervisor that matches the Avelios surface answers by keyword (stand-in for the Gate Engine) | `supervisor/` |
 | Supervisor mode: word-based interruption and reply latency | `turns/interruption-guard.ts` |
 | Browser: mic, audio-only `RTCPeerConnection`, playback, `remoteStream` signal for the avatar | `apps/web/src/app/core/realtime/realtime-call.ts` |
-| "Knock and enter" page | `apps/web/src/app/features/interview/` |
+| Consultation room with a [lip-synced avatar](realtime-avatar.md) and call controls | `apps/web/src/app/features/interview/` |
 
 The greeting is requested by the browser once its peer connection reports `connected`, so it isn't spoken into a half-open connection. It is spoken with turn detection **off** (`turns/greeting-guard.ts`); once it has played, the input buffer is cleared and turn detection switched back on. Early in a WebRTC call echo cancellation hasn't adapted, and the greeting would otherwise trigger a reply to itself.
 

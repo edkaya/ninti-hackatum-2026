@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, viewChild } from '@angular/core';
+import { RealtimeAvatar } from '../../core/avatar/realtime-avatar/realtime-avatar';
 import { type CallStatus, RealtimeCall } from '../../core/realtime/realtime-call';
 
 const statusLabels: Record<CallStatus, string> = {
@@ -11,12 +12,21 @@ const statusLabels: Record<CallStatus, string> = {
 
 @Component({
   selector: 'app-interview',
+  imports: [RealtimeAvatar],
   templateUrl: './interview.html',
   styleUrl: './interview.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Interview {
+  private readonly avatar = viewChild.required(RealtimeAvatar);
   protected readonly call = inject(RealtimeCall);
   protected readonly statusLabel = computed(() => statusLabels[this.call.status()]);
-  protected readonly inCall = computed(() => ['connecting', 'connected'].includes(this.call.status()));
+  protected readonly inCall = computed(() =>
+    ['connecting', 'connected'].includes(this.call.status()),
+  );
+
+  protected start(): void {
+    this.avatar().resumeAudio();
+    void this.call.start();
+  }
 }
