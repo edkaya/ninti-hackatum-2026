@@ -28,6 +28,7 @@ Cross-cutting choices and why. Agents: don't reverse one of these without the us
 | The prompt composer is plain code, no LLM | It sits on the critical path, where latency matters | LLM-written per-turn instructions |
 | The verifier runs off the critical path | Latency | Verifying before audio starts |
 | Voice uses the OpenAI Realtime API directly (WebRTC + sideband WebSocket), not LangChain | LangChain is used for text-LLM workflows only | Routing voice through LangChain |
+| The backend controls the Realtime session with the OpenAI Agents SDK (`@openai/agents-realtime`, pinned to an exact version): a server `RealtimeSession` attached by `callId`, with gated replies sent through `session.transport.sendEvent({ type: 'response.create' })`. Our ledger stays the source of truth; the SDK's own history is not relied on. | Maintained by OpenAI; its `realtime-server-controlled` example matches our connection shape | A raw `ws` client (same control, less code, but we'd own all the plumbing) |
 | A long-lived NestJS server (Railway, future) | WebSocket sessions; no serverless cold starts | Serverless functions |
 | Avatar uses TalkingHead + HeadAudio | Lip sync is driven by the audio stream | TBD |
 | npm workspaces monorepo with `packages/shared` contracts | One set of types for api and web | TBD |

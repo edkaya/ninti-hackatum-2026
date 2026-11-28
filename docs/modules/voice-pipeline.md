@@ -2,7 +2,7 @@
 
 **Owner:** Ege Dogu Kaya · **Code:** `apps/api/src/realtime/`, `apps/web/src/app/core/` (realtime service)
 
-Connects the browser to OpenAI GPT Realtime over WebRTC. The backend joins the same session through a sideband WebSocket so it can steer it. Voice traffic does **not** go through LangChain. Use the OpenAI SDK or a raw WebSocket.
+Connects the browser to OpenAI GPT Realtime over WebRTC. The backend joins the same session through a sideband WebSocket so it can steer it. Voice traffic does **not** go through LangChain. The backend side uses the OpenAI Agents SDK (`@openai/agents-realtime`, pinned); see Decisions in [architecture](../architecture.md). Planned rework of the connection flow: [plan 0001](../plans/0001-realtime-voice-integration.md).
 
 ## Turn loop
 1. **Connect.** The student clicks "Knock and enter". The browser resumes its audio context (this needs a user gesture), gets the microphone with echo cancellation on, requests an ephemeral token from the backend, and opens a WebRTC connection to GPT Realtime. It sends the call ID that OpenAI returns to the backend, which joins via the sideband WebSocket.
