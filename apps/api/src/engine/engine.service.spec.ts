@@ -56,6 +56,21 @@ async function startPatient() {
 }
 
 describe('EngineService (engine + gate, fixture case)', () => {
+  it('retains feedback evidence beyond the routing window until the session ends', async () => {
+    const { engine, ask } = await startPatient();
+    for (let turn = 0; turn < 6; turn++) {
+      await ask('Do you smoke?');
+      engine.patientSaid('session-1', 'Patient answer');
+    }
+    const evidence = engine.feedbackEvidence('session-1');
+    expect(evidence?.transcript).toHaveLength(12);
+    expect(evidence?.decisions).toHaveLength(6);
+    expect(evidence?.assessments).toHaveLength(6);
+    engine.end('session-1');
+    expect(engine.feedbackEvidence('session-1')).toBeUndefined();
+    expect(evidence?.transcript).toHaveLength(12);
+  });
+
   it('reveals a staged fact one stage per question and remembers what was said', async () => {
     const { ask } = await startPatient();
 

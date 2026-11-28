@@ -49,7 +49,7 @@
           </div>
           <div hlmTabsContent="notes" class="tab-panel notes-panel">
             <label class="sr-only" for="interview-notes">Your interview notes</label>
-            <textarea hlmTextarea id="interview-notes" [ngModel]="attempt.notes"
+            <textarea hlmTextarea id="interview-notes" maxlength="20000" [ngModel]="attempt.notes"
                       (ngModelChange)="setNotes($event)" placeholder="Record what the patient tells you…"></textarea>
             <p class="micro-label">Your notes appear in the review</p>
           </div>

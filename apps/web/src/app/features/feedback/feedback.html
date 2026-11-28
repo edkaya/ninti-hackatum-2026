@@ -13,8 +13,103 @@
       </dl>
     </header>
 
+
+    @if (review.attempt.feedback; as feedback) {
+      @let coverage = feedback.coverage;
+      @let partial = coverage.revealed - coverage.fullyRevealed;
+      @let hidden = coverage.total - coverage.revealed;
+      <section class="panel coverage" aria-labelledby="coverage-heading">
+        <div class="coverage-head">
+          <div>
+            <h2 id="coverage-heading">Case facts reached</h2>
+            <p class="coverage-count tabular">
+              <strong>{{ coverage.revealed }}</strong><span> / {{ coverage.total }}</span>
+            </p>
+          </div>
+          @if (coverage.weightedPercent !== null) {
+            <div class="coverage-weight">
+              <strong class="tabular">{{ coverage.weightedPercent }}%</strong>
+              <span>Weighted coverage</span>
+            </div>
+          }
+        </div>
+        @if (coverage.total > 0) {
+          <div class="coverage-bar" aria-hidden="true">
+            <span class="fully" [style.flex-grow]="coverage.fullyRevealed"></span>
+            <span class="partial" [style.flex-grow]="partial"></span>
+            <span class="hidden" [style.flex-grow]="hidden"></span>
+          </div>
+          <dl class="coverage-legend">
+            <div class="fully"><dt>Fully revealed</dt><dd class="tabular">{{ coverage.fullyRevealed }}</dd></div>
+            <div class="partial"><dt>Partly revealed</dt><dd class="tabular">{{ partial }}</dd></div>
+            <div class="hidden"><dt>Stayed hidden</dt><dd class="tabular">{{ hidden }}</dd></div>
+          </dl>
+        } @else {
+          <p class="muted">No scored facts were defined for this case.</p>
+        }
+        <p class="coverage-caption">Coverage reflects what the gate allowed the patient to say.</p>
+      </section>
+    }
+
     <div class="review-grid">
       <article class="panel review">
+        <section class="assessment" aria-labelledby="assessment-heading">
+          <h2 id="assessment-heading">Interview assessment</h2>
+          @if (review.attempt.feedback; as feedback) {
+            <dl class="assessment-results">
+              <div><dt>Question precision</dt><dd>{{ precisionLabels[feedback.precision] }}</dd></div>
+              <div>
+                <dt>Diagnosis</dt>
+                <dd>{{ diagnosisLabels[feedback.diagnosis.outcome] }}</dd>
+                @if (feedback.diagnosis.expected; as expected) {
+                  <dd class="muted">Expected: {{ expected }}</dd>
+                }
+              </div>
+            </dl>
+            <h3>Revealed and missed information</h3>
+            <ul class="feedback-facts">
+              @for (fact of feedback.facts; track fact.id) {
+                <li class="fact-card" [attr.data-status]="fact.status">
+                  <div class="fact-heading">
+                    <strong>{{ fact.text }}</strong>
+                    <span class="fact-status">{{ factLabels[fact.status] }}</span>
+                  </div>
+                  @if (fact.critical) {
+                    <p class="muted">Key finding</p>
+                  }
+                  @if (fact.released.length) {
+                    <p><strong>Released:</strong> {{ fact.released.join(' ') }}</p>
+                  }
+                  @if (fact.remaining.length) {
+                    <p><strong>Missed:</strong> {{ fact.remaining.join(' ') }}</p>
+                  }
+                  @if (fact.askedButWithheld && fact.status !== 'revealed') {
+                    <p class="muted">You asked about this, but the patient held back.</p>
+                  }
+                  @if (fact.suggestedQuestion; as question) {
+                    <p class="quote">Try asking: “{{ question }}”</p>
+                  }
+                </li>
+              } @empty {
+                <li>No scored facts were defined for this case.</li>
+              }
+            </ul>
+            <details>
+              <summary>Conversation transcript</summary>
+              <ol class="feedback-transcript">
+                @for (turn of feedback.transcript; track $index) {
+                  <li><strong>{{ turn.speaker === 'student' ? 'Student' : 'Patient' }}</strong> {{ turn.text }}</li>
+                } @empty {
+                  <li>No transcript was captured.</li>
+                }
+              </ol>
+            </details>
+          } @else if (review.attempt.feedback === null) {
+            <p role="status" class="muted">Automated feedback is unavailable. Your notes and marked topics are below.</p>
+          } @else {
+            <p role="status" class="muted">Preparing feedback…</p>
+          }
+        </section>
         <section aria-labelledby="covered-heading">
           <h2 id="covered-heading" class="micro-label">Topics you marked</h2>
           @if (review.covered.length) {

@@ -15,3 +15,4 @@ export type * from './personality-preview.js';
 export type * from './match-scores.js';
 export type * from './case-history.js';
 export type * from './case-plan.js';
+export type * from './interview-feedback.js';

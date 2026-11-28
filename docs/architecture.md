@@ -64,7 +64,7 @@ When one is decided, move it into the Decisions table and add any env vars (e.g.
 | Live Coach (add-on) | Ege Dogu Kaya | `apps/api/src/coach/` | TBD |
 | Case Engine | Burak Ayaz | `apps/api/src/case-engine/` | [case-engine](modules/case-engine.md) |
 | Realtime 3D Avatar | Burak Ayaz | `apps/web/src/app/core/avatar/`, `apps/web/public/avatars/` | [realtime-avatar](modules/realtime-avatar.md) |
-| Feedback Engine | Burak Ayaz | `apps/api/src/feedback/` | TBD |
+| Feedback Engine | Burak Ayaz | `apps/api/src/feedback/` | [feedback-engine](modules/feedback-engine.md) |
 | Angular screens / app shell | TBD | `apps/web/src/app/features/` | [frontend](modules/frontend.md) |
 | Evaluation + Inspector view | TBD | `data/evals/` | TBD |
 

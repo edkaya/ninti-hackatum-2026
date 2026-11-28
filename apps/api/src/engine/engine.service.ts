@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import type { AvatarName, CaseSheet, MatchScores, Mood, PatientSummary, PersonalityId, SessionState, TurnAssessment } from '@ninti/shared';
 import { avatarVoice } from '../avatars/avatar-profiles.js';
 import { AppConfig } from '../config/app-config.js';
+import type { FeedbackEvidence } from '../feedback/feedback-evidence.js';
 import { GateService } from '../gate/gate.service.js';
 import { CaseEngineService } from '../case-engine/case-engine.service.js';
 import { EncounterError, resolveEncounter, type EncounterChoice } from './encounter/resolve-encounter.js';
@@ -35,6 +36,9 @@ export interface MoodChange {
 interface PatientSession {
   caseSheet: CaseSheet;
   personality: PersonalityProfile;
+  transcript: FeedbackEvidence['transcript'];
+  decisions: FeedbackEvidence['decisions'];
+  assessments: FeedbackEvidence['assessments'];
   state: SessionState;
   latestTranscript: StudentTranscript | null;
   previousRecallAt: number;
@@ -91,6 +95,9 @@ export class EngineService {
       caseSheet,
       personality: encounter.personality,
       state,
+      transcript: [],
+      decisions: [],
+      assessments: [],
       latestTranscript: null,
       previousRecallAt: 0,
       routedTurns: [],
@@ -121,13 +128,16 @@ export class EngineService {
   studentSaid(sessionId: string, text: string): null {
     const session = this.sessions.get(sessionId);
     if (!session || !text.trim()) return null;
+    session.transcript.push({ speaker: 'student', text });
     session.latestTranscript = { text, at: performance.now() };
     session.transcriptWaiters.splice(0).forEach((resolve) => resolve());
     const route = this.router
       .route(session.caseSheet, session.routedTurns, text, undefined, Object.keys(session.state.factStages))
       .then((result) => {
         // Without the router, fall back to the rule-based signals.
-        this.applyManner(sessionId, result ? this.gate.assessSignals(session.state, result.signals) : this.gate.assess(session.state, { text }));
+        const assessment = result ? this.gate.assessSignals(session.state, result.signals) : this.gate.assess(session.state, { text });
+        session.assessments.push({ text, assessment });
+        this.applyManner(sessionId, assessment);
         return result;
       });
     session.earlyRoute = { student: text, result: route };
@@ -149,6 +159,21 @@ export class EngineService {
 
   mood(sessionId: string): Mood | null {
     return this.sessions.get(sessionId)?.state.mood ?? null;
+  }
+
+  patientSaid(sessionId: string, text: string): void {
+    if (text.trim()) this.sessions.get(sessionId)?.transcript.push({ speaker: 'patient', text });
+  }
+
+  feedbackEvidence(sessionId: string): FeedbackEvidence | undefined {
+    const session = this.sessions.get(sessionId);
+    if (!session) return;
+    return {
+      caseSheet: session.caseSheet,
+      transcript: [...session.transcript],
+      decisions: [...session.decisions],
+      assessments: [...session.assessments],
+    };
   }
 
   end(sessionId: string): void {
@@ -180,6 +205,7 @@ export class EngineService {
       : ((await this.router.route(session.caseSheet, session.routedTurns, student, toolQuestion, told)) ?? early);
     const scores = routed?.scores;
     const decision = this.gate.decide(session.caseSheet, session.state, { text: utterance.text, scores });
+    session.decisions.push({ question: utterance.text, decision });
     session.state = applyDecision(session.state, session.caseSheet, decision);
     session.routedTurns = [...session.routedTurns, { student, patientSaid: decision.facts.map((fact) => fact.lay).join(' ') }].slice(-4);
     const envelope = recallEnvelope(session.caseSheet, session.state, decision);

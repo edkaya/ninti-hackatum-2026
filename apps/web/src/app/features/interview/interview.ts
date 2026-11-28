@@ -69,7 +69,7 @@ export class Interview {
     this.destroyRef.onDestroy(() => clearInterval(clock));
     effect(() => {
       if (!this.activeAttempt()) {
-        if (this.inCall()) untracked(() => void this.call.end());
+        if (!this.finishing && this.inCall()) untracked(() => void this.call.end());
         return;
       }
       if (this.call.status() === 'connected') this.attempts.start();
@@ -97,9 +97,14 @@ export class Interview {
   }
 
   protected finish(): void {
+    if (this.finishing) return;
     this.finishing = true;
-    this.attempts.finish();
-    void this.call.end();
+    const attempt = this.attempts.finish();
+    if (attempt) {
+      void this.call.finish(attempt.notes).then((report) => this.attempts.setFeedback(attempt, report));
+    } else {
+      void this.call.end();
+    }
     void this.router.navigate(['/feedback']);
   }
 }

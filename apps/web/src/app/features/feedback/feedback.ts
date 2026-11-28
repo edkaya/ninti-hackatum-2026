@@ -29,6 +29,26 @@ export class Feedback {
     };
   });
 
+  protected readonly precisionLabels = {
+    precise: 'Precise',
+    mixed: 'Mixed precision',
+    unfocused: 'Unfocused',
+    insufficient: 'Too few questions to assess',
+    unavailable: 'Assessment unavailable',
+  };
+  protected readonly diagnosisLabels = {
+    identified: 'Identified',
+    considered: 'Considered as a possibility',
+    incorrect: 'A different diagnosis was concluded',
+    'not-stated': 'No matching diagnosis stated',
+    unavailable: 'Assessment unavailable',
+  };
+  protected readonly factLabels = {
+    revealed: 'Revealed',
+    partial: 'Partly revealed',
+    hidden: 'Stayed hidden',
+  };
+
   protected readonly total = interviewTopics.length;
   protected readonly portraitUrl = avatarPortraitUrl;
   /** Same case, different behaviour: the quickest way to see that personality changes the patient, not the facts. */

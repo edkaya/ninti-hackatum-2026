@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
-import type { AvatarName, Mood, MoodEvent, PersonalityId, RealtimeCallAnswer, RealtimeCallOffer } from '@ninti/shared';
+import type { AvatarName, InterviewFeedback, Mood, MoodEvent, PersonalityId, RealtimeCallAnswer, RealtimeCallOffer } from '@ninti/shared';
 import { firstValueFrom } from 'rxjs';
 
 export type CallStatus = 'idle' | 'connecting' | 'connected' | 'ended' | 'error';
@@ -84,6 +84,27 @@ export class RealtimeCall {
     const muted = !this.muted();
     for (const track of this.microphone.getAudioTracks()) track.enabled = !muted;
     this.muted.set(muted);
+  }
+
+  async finish(notes: string): Promise<InterviewFeedback | null> {
+    const sessionId = this.sessionId;
+    if (!sessionId) {
+      await this.end();
+      return null;
+    }
+    this.attempt++;
+    for (const track of this.microphone?.getAudioTracks() ?? []) track.enabled = false;
+    try {
+      return await firstValueFrom(
+        this.http.post<InterviewFeedback>(`/api/realtime/calls/${sessionId}/finish`, { notes }),
+      );
+    } catch {
+      await this.release(sessionId);
+      return null;
+    } finally {
+      this.teardown();
+      this.status.set('ended');
+    }
   }
 
   async end(): Promise<void> {

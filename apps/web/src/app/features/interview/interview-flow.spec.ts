@@ -40,6 +40,16 @@ describe('interview flow', () => {
       muted: signal(false),
       start: vi.fn(() => status.set('connected')),
       end: vi.fn(() => status.set('ended')),
+      finish: vi.fn(async () => {
+        status.set('ended');
+        return {
+          coverage: { revealed: 1, fullyRevealed: 0, total: 1, weightedPercent: 50 },
+          facts: [{ id: 'fact', category: 'hpi', text: 'Example clue', status: 'partial', released: ['First clue'], remaining: ['Deeper clue'], askedButWithheld: true, critical: true }],
+          precision: 'mixed',
+          diagnosis: { expected: 'Example diagnosis', outcome: 'considered' },
+          transcript: [{ speaker: 'student', text: 'What brought you in?' }],
+        };
+      }),
     };
 
     TestBed.configureTestingModule({
@@ -110,11 +120,20 @@ describe('interview flow', () => {
     await settle();
 
     await click('End interview');
-    expect(call.end).toHaveBeenCalledOnce();
+    expect(call.finish).toHaveBeenCalledExactlyOnceWith('Ask about daily activities.');
+    expect(call.end).not.toHaveBeenCalled();
     expect(router.url).toBe('/feedback');
     expect(harness.routeNativeElement!.querySelector('.covered-list')?.textContent).toContain('Opening and main concern');
     expect(harness.routeNativeElement!.querySelector('.saved-notes')?.textContent).toContain('Ask about daily activities.');
 
+    const coverage = harness.routeNativeElement!.querySelector('.coverage');
+    expect(coverage?.querySelector('.coverage-count')?.textContent).toContain('1 / 1');
+    expect(coverage?.querySelector('.coverage-weight')?.textContent).toContain('50%');
+    expect(coverage?.querySelector('.coverage-legend .partial dd')?.textContent).toBe('1');
+    const assessment = harness.routeNativeElement!.querySelector('.assessment');
+    expect(assessment?.textContent).toContain('Mixed precision');
+    expect(assessment?.textContent).toContain('Example diagnosis');
+    expect(assessment?.textContent).toContain('Deeper clue');
     const retry = harness.routeNativeElement!.querySelector('a[href="/consultation/test"]');
     expect(retry?.textContent).toContain('Try again');
     await harness.navigateByUrl('/consultation/test');

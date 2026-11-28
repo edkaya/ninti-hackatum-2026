@@ -7,6 +7,7 @@ Change a contract only with the agreement of both owners.
 | Contract | From → To | Fields |
 |---|---|---|
 | `RealtimeCallOffer` | Web → API (`POST /api/realtime/calls`) | `offerSdp`: the browser's audio-only SDP offer. Optional `caseId` selects a catalog case. Omission uses the configured patient. The optional `avatar` field overrides voice resolution. The practice UI uses the case persona's voice. |
+| `InterviewFeedback` | API → Web (`POST /api/realtime/calls/:sessionId/finish`) | Submit student notes. The route closes the call and returns question precision, diagnosis outcome, stage coverage, and the captured transcript. |
 | `RealtimeCallAnswer` | API → Web | `sessionId` (our UUID; never the OpenAI call ID), `answerSdp` |
 | `CreateCaseRequest` | Web → API (`POST /api/cases`) | Name, age in years, sex, reason for visit, hidden diagnosis, avatar, `personalityId?`, and `history: CaseHistory` (an overview in plain text: presenting complaint (required), other symptoms, past history, medication, allergies, social and family history, does-not-have, patient's own view). The planner turns it into the interview sheet in the background. Returns `PatientSummary`. |
 | Case deletion | Web → API (`DELETE /api/cases/:caseId`) | Removes a catalog case from future reads and consultations. Returns 204. |

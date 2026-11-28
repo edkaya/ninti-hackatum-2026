@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { BadRequestException, Injectable, Logger, NotFoundException, type OnModuleDestroy } from '@nestjs/common';
 import { RealtimeAgent, RealtimeSession, type TransportEvent } from '@openai/agents-realtime';
-import type { AvatarName, MoodEvent, PersonalityId, RealtimeCallAnswer } from '@ninti/shared';
+import type { AvatarName, InterviewFeedback, MoodEvent, PersonalityId, RealtimeCallAnswer } from '@ninti/shared';
 import { BehaviorSubject, type Observable } from 'rxjs';
 import { AppConfig } from '../config/app-config.js';
 import { EngineService, type MoodChange, type PatientAgentConfig } from '../engine/engine.service.js';
+import { FeedbackService } from '../feedback/feedback.service.js';
 import { OpenAiCallsClient } from './clients/openai-calls.client.js';
 import { SidebandTransport } from './clients/sideband-transport.js';
 import { assertAudioOnlySdp, SdpPolicyError } from './sdp/sdp-policy.js';
@@ -32,6 +33,7 @@ export class RealtimeService implements OnModuleDestroy {
     private readonly config: AppConfig,
     private readonly openaiCalls: OpenAiCallsClient,
     private readonly engine: EngineService,
+    private readonly feedback: FeedbackService,
   ) {}
 
   async startCall(
@@ -80,6 +82,15 @@ export class RealtimeService implements OnModuleDestroy {
   /** The patient's mood for the avatar: the current one first, then every change. Ends with the call. */
   moodEvents(sessionId: string): Observable<MoodEvent> {
     return this.activeCall(sessionId).moods.asObservable();
+  }
+
+  async finishCall(sessionId: string, notes: string): Promise<InterviewFeedback> {
+    this.activeCall(sessionId);
+    const evidence = this.engine.feedbackEvidence(sessionId);
+    if (!evidence) throw new NotFoundException('Interview evidence is unavailable.');
+    const closing = this.endCall(sessionId);
+    const [report] = await Promise.all([this.feedback.evaluate(evidence, notes), closing]);
+    return report;
   }
 
   async endCall(sessionId: string): Promise<void> {
@@ -145,6 +156,8 @@ export class RealtimeService implements OnModuleDestroy {
     session.on('transport_event', (event) => {
       if (event.type === 'conversation.item.input_audio_transcription.completed' && typeof event.transcript === 'string') {
         this.engine.studentSaid(sessionId, event.transcript);
+      } else if (event.type === 'response.output_audio_transcript.done' && typeof event.transcript === 'string') {
+        this.engine.patientSaid(sessionId, event.transcript);
       }
     });
     attachInterruptionGuard(session, {

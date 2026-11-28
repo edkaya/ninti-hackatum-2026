@@ -58,3 +58,5 @@ Measured 2026-11-28 (headset, supervisor mode): first audio 360–460 ms after t
 
 ## Open questions
 - Text fallback for a loud room: TBD
+
+The interview finish endpoint snapshots the student and patient transcript events and gate decisions received so far, ends the call, and returns a [feedback report](feedback-engine.md). The post-interview Decisions request runs outside the live reply path.

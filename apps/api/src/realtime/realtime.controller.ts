@@ -1,6 +1,7 @@
-import { Body, Controller, Delete, HttpCode, type MessageEvent, Param, ParseUUIDPipe, Post, Sse } from '@nestjs/common';
-import type { RealtimeCallAnswer } from '@ninti/shared';
+import { Body, Controller, Delete, Header, HttpCode, type MessageEvent, Param, ParseUUIDPipe, Post, Sse } from '@nestjs/common';
+import type { InterviewFeedback, RealtimeCallAnswer } from '@ninti/shared';
 import { map, type Observable } from 'rxjs';
+import { FinishInterviewDto } from '../feedback/dto/finish-interview.dto.js';
 import { RealtimeCallOfferDto } from './dto/realtime-call-offer.dto.js';
 import { RealtimeService } from './realtime.service.js';
 
@@ -22,6 +23,13 @@ export class RealtimeController {
   @Sse(':sessionId/events')
   events(@Param('sessionId', ParseUUIDPipe) sessionId: string): Observable<MessageEvent> {
     return this.realtime.moodEvents(sessionId).pipe(map((event) => ({ data: event })));
+  }
+
+  @Post(':sessionId/finish')
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  finish(@Param('sessionId', ParseUUIDPipe) sessionId: string, @Body() input: FinishInterviewDto): Promise<InterviewFeedback> {
+    return this.realtime.finishCall(sessionId, input.notes);
   }
 
   @Delete(':sessionId')

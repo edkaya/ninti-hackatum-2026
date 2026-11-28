@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import type { AvatarName, PatientSummary, PersonalitySummary } from '@ninti/shared';
+import type { AvatarName, InterviewFeedback, PatientSummary, PersonalitySummary } from '@ninti/shared';
 import type { InterviewTopicId } from './interview-topics';
 
 interface Attempt {
@@ -13,6 +13,7 @@ interface Attempt {
   topics: readonly InterviewTopicId[];
   startedAt: number | null;
   finishedAt: number | null;
+  feedback?: InterviewFeedback | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -46,10 +47,16 @@ export class InterviewAttempt {
     this.current.set({ ...current, topics });
   }
 
-  finish(): void {
+  finish(): Attempt | undefined {
     const current = this.current();
     if (!current || current.startedAt === null || current.finishedAt !== null) return;
-    this.current.set({ ...current, finishedAt: Date.now() });
+    const completed = { ...current, finishedAt: Date.now() };
+    this.current.set(completed);
+    return completed;
+  }
+
+  setFeedback(attempt: Attempt, feedback: InterviewFeedback | null): void {
+    if (this.current() === attempt) this.current.set({ ...attempt, feedback });
   }
 
   abandon(): void {
