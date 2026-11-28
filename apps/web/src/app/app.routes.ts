@@ -4,7 +4,13 @@ const doorNote = () => import('./features/door-note/door-note').then((module) =>
 const interview = () => import('./features/interview/interview').then((module) => module.Interview);
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'cases' },
+  { path: '', pathMatch: 'full', redirectTo: 'homepage' },
+  {
+    path: 'homepage',
+    title: 'Ninti · Virtual Interview Patient',
+    data: { crumb: 'Home', fullScreen: true },
+    loadComponent: () => import('./features/homepage/homepage').then((module) => module.Homepage),
+  },
   {
     path: 'cases',
     title: 'Cases · Ninti',

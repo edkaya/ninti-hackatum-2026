@@ -9,6 +9,7 @@ import { filter, map } from 'rxjs';
 import { viewportMatches } from './core/layout/viewport-matches';
 
 interface RouteInfo {
+  fullScreen: boolean;
   phase: number | undefined;
   crumb: string | null;
   caseId: string | null;
@@ -35,12 +36,14 @@ export class App {
       const phase: unknown = child?.data['phase'];
       const crumb: unknown = child?.data['crumb'];
       return {
+        fullScreen: child?.data['fullScreen'] === true,
         phase: typeof phase === 'number' ? phase : undefined,
         crumb: typeof crumb === 'string' ? crumb : null,
         caseId: child?.paramMap.get('caseId') ?? null,
       };
     }),
-  ), { initialValue: { phase: undefined, crumb: null, caseId: null } satisfies RouteInfo });
+  ), { initialValue: { fullScreen: false, phase: undefined, crumb: null, caseId: null } satisfies RouteInfo });
+  protected readonly fullScreen = computed(() => this.route().fullScreen);
   protected readonly phase = computed(() => this.route().phase);
   /** The interview is a focus mode: the sidebar shrinks to its icon rail there, whatever the student chose elsewhere. */
   private readonly focusOverride = signal<boolean | null>(null);
