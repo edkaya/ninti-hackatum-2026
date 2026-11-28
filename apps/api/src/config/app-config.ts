@@ -11,7 +11,6 @@ type ReasoningEffort = 'minimal' | 'low' | 'medium' | 'high';
 type TurnEagerness = 'low' | 'medium' | 'high' | 'auto';
 type NoiseReduction = 'near_field' | 'far_field' | 'off';
 type TranscriptionDelay = 'minimal' | 'low' | 'medium' | 'high' | 'xhigh';
-export type TurnMode = 'gated' | 'supervisor';
 export type TurnDetectionType = 'server_vad' | 'semantic_vad';
 export type BargeIn = 'server' | 'words';
 
@@ -46,9 +45,13 @@ function numberBetween(name: string, min: number, max: number, fallback: number)
 export class AppConfig {
   readonly port = Number(process.env.PORT ?? 3000);
   readonly openaiApiKey = required('OPENAI_API_KEY');
+  // Until the web app sends a case (plan 0003, task 6): which seed case and persona every call plays.
+  readonly patient = {
+    caseId: process.env.PATIENT_CASE_ID ?? 'avelios-fatigue',
+    personaId: process.env.PATIENT_PERSONA_ID ?? 'downplaying',
+  };
   readonly realtime = {
     model: process.env.OPENAI_REALTIME_MODEL ?? 'gpt-realtime-2.1-mini',
-    voice: process.env.OPENAI_REALTIME_VOICE ?? 'marin',
     // Streams partial transcripts while the student speaks, which interruptions rely on. `delay` only applies to it.
     transcriptionModel: process.env.OPENAI_TRANSCRIPTION_MODEL ?? 'gpt-realtime-whisper',
     transcriptionDelay: oneOf<TranscriptionDelay>('OPENAI_TRANSCRIPTION_DELAY', ['minimal', 'low', 'medium', 'high', 'xhigh'], 'minimal'),
@@ -66,7 +69,5 @@ export class AppConfig {
     // near_field for headsets, far_field for laptop or room microphones (OpenAI docs).
     noiseReduction: oneOf<NoiseReduction>('OPENAI_NOISE_REDUCTION', ['near_field', 'far_field', 'off'], 'far_field'),
     logEvents: process.env.REALTIME_LOG_EVENTS === 'true',
-    // gated: the backend triggers every reply. supervisor: the model replies itself and gets facts via `recall` (plan 0001 spike).
-    turnMode: oneOf<TurnMode>('TURN_MODE', ['gated', 'supervisor'], 'supervisor'),
   };
 }

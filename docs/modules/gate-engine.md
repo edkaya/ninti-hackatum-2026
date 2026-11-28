@@ -1,6 +1,6 @@
 # Gate Engine
 
-**Owner:** Ege Dogu Kaya · **Code:** `apps/api/src/gate/`
+**Owner:** Ege Dogu Kaya · **Code:** `apps/api/src/gate/` · **Status:** tracer gate built (`decision/decide.ts`): matches by word overlap with each fact's trigger questions, matches against both the student's transcript and the voice model's reading of the question (the `recall` argument), advances staged facts one stage per question, or jumps straight to a later stage when the question names its content (ASPE tier D, "withheld unless specifically asked"), at most 2 facts per turn, case fallback otherwise. Trust thresholds, question types and embedding matching are planned.
 
 The disclosure gate is a **pure function** with no audio and no side effects:
 
@@ -28,7 +28,7 @@ The gate enforces selective disclosure and consistency by construction rather th
    - question about something not in the case → pertinent negative or "not that I've noticed"
    - "Is it my heart?" → worry, nothing new revealed
    - jargon → confusion ("dysp-what?")
-5. **Return** a `GateDecision` with reasons. Full shape: TBD (brief truncated here; see [contracts](../contracts.md)).
+5. **Return** a `GateDecision` with reasons. Draft shape (from the [Patient Engine](patient-engine.md#the-recall-turn-critical-path) design): `{ facts: [{ factId, stage, lay }], fallback?, worry?, reasons }`. The gate reads `SessionState` (trust, fact stages) but never writes it; the Patient Engine applies the decision. Input facts follow the proposed `CaseSheet` ([case-engine](case-engine.md)).
 
 ## Testing
 Being pure, the gate is the easiest module to test. Write unit tests per rule and per edge case. Scripted conversations live in `data/evals/`.

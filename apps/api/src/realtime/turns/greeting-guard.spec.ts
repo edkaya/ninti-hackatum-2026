@@ -12,11 +12,11 @@ function setup() {
 }
 
 describe('speakGreeting', () => {
-  it('greets with turn detection off', () => {
+  it('greets with turn detection and tools off', () => {
     const { sent } = setup();
     expect(sent).toEqual([
       { type: 'session.update', session: { type: 'realtime', audio: { input: { turn_detection: null } } } },
-      { type: 'response.create', response: { instructions: 'Say hello.' } },
+      { type: 'response.create', response: { instructions: 'Say hello.', tool_choice: 'none' } },
     ]);
   });
 

@@ -7,7 +7,7 @@ A virtual patient that medical students talk to by voice to practise history-tak
 Built for the Avelios challenge at HackaTUM 2026: [docs/challenge.md](docs/challenge.md).
 
 ## Core invariant: do not break this
-**The voice model never sees the full case.** The server-side gate (`apps/api/src/gate/`) decides per turn which facts may be said. Only those facts reach the model: through `response.create` instructions in gated mode, or through `recall` tool results in supervisor mode (see `TURN_MODE` in `docs/modules/voice-pipeline.md`).
+**The voice model never sees the full case.** The server-side gate (`apps/api/src/gate/`) decides per turn which facts may be said. Only those facts reach the model, as the results of the `recall` tool that the Patient Engine (`apps/api/src/engine/`) handles. The session instructions hold the character, never case facts.
 - The gate is a **pure, deterministic function**: no I/O, no side effects. Keep it that way.
 - The prompt composer is **plain code, no LLM**.
 - The verifier runs **off the critical path**.

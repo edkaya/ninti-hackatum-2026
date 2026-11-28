@@ -1,5 +1,5 @@
 import type { TransportEvent } from '@openai/agents-realtime';
-import type { TurnLoopSession } from './turn-loop.js';
+import type { SessionPort } from './session-port.js';
 
 const restoreFallbackMs = 8000;
 
@@ -9,7 +9,7 @@ const restoreFallbackMs = 8000;
  * greeting leaks into the microphone and would otherwise trigger a reply to itself.
  */
 export function speakGreeting(
-  session: TurnLoopSession,
+  session: SessionPort,
   options: { instructions: string; turnDetection: Record<string, unknown>; onRestored?(): void },
 ): void {
   let restored = false;
@@ -42,5 +42,6 @@ export function speakGreeting(
     type: 'session.update',
     session: { type: 'realtime', audio: { input: { turn_detection: null } } },
   });
-  session.transport.sendEvent({ type: 'response.create', response: { instructions: options.instructions } });
+  // No tools: given the chance, the model invented the doctor's first question and called `recall` with it.
+  session.transport.sendEvent({ type: 'response.create', response: { instructions: options.instructions, tool_choice: 'none' } });
 }

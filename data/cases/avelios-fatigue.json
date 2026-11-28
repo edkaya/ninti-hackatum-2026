@@ -1,0 +1,194 @@
+{
+  "id": "avelios-fatigue",
+  "version": 1,
+  "status": "draft",
+  "source": {
+    "kind": "handwritten",
+    "author": "Ninti team",
+    "attribution": [
+      "Facts from the Avelios challenge example (docs/challenge.md)"
+    ]
+  },
+  "meta": {
+    "title": "Tired lately",
+    "learnerLevel": "preclinical",
+    "difficulty": 1,
+    "system": "cardiovascular",
+    "diagnosis": "TBD by case author",
+    "differentials": [],
+    "learningObjectives": [
+      "Elicit a downplayed presenting complaint",
+      "Uncover medication non-adherence",
+      "Quantify smoking history"
+    ],
+    "notes": "Engine tracer fixture (plan 0003). Contains only the Avelios example facts. Demographics and diagnosis are placeholders until a case author completes the case."
+  },
+  "doorNote": {
+    "name": "Alex Weber",
+    "age": 58,
+    "sex": "male",
+    "setting": "General practice, first visit",
+    "reasonForVisit": "Feeling tired"
+  },
+  "personas": [
+    {
+      "id": "downplaying",
+      "personality": "downplaying",
+      "speech": "terse",
+      "recall": "vague",
+      "affect": "friendly but brushes things off, slightly uneasy about being at the doctor's",
+      "voice": "cedar",
+      "ice": {
+        "ideas": "probably just stress at work",
+        "concerns": "does not want to make a fuss",
+        "expectations": "maybe some vitamins"
+      }
+    },
+    {
+      "id": "anxious",
+      "personality": "anxious",
+      "speech": "verbose",
+      "recall": "vague",
+      "affect": "worried, talks quickly, keeps apologising, asks whether it is serious",
+      "voice": "cedar",
+      "ice": {
+        "ideas": "something might be wrong with the heart",
+        "concerns": "afraid it is serious",
+        "expectations": "wants to be reassured"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "pc.tiredness",
+      "category": "opening",
+      "clinical": "Presents with fatigue",
+      "lay": [
+        "Just a bit tired lately, really."
+      ],
+      "disclosure": "opening",
+      "present": true,
+      "triggers": [
+        "What brings you in today?",
+        "How can I help you?",
+        "What seems to be the problem?",
+        "Why did you come to see me?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "hpi.exertional-chest-tightness",
+      "category": "hpi",
+      "subcategory": "character",
+      "clinical": "Chest tightness on exertion (climbing stairs) since Tuesday",
+      "lay": [
+        "Well… my chest gets a bit tight when I take the stairs.",
+        "It started on Tuesday, I think."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "triggers": [
+        "Do you have any chest pain?",
+        "Any tightness or pressure in your chest?",
+        "Does anything happen when you climb stairs or exercise?",
+        "Are you short of breath?",
+        "Is there anything else bothering you?",
+        "Can you tell me more about the tiredness?",
+        "When did it start?",
+        "Does it get worse when you walk or climb stairs?",
+        "Any pain or tightness when you exert yourself?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true,
+        "acceptedPhrasings": [
+          "chest pain",
+          "chest tightness",
+          "pressure in the chest",
+          "on exertion",
+          "stairs"
+        ]
+      }
+    },
+    {
+      "id": "med.bp-tablets",
+      "category": "medication",
+      "clinical": "Antihypertensive tablets, frequently missed doses",
+      "lay": [
+        "Nothing special.",
+        "Oh — well, I do have tablets for my blood pressure.",
+        "To be honest, I forget them quite often."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Are you taking any medication?",
+        "Do you take any tablets or pills?",
+        "Any regular medicines?",
+        "Do you take them every day?",
+        "How often do you take your tablets?",
+        "Do you take anything for your blood pressure?",
+        "Any tablets for blood pressure or your heart?",
+        "Do you ever forget to take them?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true,
+        "acceptedPhrasings": [
+          "medication",
+          "tablets",
+          "pills",
+          "medicines",
+          "adherence"
+        ]
+      }
+    },
+    {
+      "id": "social.smoking",
+      "category": "social",
+      "clinical": "Smoker, about 20 cigarettes a day for 30 years",
+      "lay": [
+        "Now and then.",
+        "Well… about a pack a day, if I'm honest.",
+        "For about thirty years now."
+      ],
+      "disclosure": "onTopic",
+      "minTrust": 0.4,
+      "present": true,
+      "triggers": [
+        "Do you smoke?",
+        "Any cigarettes or tobacco?",
+        "How much do you smoke?",
+        "How long have you been smoking?",
+        "Do you smoke cigarettes every day?"
+      ],
+      "checklist": {
+        "weight": 2,
+        "critical": true,
+        "acceptedPhrasings": [
+          "smoke",
+          "cigarettes",
+          "tobacco",
+          "pack years"
+        ]
+      }
+    }
+  ],
+  "fallbacks": {
+    "medicalNotInCase": "unsure",
+    "personalNotInCase": "improviseConsistent"
+  },
+  "communication": {
+    "iceToElicit": [
+      "ideas",
+      "concerns",
+      "expectations"
+    ],
+    "mustAskPatientQuestions": [
+      "Is it something serious?"
+    ]
+  }
+}

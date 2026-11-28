@@ -8,10 +8,11 @@ Change a contract only with the agreement of both owners.
 |---|---|---|
 | `RealtimeCallOffer` | Web → API (`POST /api/realtime/calls`) | `offerSdp`: the browser's audio-only SDP offer |
 | `RealtimeCallAnswer` | API → Web | `sessionId` (our UUID; never the OpenAI call ID), `answerSdp` |
-| `CaseSheet` | Case Engine → Gate / Patient Engine / Feedback | **Proposed** in [case-engine](modules/case-engine.md#case-model-proposal-to-be-agreed-with-ege-then-moved-to-packagesshared-and-docscontractsmd) (facts with fact ids, ASPE disclosure tiers, persona, fallbacks); not in `packages/shared` until Burak and Ege agree |
-| `GateDecision` | Gate → Patient Engine | TBD (allowed facts, mood, reasons) |
-| `MoodEvent` | Patient Engine → Avatar | TBD |
-| `CoverageEvent` | Patient Engine → Live Coach | TBD |
-| `SessionEvent` | Patient Engine → Feedback Engine | TBD |
+| `CaseSheet` | Case Engine → Gate / Patient Engine / Feedback | **Proposed** in [case-engine](modules/case-engine.md#case-model-proposal-to-be-agreed-with-ege-then-moved-to-packagesshared-and-docscontractsmd) (facts with fact ids, ASPE disclosure tiers, persona, fallbacks); not in `packages/shared` until Burak and Ege agree Draft types in `packages/shared/src/case-sheet.ts`. |
+| `GateDecision` | Gate → Patient Engine | **Proposed** in [patient-engine](modules/patient-engine.md#the-recall-turn-critical-path) Draft types in `packages/shared/src/gate-decision.ts`. |
+| `SessionState` | Patient Engine → Gate (read-only) | Draft types in `packages/shared/src/session-state.ts`; trust is never shown to the student during the interview |
+| `MoodEvent` | Patient Engine → Avatar | **Proposed** in [patient-engine](modules/patient-engine.md#events-proposals-agree-in-docscontractsmd-before-building); maps to TalkingHead moods |
+| `CoverageEvent` | Patient Engine → Live Coach | **Proposed** in [patient-engine](modules/patient-engine.md#events-proposals-agree-in-docscontractsmd-before-building) |
+| `SessionEvent` | Patient Engine → Feedback Engine | **Proposed** in [patient-engine](modules/patient-engine.md#events-proposals-agree-in-docscontractsmd-before-building) |
 
 The realtime call types are implemented. The others: TBD, pending section 6 of the project brief.

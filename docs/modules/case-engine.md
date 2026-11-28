@@ -1,6 +1,6 @@
 # Case Engine
 
-**Owner:** Burak Ayaz · **Code:** `apps/api/src/case/` · **Status:** Planned (design below; nothing built yet)
+**Owner:** Burak Ayaz · **Code:** `apps/api/src/case/` · **Status:** Planned. The draft `CaseSheet` types are in `packages/shared/src/case-sheet.ts`, and a first fixture case is in `data/cases/avelios-fatigue.json`, used by the Patient Engine tracer.
 
 Owns patient cases: their data model, authoring, generation, validation and storage. It serves each case to the other engines. The full case never reaches the browser or the voice model. The browser only gets summaries and the door note, and the voice model only gets what the gate allows via `recall`.
 
@@ -108,7 +108,7 @@ interface CaseSheet {
     differentials: string[]; learningObjectives: string[];
   };
   doorNote: { name: string; age: number; sex: 'female' | 'male'; setting: string; reasonForVisit: string; vitals?: Record<string, string> };
-  persona: Persona;                      // swappable; see below
+  personas: Persona[];                   // same facts, different patients; the session picks one
   facts: Fact[];
   fallbacks: Fallbacks;
   communication: { iceToElicit: string[]; mustAskPatientQuestions: string[] }; // patient's own questions, e.g. "Is it my heart?"
@@ -192,7 +192,7 @@ Stage 1 answers a smoking question. Stage 2 needs a follow-up and some trust, wh
              facts/fallbacks → recall via the gate        gate decisions in the SessionEvent log)
              fact ids → ledger, CoverageEvent ─► Live Coach   + communication rubric (ICE, empathy…)
 ```
-- **Patient Engine:** builds the fact-free character instructions from `persona` (today's `test-persona.ts` becomes generated from it) and picks the voice. It keeps the ledger by fact id.
+- **Patient Engine:** builds the fact-free character instructions from the chosen persona (`engine/persona/persona-compiler.ts`) and picks the voice. It keeps the ledger by fact id.
 - **Gate:** matches the student's question to `triggers` (embeddings), then applies `disclosure`, `minTrust`, the stages and the `fallbacks`. It returns `lay` text and fact ids to `recall`.
 - **Feedback Engine:** the checklist is derived from `facts` (weight, critical, acceptedPhrasings) plus `communication` (ICE, the patient's own questions). Coverage = fact ids the gate released, plus topics asked that had no fact (pertinent negatives asked count as covered). The research says to score coverage deterministically from fact ids; an LLM should only assist with communication items, and label them as lower confidence.
 - **Live Coach:** consumes `CoverageEvent`s (fact ids revealed, categories untouched) to hint at missing areas.

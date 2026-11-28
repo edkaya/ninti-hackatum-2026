@@ -1,5 +1,5 @@
 import type { TransportEvent } from '@openai/agents-realtime';
-import type { TurnLoopSession } from './turn-loop.js';
+import type { SessionPort } from './session-port.js';
 
 export type IgnoredReason = 'acknowledgement' | 'too-short' | 'echo';
 
@@ -32,7 +32,7 @@ function words(text: string): string[] {
  * student's question is transcribed, so that transcript arrives while she talks and must not cut her off.
  * Words that mostly repeat what she is saying are her own voice leaking into the microphone.
  */
-export function attachInterruptionGuard(session: TurnLoopSession, options: InterruptionGuardOptions): void {
+export function attachInterruptionGuard(session: SessionPort, options: InterruptionGuardOptions): void {
   const now = options.now ?? (() => performance.now());
   const shouldInterrupt = (partial: string) => options.shouldInterrupt?.(partial) ?? true;
   const minWords = options.minWords ?? 2;

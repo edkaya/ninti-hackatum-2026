@@ -3,6 +3,21 @@
 Append-only log of non-obvious things we learned the hard way. Newest at the top.
 Format: **date · area** then the problem, the fix or workaround, and a link or file if useful. Keep each entry to 2–4 lines.
 
+### 2026-11-28 · Give the voice model meanings, not lines
+A fixed fallback sentence in the `recall` result ("Hmm, I'm not sure. I haven't really paid attention to that.") was read out almost verbatim on every unknown question, which sounded robotic and overwhelming. The realtime model "closely follows sample phrases". Return the meaning plus a style ("a few words, worded differently each time") and let her phrase it. The same applies to any scripted text we pass to her. [developers.openai.com/api/docs/guides/realtime-models-prompting; VERIFIED: user test 2026-11-28]
+
+### 2026-11-28 · Greeting called `recall` with an invented question
+With tools available during the greeting `response.create`, the model skipped the hello, imagined the doctor asking "what brings you in?", and called `recall` with it. The SDK's automatic follow-up then revealed the presenting complaint before the student said a word. Signature in the log: a ~350 ms response with no audio, then `Recall … [tool]`. Fix: `response.create` with `tool_choice: "none"` for the greeting (a per-response override). [client-events reference; VERIFIED: session log 2026-11-28]
+
+### 2026-11-28 · Gate misses from transcripts and triggers
+A real test: "…maybe for blood pressure" got the fallback. The fact's triggers only had generic medication questions, and the transcriber (`gpt-realtime-whisper`, `delay: minimal`) misheard the question. Fixes: (1) case authors add trigger questions for **each stage's specific content**, not just the topic; (2) the gate matches on the transcript **and** the voice model's `recall` argument (it hears the audio directly); (3) a question naming a later stage's content reveals that stage (ASPE tier D). If transcripts stay poor, try `OPENAI_TRANSCRIPTION_DELAY=low`; streaming partial transcripts only matter with `BARGE_IN=words`. [VERIFIED: session log 2026-11-28, gate/decision/decide.spec.ts]
+
+### 2026-11-28 · Patient Engine research gotchas
+- **SDK guardrails:** `outputGuardrails` in `@openai/agents-realtime` 0.22.0 cancel the reply on a trip and inject a **user** message telling the model to apologise. That breaks a role-play character and pollutes history, and on WebRTC it doesn't clear `output_audio_buffer`. Build your own verifier on `response.output_audio_transcript.done`. [SDK guardrail.ts, openaiRealtimeBase.ts]
+- **No temperature:** the GA Realtime API has removed `temperature` ("higher temperatures result in audio abberations"). Steer with prompting. [developers.openai.com/blog/realtime-api]
+- **Instruction changes cost caching:** changing instructions mid-session busts the prompt cache, so keep mood `session.update`s rare. Return tool results as a JSON envelope rather than "repeat exactly". [realtime-costs, realtime-models-prompting]
+- **TalkingHead moods:** `setMood()` accepts only `neutral, happy, angry, sad, fear, disgust, love, sleep` and throws on anything else. Its `getMood()` doesn't reflect `setMood`, so track the mood yourself. [met4citizen/TalkingHead talkinghead.mjs]
+
 ### 2026-11-28 · Case sources, licences and LLM-patient risks (research)
 - **Licences:** usable: AgentClinic MedQA cases (MIT), ACI-Bench conversations (CC BY 4.0), Synthea (Apache 2.0, but its sample zips have no licence), RxNav (public, no key). Not usable: MIMIC-IV (credentialed access) and NEJM case records (copyright). ASPE's case template is free for education with attribution; the SEGUE checklist is all rights reserved. Details in `docs/modules/case-engine.md`.
 - **Risks:** a GPT simulated patient invented answers for 56% of questions its script didn't cover. Give it explicit fallbacks ("anything medical not in the script is a negative"). Physicians judged only 68% of LLM-generated cases accurate; validate them and fix demographics through filters rather than letting the model choose.
