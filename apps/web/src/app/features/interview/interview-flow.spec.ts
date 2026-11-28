@@ -14,10 +14,14 @@ import { Interview } from './interview';
 
 const patient: PatientSummary = {
   caseId: 'test',
-  personaId: 'preset',
   doorNote: { name: 'Test patient', age: 40, sex: 'female', setting: 'Practice', reasonForVisit: 'Practice case' },
-  avatar: 'Jane',
+  defaults: { personalityId: 'neutral', avatar: 'Jane' },
+  compatibleAvatars: ['Jane', 'Nicole'],
 };
+const personalities = [
+  { id: 'neutral', label: 'Neutral', description: 'Calm.' },
+  { id: 'anxious', label: 'Anxious', description: 'Worried.' },
+];
 
 describe('interview flow', () => {
   it('uses the selected case for the avatar, call, feedback, and retry', async () => {
@@ -31,6 +35,7 @@ describe('interview flow', () => {
     const call = {
       status,
       remoteStream: signal(null),
+      mood: signal(null),
       error: signal(null),
       muted: signal(false),
       start: vi.fn(() => status.set('connected')),
@@ -55,6 +60,7 @@ describe('interview flow', () => {
             message: signal(''),
             initialize: initializeAvatar,
             setStream: vi.fn(),
+            setMood: vi.fn(),
             resumeAudio: vi.fn(),
           },
         }],
@@ -78,13 +84,21 @@ describe('interview flow', () => {
     };
 
     http.expectOne('/api/cases/test/door-note').flush(patient);
+    http.expectOne('/api/personalities').flush(personalities);
     await settle();
     expect(harness.routeNativeElement?.querySelector('img')?.getAttribute('src')).toBe('avatars/portraits/Jane-transparent.png');
+    const [personalitySelect, avatarSelect] = harness.routeNativeElement!.querySelectorAll('select');
+    personalitySelect.value = 'anxious';
+    personalitySelect.dispatchEvent(new Event('change'));
+    avatarSelect.value = 'Nicole';
+    avatarSelect.dispatchEvent(new Event('change'));
+    await settle();
+    expect(harness.routeNativeElement?.querySelector('img')?.getAttribute('src')).toContain('portraits/Nicole');
     await click('Enter interview');
     expect(router.url).toBe('/interview/test');
-    expect(initializeAvatar).toHaveBeenCalledWith(expect.any(HTMLElement), 'Jane');
+    expect(initializeAvatar).toHaveBeenCalledWith(expect.any(HTMLElement), 'Nicole');
     await click('Start interview');
-    expect(call.start).toHaveBeenCalledWith(undefined, 'test');
+    expect(call.start).toHaveBeenCalledWith('Nicole', 'test', 'anxious');
 
     const notes = harness.routeNativeElement!.querySelector('textarea')!;
     notes.value = 'Ask about daily activities.';

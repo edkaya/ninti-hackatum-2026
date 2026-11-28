@@ -96,22 +96,15 @@ export function parseMedqaCases(input: string): CaseSheet[] {
           setting: 'History-taking consultation',
           reasonForVisit: profile.complaint,
         },
-        personas: [
-          {
-            id: 'default',
-            personality: 'neutral',
-            speech: 'normal',
-            recall: 'clear',
-            affect: 'Speak calmly and plainly',
-            avatar: profile.avatar,
-            speaker: profile.mother ? 'mother' : undefined,
-            ice: {
-              ideas: 'you are unsure',
-              concerns: 'you are unsure',
-              expectations: 'help understanding what is happening',
-            },
+        patient: {
+          speaker: profile.mother ? 'mother' : undefined,
+          ice: {
+            ideas: 'you are unsure',
+            concerns: 'you are unsure',
+            expectations: 'help understanding what is happening',
           },
-        ],
+        },
+        defaults: { personalityId: 'neutral', avatar: profile.avatar },
         facts,
         fallbacks: {
           medicalNotInCase: 'unsure',

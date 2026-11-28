@@ -23,6 +23,7 @@ declare module '@met4citizen/talkinghead' {
     readonly opt: { update?: (delta: number) => void };
     lookAtCamera(duration: number): void;
     speakWithHands(): void;
+    setMood(mood: AvatarConfig['avatarMood']): void;
     dispose(): void;
   }
 }

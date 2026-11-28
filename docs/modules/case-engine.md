@@ -106,7 +106,7 @@ Sources were fetched on 2026-11-28 by research agents. Figures marked † came f
 
 ### Principles
 1. **Atomic facts with one owner category.** Each fact is one statement the patient might say. The gate, the role-player and the feedback checklist all refer to the same **fact ids**.
-2. **Persona separate from facts.** The same medical case can be played by different personas, which is the judging criterion "two patients with the same disease feel different" at almost no cost.
+2. **Personality separate from facts.** The same medical case can be played with any of 7 personalities ([plan 0009](../plans/0009-case-personality-avatar.md)), which is the judging criterion "two patients with the same disease feel different" at almost no cost.
 3. **Explicit fallbacks.** Rules for questions the case doesn't cover, so the patient never improvises medical facts.
 4. **Demographics are inputs, not LLM choices.** This avoids stereotyped generation.
 5. **The checklist is derived, not authored separately,** so feedback can't drift from the case.
@@ -124,7 +124,8 @@ interface CaseSheet {
     differentials: string[]; learningObjectives: string[];
   };
   doorNote: { name: string; age: number; sex: 'female' | 'male'; setting: string; reasonForVisit: string; vitals?: Record<string, string> };
-  personas: Persona[];                   // same facts, different patients; the session picks one
+  patient: { speaker?: 'mother'; ice: { ideas: string; concerns: string; expectations: string } }; // illness-driven
+  defaults: { personalityId: PersonalityId; avatar: AvatarName };  // door-note starting choices
   facts: Fact[];
   fallbacks: Fallbacks;
   communication: { iceToElicit: string[]; mustAskPatientQuestions: string[] }; // patient's own questions, e.g. "Is it my heart?"
@@ -144,16 +145,9 @@ interface Fact {
   codes?: { snomed?: string; icd11?: string; rxcui?: string };
 }
 
-interface Persona {
-  id: string;
-  personality: 'neutral' | 'anxious' | 'downplaying' | 'chatty' | 'reserved' | 'irritable' | 'distrustful';
-  speech: 'terse' | 'normal' | 'verbose';
-  recall: 'clear' | 'vague';             // how precisely they remember dates and doses
-  affect: string;                        // free text for the voice: "worried, keeps apologising"
-  avatar?: AvatarName;                   // 3D avatar shown for this patient; must fit doorNote age and sex
-  voice?: string;                        // explicit OpenAI voice; otherwise derived from the avatar
-  ice: { ideas: string; concerns: string; expectations: string };
-}
+// Personality and avatar are NOT part of the case (plan 0009): 7 reusable personalities live in the
+// Patient Engine (engine/personality/personalities.ts), avatars with their fit rules in apps/api/src/avatars/.
+// The student combines them with a case on the door note; the avatar must fit doorNote sex and age.
 
 interface Fallbacks {
   medicalNotInCase: 'negative' | 'unsure';  // Upstate rule: "anything medical not mentioned is a negative"
@@ -202,7 +196,7 @@ Stage 1 answers a smoking question. Stage 2 needs a follow-up and some trust, wh
  web: builder (teacher)  │ generateDraft(filters), validate(), publish()     │
                          │ getCaseSheet(id)                   ← server only  │
                          └───────┬───────────────────────────┬──────────────┘
-                                 │ CaseSheet + Persona       │ CaseSheet → checklist
+                                 │ CaseSheet (+ encounter)   │ CaseSheet → checklist
                                  ▼                           ▼
              Patient Engine (engine/) + Gate (gate/)     Feedback Engine (feedback/)
              persona → session instructions               coverage: fact ids revealed (from

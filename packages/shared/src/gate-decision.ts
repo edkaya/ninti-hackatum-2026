@@ -9,5 +9,7 @@ export interface GateDecision {
   facts: ReleasedFact[];
   /** Line to use when nothing in the case answers the question. */
   fallback: string | null;
+  /** Facts the student asked about whose next stage needs more trust than the patient has. */
+  withheld: string[];
   reasons: string[];
 }

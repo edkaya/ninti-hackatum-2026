@@ -20,9 +20,10 @@ describe('CaseEngineService', () => {
       ),
     );
     for (const summary of summaries) {
-      const { caseSheet, persona } = cases.getPatient(summary.caseId);
+      const caseSheet = cases.getCase(summary.caseId);
       expect(caseSheet.facts.length).toBeGreaterThan(1);
-      expect(summary.avatar).toBe(persona.avatar);
+      expect(summary.defaults).toEqual(caseSheet.defaults);
+      expect(summary.compatibleAvatars).toContain(caseSheet.defaults.avatar);
       expect(summary).not.toHaveProperty('facts');
       expect(summary).not.toHaveProperty('meta');
     }
@@ -31,7 +32,7 @@ describe('CaseEngineService', () => {
   it('preserves the infant patient and the caregiver role', () => {
     expect(cases.summary('agentclinic-medqa-extended-003')).toMatchObject({
       doorNote: { age: 8 / 12, sex: 'male' },
-      avatar: 'Jane',
+      defaults: { avatar: 'Jane' },
       speaker: 'mother',
     });
   });
@@ -57,9 +58,13 @@ describe('CaseEngineService', () => {
     });
     expect(JSON.stringify(summary)).not.toContain('Private diagnosis');
     expect(summary).toMatchObject({
-      avatar: 'Angela',
+      defaults: { personalityId: 'neutral', avatar: 'Angela' },
       doorNote: { name: 'Example Patient', age: 59 },
     });
+  });
+
+  it('gives every case at least one fitting avatar', () => {
+    for (const summary of cases.listSummaries()) expect(summary.compatibleAvatars.length).toBeGreaterThan(0);
   });
 
   it('rejects unknown and malformed IDs', () => {

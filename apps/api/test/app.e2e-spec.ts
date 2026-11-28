@@ -37,7 +37,7 @@ describe('Realtime calls API (e2e)', () => {
 
   it('describes the current patient without case facts', async () => {
     const response = await request(app.getHttpServer()).get('/api/patient').expect(200);
-    expect(response.body).toMatchObject({ avatar: 'Harold', doorNote: { reasonForVisit: 'Feeling tired' } });
+    expect(response.body).toMatchObject({ defaults: { avatar: 'Harold' }, doorNote: { reasonForVisit: 'Feeling tired' } });
     expect(JSON.stringify(response.body)).not.toMatch(/facts|pack a day|blood pressure/);
   });
 
@@ -45,7 +45,7 @@ describe('Realtime calls API (e2e)', () => {
     const http = request(app.getHttpServer());
     await http.get('/api/cases').expect(200).expect(({ body }) => {
       expect(body).toHaveLength(10);
-      expect(body[0]).toMatchObject({ caseId: 'agentclinic-medqa-extended-001', avatar: 'Nicole' });
+      expect(body[0]).toMatchObject({ caseId: 'agentclinic-medqa-extended-001', defaults: { avatar: 'Nicole' } });
       expect(body[0]).not.toHaveProperty('facts');
       expect(body[0]).not.toHaveProperty('meta');
     });
@@ -65,14 +65,14 @@ describe('Realtime calls API (e2e)', () => {
     await http.post('/api/cases').send({ ...input, symptoms: [{ answer: ' ', triggers: [] }] }).expect(400);
     await http.post('/api/cases').send({ ...input, avatar: 'Unknown' }).expect(400);
     const created = await http.post('/api/cases').send(input).expect(201);
-    expect(created.body).toMatchObject({ doorNote: { name: input.name }, avatar: 'Angela' });
+    expect(created.body).toMatchObject({ doorNote: { name: input.name }, defaults: { avatar: 'Angela' } });
     expect(JSON.stringify(created.body)).not.toContain('Private diagnosis');
     await http.get(`/api/cases/${created.body.caseId}/door-note`).expect(200, created.body);
     const engine = app.get(EngineService);
     const sessionId = 'created-case-test';
-    const patient = engine.start(sessionId, created.body.caseId);
+    const patient = engine.start(sessionId, { caseId: created.body.caseId });
     expect(patient.instructions).not.toContain('Private diagnosis');
-    const recall = patient.tools.find((tool) => tool.name === 'recall') as FunctionTool;
+    const recall = patient.tools.find((tool) => tool.name === 'recall') as unknown as FunctionTool;
     const question = input.symptoms[0].triggers[0];
     engine.studentSaid(sessionId, question);
     const response = await recall.invoke(undefined as never, JSON.stringify({ question }));
@@ -99,6 +99,19 @@ describe('Realtime calls API (e2e)', () => {
     await http.post('/api/realtime/calls').send({ offerSdp, caseId: id }).expect(404);
   });
 
+  it('lists the personalities without behaviour internals', async () => {
+    const response = await request(app.getHttpServer()).get('/api/personalities').expect(200);
+    expect(response.body).toHaveLength(7);
+    expect(Object.keys(response.body[0]).sort()).toEqual(['description', 'id', 'label']);
+  });
+
+  it('rejects an encounter that does not fit the case before contacting OpenAI', async () => {
+    const http = request(app.getHttpServer());
+    const offerSdp = ['v=0', 's=-', 'm=audio 9 UDP/TLS/RTP/SAVPF 111'].join('\r\n');
+    await http.post('/api/realtime/calls').send({ offerSdp, caseId: 'avelios-fatigue', avatar: 'Jane' }).expect(400);
+    await http.post('/api/realtime/calls').send({ offerSdp, caseId: 'avelios-fatigue', personalityId: 'brave' }).expect(400);
+  });
+
   it('rejects a call without an SDP offer', () => {
     return request(app.getHttpServer()).post('/api/realtime/calls').send({}).expect(400);
   });
@@ -109,6 +122,10 @@ describe('Realtime calls API (e2e)', () => {
 
   it('returns 404 when greeting an unknown session', () => {
     return request(app.getHttpServer()).post(`/api/realtime/calls/${randomUUID()}/greeting`).expect(404);
+  });
+
+  it('returns 404 for the mood stream of an unknown session', () => {
+    return request(app.getHttpServer()).get(`/api/realtime/calls/${randomUUID()}/events`).expect(404);
   });
 
   it('treats ending an unknown session as done', () => {

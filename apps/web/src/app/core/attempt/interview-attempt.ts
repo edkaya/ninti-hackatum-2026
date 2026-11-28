@@ -1,12 +1,12 @@
 import { Injectable, signal } from '@angular/core';
-import type { AvatarName, PatientSummary } from '@ninti/shared';
-import { defaultAvatar } from '../avatar/avatar-presets';
+import type { AvatarName, PatientSummary, PersonalitySummary } from '@ninti/shared';
 import type { InterviewTopicId } from './interview-topics';
 
 interface Attempt {
   patient: PatientSummary;
   caseId: string | null;
   avatar: AvatarName;
+  personality: PersonalitySummary;
   notes: string;
   topics: readonly InterviewTopicId[];
   startedAt: number | null;
@@ -18,9 +18,12 @@ export class InterviewAttempt {
   private readonly current = signal<Attempt | null>(null);
   readonly attempt = this.current.asReadonly();
 
-  prepare(patient: PatientSummary, caseId: string | null): void {
-    const avatar = patient.avatar ?? defaultAvatar;
-    this.current.set({ patient, caseId, avatar, notes: '', topics: [], startedAt: null, finishedAt: null });
+  prepare(
+    patient: PatientSummary,
+    caseId: string | null,
+    choice: { avatar: AvatarName; personality: PersonalitySummary },
+  ): void {
+    this.current.set({ patient, caseId, ...choice, notes: '', topics: [], startedAt: null, finishedAt: null });
   }
 
   start(): void {

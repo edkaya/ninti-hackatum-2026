@@ -4,6 +4,7 @@ import { moodDelivery } from '../persona/persona-compiler.js';
 export interface RecallEnvelope {
   you_can_say: string[];
   if_nothing_fits: string | null;
+  holding_back: string | null;
   already_told_the_doctor: string[];
   delivery: string;
   length: string;
@@ -19,6 +20,10 @@ export function recallEnvelope(caseSheet: CaseSheet, stateAfter: SessionState, d
   return {
     you_can_say: decision.facts.map((fact) => fact.lay),
     if_nothing_fits: decision.facts.length === 0 ? decision.fallback : null,
+    holding_back:
+      decision.facts.length > 0 && decision.withheld.length > 0
+        ? 'Say only this much. You are not ready to tell the doctor more about it yet.'
+        : null,
     already_told_the_doctor: alreadyTold,
     delivery: moodDelivery[stateAfter.mood],
     length: decision.facts.length === 0 ? 'a few words' : 'one or two short sentences',

@@ -1,5 +1,6 @@
 // Draft contract proposed in docs/modules/case-engine.md; may change until Case Engine and Patient Engine agree.
 import type { AvatarName } from './avatar-name.js';
+import type { PersonalityId } from './personality.js';
 
 export type FactCategory = 'opening' | 'hpi' | 'pmh' | 'medication' | 'allergy' | 'family' | 'social' | 'ros' | 'ice';
 
@@ -23,20 +24,11 @@ export interface Fact {
   codes?: { snomed?: string; icd11?: string; rxcui?: string };
 }
 
-export type Personality = 'neutral' | 'anxious' | 'downplaying' | 'chatty' | 'reserved' | 'irritable' | 'distrustful';
-
-export interface Persona {
-  id: string;
-  personality: Personality;
-  speech: 'terse' | 'normal' | 'verbose';
-  recall: 'clear' | 'vague';
-  affect: string;
-  /** The 3D avatar shown for this patient; its voice is used unless `voice` is set. */
-  avatar?: AvatarName;
-  speaker?: 'mother';
-  /** Explicit OpenAI voice; otherwise derived from the avatar's gender and age. */
-  voice?: string;
-  ice: { ideas: string; concerns: string; expectations: string };
+/** The patient's own view of the illness (ICE). It comes from the case; personality only colours how it's said. */
+export interface PatientView {
+  ideas: string;
+  concerns: string;
+  expectations: string;
 }
 
 export interface Fallbacks {
@@ -70,7 +62,10 @@ export interface CaseSheet {
     notes?: string;
   };
   doorNote: DoorNote;
-  personas: Persona[];
+  /** Who answers the student: the patient, or a mother speaking for an infant. */
+  patient: { speaker?: 'mother'; ice: PatientView };
+  /** Starting choices for the door note; the student can change both. */
+  defaults: { personalityId: PersonalityId; avatar: AvatarName };
   facts: Fact[];
   fallbacks: Fallbacks;
   communication: { iceToElicit: string[]; mustAskPatientQuestions: string[] };

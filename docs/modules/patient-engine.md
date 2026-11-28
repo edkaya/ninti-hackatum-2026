@@ -1,6 +1,6 @@
 # Patient Engine
 
-**Owner:** Ege Dogu Kaya · **Code:** `apps/api/src/engine/` · **Status:** task 1 of [plan 0004](../plans/0004-patient-engine.md) built: persona compiler, `recall` handler with envelope, session state and ledger, minimal gate, fixture case. Trust, mood, events and verifier are planned.
+**Owner:** Ege Dogu Kaya · **Code:** `apps/api/src/engine/` · **Status:** task 1 of [plan 0004](../plans/0004-patient-engine.md) built: persona compiler, `recall` handler with envelope, session state and ledger, minimal gate, fixture case. Trust and mood steering, the mood stream to the avatar and trust-gated disclosure are built ([plan 0010](../plans/0010-gate-steering.md)). The session log, coverage events and verifier are planned.
 
 The core of Ninti. For each call it holds the session state (case, persona, trust, mood, ledger) and turns the case into the patient: her character goes into the voice model's instructions, and her facts come out through the `recall` tool, one gate decision at a time. Every turn is logged for feedback. It never sends a full case to the voice model or the browser.
 
@@ -53,7 +53,7 @@ The Case Engine resolves the selected case ID before the session starts. Calls w
 
 ## Responsibilities
 1. **Start a session** for a `caseId`: load the `CaseSheet` (Case Engine), create `SessionState` from the persona's baseline, pick the voice, and compile the instructions.
-2. **Persona compiler:** `Persona` → fact-free session instructions in the prompting guide's labelled sections (Role, Personality & Tone, Verbosity, Staying in Character, Preambles, Staying Quiet, Current Mood). This is today's `test-persona.ts`, generated from the case instead of hand-written.
+2. **Persona compiler:** case + chosen personality → fact-free session instructions in the prompting guide's labelled sections (Role, Personality & Tone, Verbosity, Staying in Character, Preambles, Staying Quiet, Current Mood). This is today's `test-persona.ts`, generated from the case instead of hand-written.
 3. **Track student turns:** for every completed student transcript, derive behaviour signals and update trust and mood. This happens on every turn, not only medical ones, because empathy during small talk counts too.
 4. **Handle `recall`:**
    - pick the utterance;
@@ -70,7 +70,8 @@ The Case Engine resolves the selected case ID before the session starts. Calls w
 ## State
 ```ts
 interface SessionState {
-  sessionId: string; caseId: string; caseVersion: number; personaId: string;
+  sessionId: string; caseId: string; caseVersion: number;
+  personalityId: PersonalityId; avatar: AvatarName; disclosure: { surfaceFirst: boolean };
   turn: number;
   trust: 0 | 1 | 2 | 3 | 4;              // start from persona: distrustful 1, reserved 2, others 2–3
   mood: Mood;
@@ -84,13 +85,13 @@ type Mood = 'neutral' | 'anxious' | 'sad' | 'irritated' | 'relieved';
 
 ### Trust: the simplest defensible model (research-based, tunable)
 - An integer from 0 to 4. The **start** comes from the persona.
-- **Per turn, change by at most ±1:**
-  - +1 for an open or exploratory question, an empathic response to a cue, or summarising back;
-  - −1 for a judgemental question, jargon after the patient said she didn't understand, interrupting her, or brushing off a cue she gave;
-  - 0 otherwise.
+- **Per turn, change by at most ±1** (built as `gate.assess` + `state/apply-assessment.ts`):
+  - +1 for empathy or summarising back;
+  - −1 for a judgemental remark (wins over empathy in the same turn);
+  - 0 otherwise. Interrupting and brushing off a cue are planned (they need timing and context).
 - **No decay**, and a revealed fact stays revealed.
-- Facts carry `minTrust` (Case Engine, 0–1, scaled ×4 here).
-- **Signals come from the student's transcript.** P0 uses rules (open-question starters, empathy phrases, the jargon lexicon from the Case Engine). P1 adds a small text-model classifier off the critical path; its result applies to the **next** turn, so it never adds latency.
+- Facts carry `minTrust` (Case Engine, 0–1, scaled ×4 here). The surface stage is always given; deeper stages wait for trust, and the envelope says `holding_back`.
+- **Signals come from the student's transcript.** P0 (built) uses rules: open-question starters, empathy and summary phrases, judgemental phrasing, a jargon lexicon. P1 adds a small text-model classifier off the critical path; its result applies to the **next** turn, so it never adds latency.
 
 ### Mood (maps 1:1 to the voice and to TalkingHead)
 | Mood | Typical trigger | Voice delivery note (in instructions) | TalkingHead |
@@ -101,7 +102,7 @@ type Mood = 'neutral' | 'anxious' | 'sad' | 'irritated' | 'relieved';
 | `irritated` | trust ≤ 1 after a judgemental or rushed question | clipped, short answers | `angry` |
 | `relieved` | empathy or a clear explanation after worry | warmer, relaxed | `happy` |
 
-"Reserved" and "distrustful" aren't moods. They show as **low trust** (saying less), not as a facial expression. Change mood at most once per turn, and only on a turn boundary.
+"Reserved" and "distrustful" aren't moods. They show as **low trust** (saying less), not as a facial expression. Change mood at most once per turn, and only on a turn boundary. Built rules: judgemental → `irritated`; jargon → `anxious` (unless irritated); empathy while anxious, sad or irritated → `relieved`. On a change, `studentSaid` returns the recompiled instructions, realtime re-sends them with `session.updateAgent`, and a `MoodEvent` goes to the browser over SSE.
 
 ## The recall turn (critical path)
 1. **Pick the utterance.** Use the student's own words: the latest committed transcript. If it hasn't arrived yet, wait at most about 300 ms, then fall back to the tool argument, which is the model's paraphrase. Transcription is asynchronous; see [LEARNINGS](../../LEARNINGS.md).
@@ -136,7 +137,7 @@ Budget: steps 1–4 are pure code plus at most one embeddings call inside the ga
 ## Events (proposals; agree in `docs/contracts.md` before building)
 | Event | To | Shape (draft) |
 |---|---|---|
-| `MoodEvent` | Avatar via `events/` gateway | `{ sessionId, mood: Mood, talkingHeadMood: 'neutral' \| 'fear' \| 'sad' \| 'angry' \| 'happy', at }` |
+| `MoodEvent` | Avatar via SSE `GET /api/realtime/calls/:sessionId/events` | **Built:** `{ type: 'mood', mood: Mood }`; the web maps it to TalkingHead (`AvatarViewer.setMood`) |
 | `CoverageEvent` | Live Coach | `{ sessionId, factId, category, stage, at }` and `{ sessionId, category, untouched: true }` |
 | `SessionEvent` | session log → Feedback | `{ sessionId, turn, at, type: 'student_turn' \| 'patient_turn' \| 'recall' \| 'trust_change' \| 'mood_change' \| 'verifier_flag' \| 'interrupted', data }` |
 
@@ -145,13 +146,17 @@ Budget: steps 1–4 are pure code plus at most one embeddings call inside the ga
 apps/api/src/engine/
   engine.module.ts · engine.service.ts (+ spec)   built: session registry, start/studentSaid/end, recall handling
   state/        session-state.ts, apply-decision.ts (+ spec)            built: pure
-                trust.ts, mood.ts                                       planned (tasks 2–3)
-  persona/      persona-compiler.ts (+ spec)                            built: Persona → fact-free instructions, greeting
+                apply-assessment.ts                                     built: trust ±1 within 0–4, mood (plan 0010)
+  persona/      persona-compiler.ts (+ spec)                            built: case + personality → fact-free instructions, greeting
+  personality/  personalities.ts (+ spec)                               built: 7 behaviour profiles (plan 0009)
+  encounter/    resolve-encounter.ts (+ spec)                           built: defaults, unknown personality, avatar fit → 400
   recall/       patient-tools.ts, pick-utterance.ts, recall-envelope.ts (+ specs)   built
-  signals/      behaviour-signals.ts                                    planned (task 2)
   verifier/     verifier.ts                                             planned (task 5)
 ```
 Realtime keeps transport only (`clients/`, `sdp/`, `turns/`) and calls `EngineService` for the agent config and transcripts.
+
+## Encounters
+Each call plays one **encounter**: case × personality × avatar ([plan 0009](../plans/0009-case-personality-avatar.md)). `start(sessionId, { caseId, personalityId, avatar })` fills in the case defaults and rejects unknown personalities or avatars that don't fit the case's sex and age. The personality sets behaviour lines, starting trust and mood, and `surfaceFirst` (downplaying, reserved, distrustful: staged facts come one stage at a time even when asked specifically). The facts never depend on it; `engine.service.spec.ts` checks that three personalities reveal identical answers.
 
 ## Integration contracts
 - **Browser:** `GET /api/patient` (`engine/patient.controller.ts`) returns a `PatientSummary`: configured case and persona IDs, door note, and avatar. The Case Engine serves selectable-case summaries. Never facts; an e2e test checks it.

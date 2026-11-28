@@ -13,12 +13,12 @@ async function startPatient() {
       GateService,
       CaseEngineService,
       { provide: CaseEngineRepository, useValue: { get: () => undefined, isDeleted: () => false } },
-      { provide: AppConfig, useValue: { patient: { caseId: 'avelios-fatigue', personaId: 'downplaying' } } },
+      { provide: AppConfig, useValue: { patient: { caseId: 'avelios-fatigue' } } },
     ],
   }).compile();
   const engine = moduleRef.get(EngineService);
   const patient = engine.start('session-1');
-  const recall = patient.tools.find((tool) => tool.name === 'recall') as FunctionTool;
+  const recall = patient.tools.find((tool) => tool.name === 'recall') as unknown as FunctionTool;
   const ask = async (question: string) => {
     engine.studentSaid('session-1', question);
     return JSON.parse((await recall.invoke(undefined as never, JSON.stringify({ question }))) as string);
@@ -41,8 +41,9 @@ describe('EngineService (engine + gate, fixture case)', () => {
   });
 
   it('still matches when the transcriber mishears but the model understood', async () => {
-    const { engine, patient } = await startPatient();
-    const recall = patient.tools.find((tool) => tool.name === 'recall') as FunctionTool;
+    const { engine } = await startPatient();
+    const patient = engine.start('session-1', { personalityId: 'neutral' });
+    const recall = patient.tools.find((tool) => tool.name === 'recall') as unknown as FunctionTool;
     engine.studentSaid('session-1', 'I don’t know, maybe for blood');
     const envelope = JSON.parse(
       (await recall.invoke(undefined as never, JSON.stringify({ question: 'Do you take anything for your blood pressure?' }))) as string,
@@ -61,16 +62,16 @@ describe('EngineService (engine + gate, fixture case)', () => {
   it('tells the browser who it meets, without case facts', async () => {
     const { engine } = await startPatient();
     const summary = engine.currentPatient();
-    expect(summary).toMatchObject({ caseId: 'avelios-fatigue', avatar: 'Harold', doorNote: { name: 'Alex Weber', age: 71 } });
+    expect(summary).toMatchObject({ caseId: 'avelios-fatigue', defaults: { avatar: 'Harold' }, doorNote: { name: 'Alex Weber', age: 71 } });
     expect(JSON.stringify(summary)).not.toContain('pack a day');
   });
 
   it('recalls only the selected imported case’s facts', async () => {
     const { engine } = await startPatient();
-    const patient = engine.start('imported', 'agentclinic-medqa-extended-001');
+    const patient = engine.start('imported', { caseId: 'agentclinic-medqa-extended-001' });
     expect(patient.avatar).toBe('Nicole');
     expect(patient.instructions).not.toContain('seeing double');
-    const recall = patient.tools.find((tool) => tool.name === 'recall') as FunctionTool;
+    const recall = patient.tools.find((tool) => tool.name === 'recall') as unknown as FunctionTool;
     const question = 'What brings you in today?';
     engine.studentSaid('imported', question);
     const envelope = JSON.parse(
@@ -78,8 +79,31 @@ describe('EngineService (engine + gate, fixture case)', () => {
     );
     expect(envelope.you_can_say).toContain('I’ve been seeing double.');
     expect(JSON.stringify(envelope)).not.toContain('Myasthenia');
-    const infant = engine.start('infant', 'agentclinic-medqa-extended-008');
+    const infant = engine.start('infant', { caseId: 'agentclinic-medqa-extended-008' });
     expect(infant.instructions).toContain('the mother of Iris Lane');
+  });
+
+  it('reveals identical facts whichever personality plays the case', async () => {
+    const { engine } = await startPatient();
+    const said = async (personalityId: 'neutral' | 'anxious' | 'chatty') => {
+      const patient = engine.start(personalityId, { personalityId });
+      const recall = patient.tools.find((tool) => tool.name === 'recall') as unknown as FunctionTool;
+      const answers = [];
+      for (const question of ['What brings you in today?', 'Do you smoke?', 'How much do you smoke?']) {
+        engine.studentSaid(personalityId, question);
+        answers.push(JSON.parse((await recall.invoke(undefined as never, JSON.stringify({ question }))) as string).you_can_say);
+      }
+      return { answers, instructions: patient.instructions };
+    };
+    const [neutral, anxious, chatty] = [await said('neutral'), await said('anxious'), await said('chatty')];
+    expect(anxious.answers).toEqual(neutral.answers);
+    expect(chatty.answers).toEqual(neutral.answers);
+    expect(anxious.instructions).not.toEqual(neutral.instructions);
+  });
+
+  it('rejects an avatar that does not fit the case before anything starts', async () => {
+    const { engine } = await startPatient();
+    expect(() => engine.start('wrong-avatar', { avatar: 'Jane' })).toThrow('does not fit');
   });
 
   it('gives the voice model instructions without case facts', async () => {
@@ -87,4 +111,26 @@ describe('EngineService (engine + gate, fixture case)', () => {
     expect(patient.instructions.toLowerCase()).not.toContain('pack a day');
     expect(patient.avatar).toBe('Harold');
   });
+
+  describe('gate steering (default downplaying patient, trust 2)', () => {
+    it('holds the smoking amount back after a judgemental remark, and opens up again after empathy', async () => {
+      const { engine, ask } = await startPatient();
+      expect((await ask('Do you smoke?')).you_can_say).toEqual(['Now and then.']);
+
+      const change = engine.studentSaid('session-1', "Seriously? You should know that's bad for you.");
+      expect(change).toMatchObject({ mood: 'irritated', instructions: expect.stringContaining('clipped, short answers') });
+      const guarded = await ask('How much do you smoke?');
+      expect(guarded).toMatchObject({ you_can_say: ['Now and then.'], holding_back: expect.any(String), delivery: 'clipped, short answers' });
+
+      expect(engine.studentSaid('session-1', "I'm sorry, that came out wrong. I understand it's hard.")).toMatchObject({ mood: 'relieved' });
+      expect((await ask('How much do you smoke?')).you_can_say).toEqual(["Well… about a pack a day, if I'm honest."]);
+    });
+
+    it('reports no mood change for a plain question', async () => {
+      const { engine } = await startPatient();
+      expect(engine.studentSaid('session-1', 'Do you smoke?')).toBeNull();
+      expect(engine.mood('session-1')).toBe('neutral');
+    });
+  });
 });
+

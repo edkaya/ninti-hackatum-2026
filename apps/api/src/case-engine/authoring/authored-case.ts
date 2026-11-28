@@ -39,21 +39,14 @@ export function authoredCase(input: CreateCaseRequest): CaseSheet {
       reasonForVisit,
       setting: 'History-taking consultation',
     },
-    personas: [
-      {
-        id: 'default',
-        personality: 'neutral',
-        speech: 'normal',
-        recall: 'clear',
-        affect: 'Speak calmly and plainly',
-        avatar: input.avatar,
-        ice: {
-          ideas: 'you are unsure',
-          concerns: 'you are unsure',
-          expectations: 'help understanding what is happening',
-        },
+    patient: {
+      ice: {
+        ideas: 'you are unsure',
+        concerns: 'you are unsure',
+        expectations: 'help understanding what is happening',
       },
-    ],
+    },
+    defaults: { personalityId: input.personalityId ?? 'neutral', avatar: input.avatar },
     facts: [
       opening,
       ...input.symptoms.map(({ answer, triggers }, index): Fact => ({

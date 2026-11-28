@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { BadRequestException, Injectable, Logger, NotFoundException, type OnModuleDestroy } from '@nestjs/common';
 import { RealtimeAgent, RealtimeSession, type TransportEvent } from '@openai/agents-realtime';
-import type { AvatarName, RealtimeCallAnswer } from '@ninti/shared';
+import type { AvatarName, MoodEvent, PersonalityId, RealtimeCallAnswer } from '@ninti/shared';
+import { BehaviorSubject, type Observable } from 'rxjs';
 import { AppConfig } from '../config/app-config.js';
-import { EngineService, type PatientAgentConfig } from '../engine/engine.service.js';
+import { EngineService, type MoodChange, type PatientAgentConfig } from '../engine/engine.service.js';
 import { OpenAiCallsClient } from './clients/openai-calls.client.js';
 import { SidebandTransport } from './clients/sideband-transport.js';
-import { resolveVoice } from './persona/avatar-voice.js';
 import { assertAudioOnlySdp, SdpPolicyError } from './sdp/sdp-policy.js';
 import { isBackchannel } from './turns/backchannel.js';
 import { speakGreeting } from './turns/greeting-guard.js';
@@ -17,6 +17,7 @@ interface ActiveCall {
   callId: string;
   session: RealtimeSession;
   patient: PatientAgentConfig;
+  moods: BehaviorSubject<MoodEvent>;
 }
 
 const SIDEBAND_READY_TIMEOUT_MS = 10_000;
@@ -33,7 +34,10 @@ export class RealtimeService implements OnModuleDestroy {
     private readonly engine: EngineService,
   ) {}
 
-  async startCall(offerSdp: string, avatar?: AvatarName, caseId?: string): Promise<RealtimeCallAnswer> {
+  async startCall(
+    offerSdp: string,
+    encounter: { caseId?: string; personalityId?: PersonalityId; avatar?: AvatarName } = {},
+  ): Promise<RealtimeCallAnswer> {
     try {
       assertAudioOnlySdp(offerSdp);
     } catch (error) {
@@ -42,16 +46,19 @@ export class RealtimeService implements OnModuleDestroy {
     }
 
     const sessionId = randomUUID();
-    const patient = this.engine.start(sessionId, caseId);
-    const voice = resolveVoice(avatar, patient);
+    const patient = this.engine.start(sessionId, encounter);
+    const { voice } = patient;
     let callId: string | undefined;
     try {
       const call = await this.openaiCalls.create(offerSdp, voice);
       callId = call.callId;
       const session = this.createSession(sessionId, patient, voice);
-      this.calls.set(sessionId, { callId, session, patient });
+      const moods = new BehaviorSubject<MoodEvent>({ type: 'mood', mood: this.engine.mood(sessionId) ?? 'neutral' });
+      this.calls.set(sessionId, { callId, session, patient, moods });
       await this.attachSideband(session, callId, patient.instructions);
-      this.logger.log(`Call ${callId} ready (session ${sessionId}, ${caseId ?? this.config.patient.caseId})`);
+      this.logger.log(
+        `Call ${callId} ready (session ${sessionId}, ${encounter.caseId ?? this.config.patient.caseId}, ${patient.personalityId}, ${patient.avatar})`,
+      );
       return { sessionId, answerSdp: call.answerSdp };
     } catch (error) {
       if (callId && this.calls.has(sessionId)) await this.endCall(sessionId);
@@ -69,10 +76,16 @@ export class RealtimeService implements OnModuleDestroy {
     });
   }
 
+  /** The patient's mood for the avatar: the current one first, then every change. Ends with the call. */
+  moodEvents(sessionId: string): Observable<MoodEvent> {
+    return this.activeCall(sessionId).moods.asObservable();
+  }
+
   async endCall(sessionId: string): Promise<void> {
     const call = this.calls.get(sessionId);
     if (!call) return;
     this.calls.delete(sessionId);
+    call.moods.complete();
     this.engine.end(sessionId);
     call.session.close();
     try {
@@ -129,7 +142,8 @@ export class RealtimeService implements OnModuleDestroy {
 
     session.on('transport_event', (event) => {
       if (event.type === 'conversation.item.input_audio_transcription.completed' && typeof event.transcript === 'string') {
-        this.engine.studentSaid(sessionId, event.transcript);
+        const change = this.engine.studentSaid(sessionId, event.transcript);
+        if (change) this.changeMood(sessionId, change);
       }
     });
     attachInterruptionGuard(session, {
@@ -147,6 +161,19 @@ export class RealtimeService implements OnModuleDestroy {
       if (status === 'disconnected') void this.endCall(sessionId);
     });
     return session;
+  }
+
+  /**
+   * A mood change is rare, so re-sending the instructions is affordable (it does reset the prompt cache).
+   * `updateAgent` rebuilds the config from what the session last sent, so turn detection and tools stay.
+   */
+  private changeMood(sessionId: string, change: MoodChange): void {
+    const call = this.calls.get(sessionId);
+    if (!call) return;
+    const agent = new RealtimeAgent({ name: 'patient', instructions: change.instructions, tools: call.patient.tools });
+    call.session.updateAgent(agent).catch((error: unknown) => this.logger.warn(`Mood update failed (session ${sessionId}): ${String(error)}`));
+    call.moods.next({ type: 'mood', mood: change.mood });
+    this.logger.log(`Mood (session ${sessionId}) → ${change.mood}`);
   }
 
   private async attachSideband(session: RealtimeSession, callId: string, instructions: string): Promise<void> {

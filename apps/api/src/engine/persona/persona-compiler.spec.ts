@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { CaseSheet } from '@ninti/shared';
+import { personality, personalityIds } from '../personality/personalities.js';
 import { compileGreeting, compileInstructions } from './persona-compiler.js';
 
 const caseSheet = JSON.parse(
@@ -8,20 +9,23 @@ const caseSheet = JSON.parse(
 ) as CaseSheet;
 
 describe('persona compiler', () => {
-  it.each(caseSheet.personas.map((persona) => [persona.id, persona] as const))(
-    'gives the %s persona no case facts',
-    (_id, persona) => {
-      const instructions = compileGreeting(compileInstructions(caseSheet, persona, 'neutral')).toLowerCase();
-      for (const fact of caseSheet.facts) {
-        for (const lay of fact.lay) expect(instructions).not.toContain(lay.toLowerCase());
-        expect(instructions).not.toContain(fact.clinical.toLowerCase());
-      }
-      expect(instructions).not.toContain('tired');
-    },
-  );
+  it.each(personalityIds)('gives the %s personality no case facts', (id) => {
+    const instructions = compileGreeting(compileInstructions(caseSheet, personality(id), 'neutral')).toLowerCase();
+    for (const fact of caseSheet.facts) {
+      for (const lay of fact.lay) expect(instructions).not.toContain(lay.toLowerCase());
+      expect(instructions).not.toContain(fact.clinical.toLowerCase());
+    }
+    expect(instructions).not.toContain('tired');
+  });
 
-  it('makes two personas of the same case sound different', () => {
-    const [first, second] = caseSheet.personas;
-    expect(compileInstructions(caseSheet, first, 'neutral')).not.toEqual(compileInstructions(caseSheet, second, 'neutral'));
+  it('makes every personality of the same case sound different', () => {
+    const instructions = personalityIds.map((id) => compileInstructions(caseSheet, personality(id), 'neutral'));
+    expect(new Set(instructions).size).toBe(personalityIds.length);
+  });
+
+  it('keeps the case’s own view of the illness for every personality', () => {
+    for (const id of personalityIds) {
+      expect(compileInstructions(caseSheet, personality(id), 'neutral')).toContain(caseSheet.patient.ice.concerns);
+    }
   });
 });

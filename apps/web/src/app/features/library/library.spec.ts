@@ -16,12 +16,14 @@ describe('Case routes', () => {
     http.expectOne('/api/cases').flush([
       {
         caseId: 'agentclinic-medqa-extended-001',
-        personaId: 'default',
+        defaults: { personalityId: 'neutral', avatar: 'Nicole' },
+        compatibleAvatars: ['Nicole'],
         doorNote: { name: 'Maya Reed', age: 35, sex: 'female', reasonForVisit: 'Double vision' },
       },
       {
         caseId: 'agentclinic-medqa-extended-003',
-        personaId: 'default',
+        defaults: { personalityId: 'neutral', avatar: 'Nicole' },
+        compatibleAvatars: ['Nicole'],
         doorNote: {
           name: 'Leo Shaw',
           age: 8 / 12,
@@ -43,6 +45,7 @@ describe('Case routes', () => {
       status: 404,
       statusText: 'Not Found',
     });
+    http.expectOne('/api/personalities').flush([]);
     harness.detectChanges();
     expect(harness.routeNativeElement?.querySelector('[role=alert]')?.textContent).toContain(
       'could not be loaded',
@@ -99,8 +102,8 @@ describe('Case routes', () => {
     });
     request.flush({
       caseId: 'created-example',
-      personaId: 'default',
-      avatar: 'Angela',
+      defaults: { personalityId: 'neutral', avatar: 'Angela' },
+      compatibleAvatars: ['Angela'],
       doorNote: {
         name: values.name,
         age: 59,
@@ -126,7 +129,8 @@ describe('Case routes', () => {
     http.expectOne('/api/cases').flush([
       {
         caseId: 'created-example',
-        personaId: 'default',
+        defaults: { personalityId: 'neutral', avatar: 'Nicole' },
+        compatibleAvatars: ['Nicole'],
         doorNote: { name: 'Example Patient', age: 59, sex: 'female', reasonForVisit: 'Cough' },
       },
     ]);

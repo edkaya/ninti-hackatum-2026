@@ -30,34 +30,17 @@
     "setting": "General practice, first visit",
     "reasonForVisit": "Feeling tired"
   },
-  "personas": [
-    {
-      "id": "downplaying",
-      "personality": "downplaying",
-      "speech": "terse",
-      "recall": "vague",
-      "affect": "friendly but brushes things off, slightly uneasy about being at the doctor's",
-      "ice": {
-        "ideas": "probably just stress at work",
-        "concerns": "does not want to make a fuss",
-        "expectations": "maybe some vitamins"
-      },
-      "avatar": "Harold"
-    },
-    {
-      "id": "anxious",
-      "personality": "anxious",
-      "speech": "verbose",
-      "recall": "vague",
-      "affect": "worried, talks quickly, keeps apologising, asks whether it is serious",
-      "ice": {
-        "ideas": "something might be wrong with the heart",
-        "concerns": "afraid it is serious",
-        "expectations": "wants to be reassured"
-      },
-      "avatar": "Harold"
+  "patient": {
+    "ice": {
+      "ideas": "probably just stress at work",
+      "concerns": "whether it could be something with the heart",
+      "expectations": "to find out what is going on"
     }
-  ],
+  },
+  "defaults": {
+    "personalityId": "downplaying",
+    "avatar": "Harold"
+  },
   "facts": [
     {
       "id": "pc.tiredness",

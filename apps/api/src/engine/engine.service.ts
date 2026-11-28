@@ -1,26 +1,37 @@
-import { Injectable, Logger } from '@nestjs/common';
-import type { AvatarName, CaseSheet, PatientSummary, Persona, SessionState } from '@ninti/shared';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import type { AvatarName, CaseSheet, Mood, PatientSummary, PersonalityId, SessionState } from '@ninti/shared';
+import { avatarVoice } from '../avatars/avatar-profiles.js';
 import { AppConfig } from '../config/app-config.js';
 import { GateService } from '../gate/gate.service.js';
 import { CaseEngineService } from '../case-engine/case-engine.service.js';
+import { EncounterError, resolveEncounter, type EncounterChoice } from './encounter/resolve-encounter.js';
 import { compileGreeting, compileInstructions } from './persona/persona-compiler.js';
+import type { PersonalityProfile } from './personality/personalities.js';
 import { createPatientTools } from './recall/patient-tools.js';
 import { pickUtterance, type StudentTranscript } from './recall/pick-utterance.js';
 import { recallEnvelope } from './recall/recall-envelope.js';
+import { applyAssessment } from './state/apply-assessment.js';
 import { applyDecision } from './state/apply-decision.js';
 import { createSessionState } from './state/session-state.js';
 
 export interface PatientAgentConfig {
   instructions: string;
   greetingInstructions: string;
-  avatar?: AvatarName;
-  voice?: string;
+  personalityId: PersonalityId;
+  avatar: AvatarName;
+  voice: string;
   tools: ReturnType<typeof createPatientTools>;
+}
+
+/** The patient's mood changed: the voice gets new instructions, the avatar a new face. */
+export interface MoodChange {
+  mood: Mood;
+  instructions: string;
 }
 
 interface PatientSession {
   caseSheet: CaseSheet;
-  persona: Persona;
+  personality: PersonalityProfile;
   state: SessionState;
   latestTranscript: StudentTranscript | null;
   previousRecallAt: number;
@@ -40,40 +51,69 @@ export class EngineService {
     private readonly cases: CaseEngineService,
   ) {}
 
-  /** Browser-safe: who the student is about to meet. */
+  /** Browser-safe: who the student is about to meet on the default consultation route. */
   currentPatient(): PatientSummary {
-    return this.cases.summary(this.config.patient.caseId, this.config.patient.personaId);
+    return this.cases.summary(this.config.patient.caseId);
   }
 
-  start(sessionId: string, caseId?: string): PatientAgentConfig {
-    const { caseSheet, persona } = caseId === undefined
-      ? this.cases.getPatient(this.config.patient.caseId, this.config.patient.personaId)
-      : this.cases.getPatient(caseId);
+  /** One interview: the case, played with the chosen (or default) personality and a fitting avatar. */
+  start(sessionId: string, choice: EncounterChoice & { caseId?: string } = {}): PatientAgentConfig {
+    const caseSheet = this.cases.getCase(choice.caseId ?? this.config.patient.caseId);
+    let encounter;
+    try {
+      encounter = resolveEncounter(caseSheet, {
+        personalityId: choice.personalityId ?? (choice.caseId === undefined ? this.config.patient.personalityId : undefined),
+        avatar: choice.avatar,
+      });
+    } catch (error) {
+      if (error instanceof EncounterError) throw new BadRequestException(error.message);
+      throw error;
+    }
 
-    const state = createSessionState(sessionId, caseSheet, persona);
+    const state = createSessionState(sessionId, caseSheet, encounter);
     this.sessions.set(sessionId, {
       caseSheet,
-      persona,
+      personality: encounter.personality,
       state,
       latestTranscript: null,
       previousRecallAt: 0,
       transcriptWaiters: [],
     });
-    const instructions = compileInstructions(caseSheet, persona, state.mood);
+    const instructions = compileInstructions(caseSheet, encounter.personality, state.mood);
     return {
       instructions,
       greetingInstructions: compileGreeting(instructions),
-      avatar: persona.avatar,
-      voice: persona.voice,
+      personalityId: encounter.personality.id,
+      avatar: encounter.avatar,
+      voice: avatarVoice(encounter.avatar),
       tools: createPatientTools((question) => this.recall(sessionId, question)),
     };
   }
 
-  studentSaid(sessionId: string, text: string): void {
+  /** Every student transcript: the gate assesses it before any `recall` waiting on it reads the state. */
+  studentSaid(sessionId: string, text: string): MoodChange | null {
     const session = this.sessions.get(sessionId);
-    if (!session || !text.trim()) return;
+    if (!session || !text.trim()) return null;
+    const before = session.state;
+    const assessment = this.gate.assess(before, { text });
+    session.state = applyAssessment(before, assessment);
     session.latestTranscript = { text, at: performance.now() };
     session.transcriptWaiters.splice(0).forEach((resolve) => resolve());
+
+    if (assessment.signals.length > 0) {
+      this.logger.log(
+        `Assess (session ${sessionId}) [${assessment.signals.join(', ')}] trust ${before.trust}→${session.state.trust} mood ${before.mood}→${session.state.mood}`,
+      );
+    }
+    if (session.state.mood === before.mood) return null;
+    return {
+      mood: session.state.mood,
+      instructions: compileInstructions(session.caseSheet, session.personality, session.state.mood),
+    };
+  }
+
+  mood(sessionId: string): Mood | null {
+    return this.sessions.get(sessionId)?.state.mood ?? null;
   }
 
   end(sessionId: string): void {
@@ -101,6 +141,7 @@ export class EngineService {
     this.logger.log(
       `Recall (session ${sessionId}) "${utterance.text}" [${utterance.source}] → ` +
         `${decision.facts.map((fact) => `${fact.factId}#${fact.stage}`).join(', ') || 'fallback'} ` +
+        `${decision.withheld.length > 0 ? `(held back ${decision.withheld.join(', ')} at trust ${session.state.trust}) ` : ''}` +
         `in ${Math.round(performance.now() - startedAt)}ms`,
     );
     return JSON.stringify(envelope);

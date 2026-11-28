@@ -6,13 +6,15 @@ The interview displays the avatar preset from the case’s public door note. The
 
 The interview passes `RealtimeCall.remoteStream()` to the standalone `RealtimeAvatar` component. Its scoped `AvatarViewer` service loads TalkingHead and attaches the audio track to the HeadAudio worklet for mouth shapes and speech gestures. The call service owns audible playback. Ending the call disconnects the analysis source and clears the mouth shapes. The viewer releases its audio context and WebGL resources when destroyed. The room displays a static portrait and keeps voice available if the viewer cannot load.
 
+The avatar's face follows the patient's mood: `RealtimeCall.mood` (from the SSE mood stream) goes to `RealtimeAvatar [mood]`, and `AvatarViewer.setMood` maps it to TalkingHead (neutral → `neutral`, anxious → `fear`, sad → `sad`, irritated → `angry`, relieved → `happy`; TalkingHead throws on anything else).
+
 The case library, door note, and interview fallback display transparent portraits over the same light background.
 
 The web package's `prestart` script annotates TalkingHead's optional language-loader import with `@vite-ignore`. This keeps Vite from warning about the computed path while leaving its other diagnostics enabled. The consultation uses HeadAudio for lip sync.
 
 ## Voice profiles
 
-The server uses the case persona’s configured voice when present. Otherwise, it uses the avatar’s age and gender cues in `apps/api/src/realtime/persona/avatar-voice.ts` to choose a built-in voice. Ages over 50 use the older profile. The voice stays fixed for the call.
+The server uses the avatar’s age and gender cues in `apps/api/src/avatars/avatar-profiles.ts` to choose a built-in voice. The same file decides which avatars fit a case: same sex and age within 15 years (the mother, 18–50, for infant cases), or the closest same-sex avatar when none is that close. The door note offers only fitting avatars, and the API rejects others. Ages over 50 use the older profile. The voice stays fixed for the call.
 
 | Avatars | Intended sound | Voice |
 |---|---|---|

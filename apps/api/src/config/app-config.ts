@@ -48,7 +48,8 @@ export class AppConfig {
   // Until the web app sends a case (plan 0004, task 6): which seed case and persona every call plays.
   readonly patient = {
     caseId: process.env.PATIENT_CASE_ID ?? 'avelios-fatigue',
-    personaId: process.env.PATIENT_PERSONA_ID ?? 'downplaying',
+    // Unset: the case's default personality.
+    personalityId: process.env.PATIENT_PERSONALITY_ID,
   };
   readonly realtime = {
     model: process.env.OPENAI_REALTIME_MODEL ?? 'gpt-realtime-2.1-mini',

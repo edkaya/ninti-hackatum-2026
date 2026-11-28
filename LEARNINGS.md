@@ -70,3 +70,6 @@ npm 12 blocks dependency install scripts by default (esbuild, lmdb, msgpackr-ext
 Problem: OAuth callback failed locally because the provider rejects `127.0.0.1`.
 Fix: use `localhost:3000` in both the provider console and `.env`.
 -->
+
+## Changing instructions mid-call: `session.updateAgent`, not `transport.updateSessionConfig` (2026-11-28)
+`RealtimeSession.updateAgent(agent)` rebuilds the `session.update` from the session's own config (audio, turn detection, voice) plus the agent's instructions and tools. `transport.updateSessionConfig(partial)` merges the partial with the SDK's *defaults*, which can silently reset turn detection or tools. Every instructions change resets the prompt cache, so do it only on a real mood change. Source: `node_modules/@openai/agents-realtime/dist/realtimeSession.js` (`updateAgent`, `#getSessionConfig`) and `openaiRealtimeBase.js` (`updateSessionConfig`), v0.22.0.

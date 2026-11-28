@@ -74,7 +74,7 @@ export class Interview {
     const attempt = this.activeAttempt();
     if (!attempt) return;
     avatar.resumeAudio();
-    void this.call.start(undefined, attempt.caseId ?? undefined);
+    void this.call.start(attempt.avatar, attempt.caseId ?? undefined, attempt.personality.id);
   }
 
   protected setNotes(value: string): void {

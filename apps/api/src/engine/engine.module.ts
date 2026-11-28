@@ -3,10 +3,11 @@ import { CaseEngineModule } from '../case-engine/case-engine.module.js';
 import { GateModule } from '../gate/gate.module.js';
 import { EngineService } from './engine.service.js';
 import { PatientController } from './patient.controller.js';
+import { PersonalitiesController } from './personalities.controller.js';
 
 @Module({
   imports: [CaseEngineModule, GateModule],
-  controllers: [PatientController],
+  controllers: [PatientController, PersonalitiesController],
   providers: [EngineService],
   exports: [EngineService],
 })

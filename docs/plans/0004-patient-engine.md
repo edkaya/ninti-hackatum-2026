@@ -1,7 +1,7 @@
 # 0004: Patient Engine
 
 **Goal:** A student interviews a case-driven patient whose personality comes from the case, who reveals facts stage by stage only when asked (sensitive ones only after rapport), whose mood shows in her voice and on the avatar, and whose every turn is logged for feedback.
-**Judging criteria:** medical consistency, personality (two patients with the same disease feel different), naturalness. · **Owner:** Ege Dogu Kaya (Gate is also Ege's; Case Engine and Avatar are Burak's) · **Timebox:** ~1.5 days (estimate) · **Status:** task 1 done (2026-11-28); tasks 2–6 open. Trust is never shown to the student during the interview, only in feedback.
+**Judging criteria:** medical consistency, personality (two patients with the same disease feel different), naturalness. · **Owner:** Ege Dogu Kaya (Gate is also Ege's; Case Engine and Avatar are Burak's) · **Timebox:** ~1.5 days (estimate) · **Status:** tasks 1, 2, 3 and 6 done (2026-11-28; tasks 2–3 via [plan 0010](0010-gate-steering.md)); tasks 4–5 open. Trust is never shown to the student during the interview, only in feedback.
 
 Design and research: [docs/modules/patient-engine.md](../modules/patient-engine.md). Case model: [docs/modules/case-engine.md](../modules/case-engine.md) (proposal).
 

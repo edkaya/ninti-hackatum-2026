@@ -1,11 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { Injectable, NotFoundException } from '@nestjs/common';
-import type {
-  CaseSheet,
-  CreateCaseRequest,
-  PatientSummary,
-  Persona,
-} from '@ninti/shared';
+import type { CaseSheet, CreateCaseRequest, PatientSummary } from '@ninti/shared';
+import { caseAvatars } from '../avatars/avatar-profiles.js';
+import { toCurrentShape } from './authoring/case-shape.js';
 import { CaseEngineRepository } from './case-engine.repository.js';
 import { authoredCase } from './authoring/authored-case.js';
 import { parseMedqaCases } from './import/medqa-parser.js';
@@ -28,21 +25,7 @@ export class CaseEngineService {
   create(input: CreateCaseRequest): PatientSummary {
     const sheet = authoredCase(input);
     this.createdCases.save(sheet);
-    return this.toSummary(sheet, sheet.personas[0]);
-  }
-
-  getPatient(
-    caseId: string,
-    personaId?: string,
-  ): { caseSheet: CaseSheet; persona: Persona } {
-    const caseSheet = this.getCase(caseId);
-    const persona =
-      personaId === undefined
-        ? caseSheet.personas[0]
-        : caseSheet.personas.find((candidate) => candidate.id === personaId);
-    if (!persona)
-      throw new NotFoundException(`Case ${caseId} has no matching persona.`);
-    return { caseSheet, persona };
+    return this.toSummary(sheet);
   }
 
   delete(caseId: string): void {
@@ -56,39 +39,39 @@ export class CaseEngineService {
   listSummaries(): PatientSummary[] {
     return [...this.importedCases.values(), ...this.createdCases.list()]
       .filter((sheet) => !this.createdCases.isDeleted(sheet.id))
-      .map((sheet) => this.toSummary(sheet, sheet.personas[0]));
+      .map((sheet) => this.toSummary(sheet));
   }
 
-  summary(caseId: string, personaId?: string): PatientSummary {
-    const { caseSheet, persona } = this.getPatient(caseId, personaId);
-    return this.toSummary(caseSheet, persona);
+  summary(caseId: string): PatientSummary {
+    return this.toSummary(this.getCase(caseId));
   }
 
-  private toSummary(caseSheet: CaseSheet, persona: Persona): PatientSummary {
+  private toSummary(caseSheet: CaseSheet): PatientSummary {
     const { name, age, sex, setting, reasonForVisit, vitals } =
       caseSheet.doorNote;
     return {
       caseId: caseSheet.id,
-      personaId: persona.id,
       doorNote: { name, age, sex, setting, reasonForVisit, vitals },
-      avatar: persona.avatar,
-      speaker: persona.speaker,
+      speaker: caseSheet.patient.speaker,
+      defaults: caseSheet.defaults,
+      compatibleAvatars: caseAvatars(caseSheet),
     };
   }
 
-  private getCase(id: string): CaseSheet {
+  /** Server only: the full case, including facts and diagnosis. */
+  getCase(id: string): CaseSheet {
     if (this.createdCases.isDeleted(id))
       throw new NotFoundException('Case not found.');
     const imported = this.importedCases.get(id);
     if (imported) return imported;
     const created = this.createdCases.get(id);
-    if (created) return created;
+    if (created) return toCurrentShape(created);
     if (!/^[a-z0-9-]+$/.test(id))
       throw new NotFoundException('Case not found.');
     try {
-      return JSON.parse(
-        readFileSync(new URL(`${id}.json`, caseDirectory), 'utf8'),
-      ) as CaseSheet;
+      return toCurrentShape(
+        JSON.parse(readFileSync(new URL(`${id}.json`, caseDirectory), 'utf8')) as CaseSheet,
+      );
     } catch (error) {
       if (
         error instanceof Error &&

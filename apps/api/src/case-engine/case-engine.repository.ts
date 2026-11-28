@@ -9,6 +9,7 @@ import {
 } from 'node:fs';
 import { Injectable } from '@nestjs/common';
 import type { CaseSheet } from '@ninti/shared';
+import { toCurrentShape } from './authoring/case-shape.js';
 
 const directory = new URL('../../../../data/cases/created/', import.meta.url);
 const createdFilename = /^created-[0-9a-f-]{36}\.json$/;
@@ -20,11 +21,8 @@ export class CaseEngineRepository {
     return readdirSync(directory)
       .filter((file) => createdFilename.test(file))
       .sort()
-      .map(
-        (file) =>
-          JSON.parse(
-            readFileSync(new URL(file, directory), 'utf8'),
-          ) as CaseSheet,
+      .map((file) =>
+        toCurrentShape(JSON.parse(readFileSync(new URL(file, directory), 'utf8')) as CaseSheet),
       );
   }
 
@@ -33,7 +31,7 @@ export class CaseEngineRepository {
     if (!createdFilename.test(filename)) return;
     const path = new URL(filename, directory);
     if (existsSync(path))
-      return JSON.parse(readFileSync(path, 'utf8')) as CaseSheet;
+      return toCurrentShape(JSON.parse(readFileSync(path, 'utf8')) as CaseSheet);
   }
 
   isDeleted(id: string): boolean {

@@ -8,7 +8,7 @@ import {
   input,
   viewChild,
 } from '@angular/core';
-import type { AvatarName } from '@ninti/shared';
+import type { AvatarName, Mood } from '@ninti/shared';
 import { avatarPortraitUrl } from '../avatar-presets';
 import { AvatarViewer } from '../avatar-viewer';
 
@@ -22,6 +22,7 @@ import { AvatarViewer } from '../avatar-viewer';
 export class RealtimeAvatar {
   readonly stream = input<MediaStream | null>(null);
   readonly preset = input.required<AvatarName>();
+  readonly mood = input<Mood | null>(null);
   protected readonly portraitUrl = avatarPortraitUrl;
   protected readonly viewer = inject(AvatarViewer);
   private readonly container = viewChild.required<ElementRef<HTMLDivElement>>('container');
@@ -33,6 +34,10 @@ export class RealtimeAvatar {
     effect(() => {
       const stream = this.stream();
       this.viewer.setStream(this.viewer.ready() ? stream : null);
+    });
+    effect(() => {
+      const mood = this.mood();
+      if (this.viewer.ready() && mood) this.viewer.setMood(mood);
     });
   }
 

@@ -1,9 +1,18 @@
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import type { HeadAudio } from '@met4citizen/headaudio/dist/headaudio.min.mjs';
-import type { AvatarName } from '@ninti/shared';
-import type { TalkingHead } from '@met4citizen/talkinghead';
+import type { AvatarName, Mood } from '@ninti/shared';
+import type { AvatarConfig, TalkingHead } from '@met4citizen/talkinghead';
 import { avatarPreset } from './avatar-presets';
+
+// TalkingHead throws on any mood outside its own set.
+const avatarMoods: Record<Mood, AvatarConfig['avatarMood']> = {
+  neutral: 'neutral',
+  anxious: 'fear',
+  sad: 'sad',
+  irritated: 'angry',
+  relieved: 'happy',
+};
 
 @Injectable()
 export class AvatarViewer {
@@ -101,6 +110,10 @@ export class AvatarViewer {
         console.warn('Could not resume avatar lip sync', error);
       });
     }
+  }
+
+  setMood(mood: Mood): void {
+    this.head?.setMood(avatarMoods[mood]);
   }
 
   setStream(stream: MediaStream | null): void {

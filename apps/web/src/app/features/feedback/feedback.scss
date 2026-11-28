@@ -15,3 +15,11 @@
 .saved-notes { white-space: pre-wrap; overflow-wrap: anywhere; }
 .review footer { border-top: 1px solid var(--line); }
 .empty-state { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; padding: 1rem; }
+
+.retry-as {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}

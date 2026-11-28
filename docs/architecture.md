@@ -12,7 +12,7 @@ Browser (Angular)                     Backend (NestJS)                          
 │                      │ SDP answer  │  sideband (Agents SDK) ─┼──────────► GPT Realtime
 │ patient voice ◄──────┼─────────── WebRTC media, direct ──────┼─────────── (same call)
 │ 3D avatar (lip-sync) │             │ engine/ ─► gate/ (pure) │
-│ coach, captions      │◄─ WebSocket ┤ events/ (status, mood)  │
+│ coach, captions      │◄─ SSE ──────┤ mood stream (realtime/) │
 └──────────────────────┘             │ case/ coach/ feedback/  │
                                      │ session-log/            │
                                      └─────────────────────────┘
@@ -36,6 +36,8 @@ Cross-cutting choices and why. Agents: don't reverse one of these without the us
 | Avatar uses TalkingHead + HeadAudio | Lip sync is driven by the audio stream | TBD |
 | Angular uses PrimeNG styled mode with a custom Aura preset and CSS layout | Shared controls and design tokens across the practice flow | Feature-specific controls and colors |
 | npm workspaces monorepo with `packages/shared` contracts | One set of types for api and web | TBD |
+| **The gate steers with two pure functions:** `assess` on every student transcript (trust ±1, mood) and `decide` on every `recall` (facts, trust-gated stages). The engine applies both; mood reaches the avatar over SSE ([plan 0010](plans/0010-gate-steering.md)) | Empathy or judgement during small talk counts too; both stay deterministic and testable; SSE is one-way and needs no new dependency | Steering only inside `recall` (misses non-medical turns); letting the voice model track its own mood (drifts, untestable); a WebSocket gateway (two-way not needed yet) |
+| **Case × Personality × Avatar:** a case holds clinical content (facts, demographics, ICE, who speaks); 7 reusable personalities hold behaviour (tone, verbosity, starting trust and mood, `surfaceFirst` disclosure); avatars hold look and voice and must fit the case's sex and age (±15 years, or the mother's for infants). The student picks personality and avatar on the door note ([plan 0009](plans/0009-case-personality-avatar.md)) | Any case can show "two patients with the same disease feel different"; the gate keeps facts identical across personalities (tested) | Personas embedded per case; attaching cases to avatars (inverts the case-first flow and ignores that age and sex are medical facts) |
 | Hand-written cases live in `data/cases/*.json` as seed data. The Case Engine loads them into the database, and the app reads cases only from the database. | Demo patients are reviewed and versioned like code; tests and evals load the JSON directly without a database; demo patients survive an empty database | Cases only in the database; reading JSON and database side by side at runtime |
 
 ### Open decisions
@@ -67,9 +69,9 @@ The Case Engine currently serves the ten MedQA drafts and the configured local f
 ## Data flow per turn
 1. The student speaks. GPT Realtime runs semantic VAD and transcribes the turn.
 2. The backend receives the transcript via the sideband connection.
-3. The Patient Engine updates trust and mood and calls `gate.decide(caseSheet, sessionState, utterance)`.
-4. The prompt composer (plain code) builds the per-turn instructions from the `GateDecision`.
-5. The backend sends `response.create`. Voice streams to the browser over WebRTC and the avatar lip-syncs.
+3. On every transcript the Patient Engine applies `gate.assess` (trust, mood). On `recall` it calls `gate.decide(caseSheet, sessionState, utterance)`.
+4. The `recall` envelope (plain code) turns the `GateDecision` into the tool output; the model replies from it (`create_response: true`, supervisor mode).
+5. Voice streams to the browser over WebRTC and the avatar lip-syncs. A mood change re-sends the instructions and reaches the avatar over SSE.
 6. Off the critical path: the verifier checks the reply, the ledger updates, and `MoodEvent`, `CoverageEvent` and `SessionEvent` are emitted.
 7. At session end, the session log goes to the Feedback Engine.
 
@@ -92,7 +94,7 @@ Field definitions: [contracts.md](contracts.md) (TBD).
 - **Deployment (future):** Railway, long-lived services with no serverless cold starts
 
 ## Environment variables (server only)
-Defined in `.env.example` at the repo root and read only by `AppConfig` (`apps/api/src/config/app-config.ts`): `OPENAI_API_KEY` (required), `PATIENT_CASE_ID`, `PATIENT_PERSONA_ID`, `OPENAI_REALTIME_MODEL`, `OPENAI_TRANSCRIPTION_MODEL`, `OPENAI_TRANSCRIPTION_DELAY`, `OPENAI_REALTIME_REASONING_EFFORT`, `TURN_DETECTION`, `VAD_THRESHOLD`, `VAD_SILENCE_MS`, `OPENAI_TURN_EAGERNESS`, `BARGE_IN`, `OPENAI_NOISE_REDUCTION`, `REALTIME_LOG_EVENTS`, `PORT`. Planned: `OPENAI_TEXT_MODEL`, `OPENAI_EMBEDDING_MODEL`. In development the Angular dev server proxies `/api` to the API, so no CORS setup is needed.
-The browser uses the catalog's selected case ID for the door note and initial SDP offer. The API uses the case persona to choose its voice. Opening the default consultation preserves the configured case and persona.
+Defined in `.env.example` at the repo root and read only by `AppConfig` (`apps/api/src/config/app-config.ts`): `OPENAI_API_KEY` (required), `PATIENT_CASE_ID`, `PATIENT_PERSONALITY_ID`, `OPENAI_REALTIME_MODEL`, `OPENAI_TRANSCRIPTION_MODEL`, `OPENAI_TRANSCRIPTION_DELAY`, `OPENAI_REALTIME_REASONING_EFFORT`, `TURN_DETECTION`, `VAD_THRESHOLD`, `VAD_SILENCE_MS`, `OPENAI_TURN_EAGERNESS`, `BARGE_IN`, `OPENAI_NOISE_REDUCTION`, `REALTIME_LOG_EVENTS`, `PORT`. Planned: `OPENAI_TEXT_MODEL`, `OPENAI_EMBEDDING_MODEL`. In development the Angular dev server proxies `/api` to the API, so no CORS setup is needed.
+The browser sends the encounter (case, personality, avatar) chosen on the door note in the SDP offer. The API rejects avatars that don't fit the case and uses the avatar's voice. The default consultation uses the configured case and its default personality.
 
 The browser never receives a key, token or call ID: calls are created server-side (see Decisions).

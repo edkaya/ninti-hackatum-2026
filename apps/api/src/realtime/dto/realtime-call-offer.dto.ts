@@ -1,6 +1,7 @@
 import { IsIn, IsString, Matches, MaxLength, ValidateIf } from 'class-validator';
-import type { AvatarName, RealtimeCallOffer } from '@ninti/shared';
-import { avatarNames } from '../persona/avatar-voice.js';
+import type { AvatarName, PersonalityId, RealtimeCallOffer } from '@ninti/shared';
+import { avatarNames } from '../../avatars/avatar-profiles.js';
+import { personalityIds } from '../../engine/personality/personalities.js';
 import { MAX_SDP_BYTES } from '../sdp/sdp-policy.js';
 
 export class RealtimeCallOfferDto implements RealtimeCallOffer {
@@ -17,4 +18,8 @@ export class RealtimeCallOfferDto implements RealtimeCallOffer {
   @MaxLength(100)
   @Matches(/^[a-z0-9-]+$/)
   caseId?: string;
+
+  @ValidateIf((_offer: RealtimeCallOffer, value: unknown) => value !== undefined)
+  @IsIn(personalityIds)
+  personalityId?: PersonalityId;
 }

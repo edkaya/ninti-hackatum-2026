@@ -6,7 +6,7 @@
     <article class="panel brief" aria-labelledby="patient-name">
       <div class="brief-body">
         <div class="patient">
-          <img [src]="portraitUrl(patient.avatar)" alt="" />
+          <img [src]="portraitUrl(avatar() ?? patient.defaults.avatar)" alt="" />
           <div>
             <h2 id="patient-name">{{ patient.doorNote.name }}</h2>
             <p class="muted">{{ ageLabel(patient.doorNote.age) }}</p>
@@ -19,10 +19,31 @@
         @if (patient.speaker === 'mother') {
           <p class="muted">You’ll take the history from the patient’s mother.</p>
         }
+        <div class="encounter">
+          <label>
+            Personality
+            <select [value]="personalityId()" (change)="choosePersonality($any($event.target).value)">
+              @for (option of personalities(); track option.id) {
+                <option [value]="option.id" [selected]="option.id === personalityId()">{{ option.label }}</option>
+              }
+            </select>
+          </label>
+          <label>
+            Avatar
+            <select [value]="avatar()" (change)="chooseAvatar($any($event.target).value, patient)">
+              @for (name of patient.compatibleAvatars; track name) {
+                <option [value]="name" [selected]="name === avatar()">{{ name }}</option>
+              }
+            </select>
+          </label>
+          @if (personality(); as chosen) {
+            <p class="muted encounter-hint">{{ chosen.description }} The case facts stay the same.</p>
+          }
+        </div>
       </div>
       <footer class="brief-footer">
         <p class="muted"><i class="pi pi-headphones" aria-hidden="true"></i> Use headphones and a microphone.</p>
-        <button pButton type="button" (click)="enter(patient, result.caseId)">
+        <button pButton type="button" [disabled]="!personality() || !avatar()" (click)="enter(patient, result.caseId)">
           Enter interview <i class="pi pi-arrow-right" aria-hidden="true"></i>
         </button>
       </footer>

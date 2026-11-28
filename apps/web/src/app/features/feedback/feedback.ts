@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { InterviewAttempt } from '../../core/attempt/interview-attempt';
+import { Personalities } from '../../core/patient/personalities';
 import { interviewTopics } from '../../core/attempt/interview-topics';
 
 @Component({
@@ -27,4 +28,10 @@ export class Feedback {
   });
 
   protected readonly total = interviewTopics.length;
+  /** Same case, different behaviour: the quickest way to see that personality changes the patient, not the facts. */
+  protected readonly otherPersonalities = computed(() => {
+    const played = this.attempts.attempt()?.personality.id;
+    return this.personalities().filter(({ id }) => id !== played);
+  });
+  private readonly personalities = inject(Personalities).list;
 }

@@ -11,3 +11,33 @@ dd { margin-top: 0.35rem; font-size: 1.03rem; }
 .back-link { display: inline-flex; align-items: center; gap: 0.45rem; margin-top: 1.2rem; text-decoration: none; font-size: 0.86rem; color: var(--muted); }
 .back-link:hover { color: var(--ink); text-decoration: underline; }
 .state { display: flex; gap: 0.7rem; align-items: center; flex-wrap: wrap; padding: 1.25rem; }
+
+.encounter {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+
+  label {
+    display: grid;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  select {
+    min-height: 2.5rem;
+    padding: 0 0.5rem;
+    border: 1px solid var(--p-content-border-color, #dfe3ea);
+    border-radius: 0.375rem;
+    background: var(--p-content-background, #fff);
+    color: inherit;
+    font: inherit;
+    font-weight: 400;
+  }
+}
+
+.encounter-hint {
+  grid-column: 1 / -1;
+  margin: 0;
+}

@@ -8,7 +8,7 @@ Connects the browser to OpenAI GPT Realtime over WebRTC. The backend creates eac
 1. **Connect.** The student clicks "Knock and enter". The browser resumes its audio context (this needs a user gesture), gets the microphone with echo cancellation on, and sends an audio-only SDP offer to the backend. The backend creates the call at OpenAI with the API key and the session config, returns the SDP answer, and attaches a sideband `RealtimeSession` (Agents SDK) using the call ID. Audio then flows directly between the browser and OpenAI over WebRTC.
 2. **Patient greets.** The backend sends `response.create` with a greeting instruction, and the session timer starts.
 3. **Student speaks.** GPT Realtime detects speech (semantic VAD) and the end of the turn, then transcribes it.
-4. **Gate decides.** The backend passes the transcript to the [Gate Engine](gate-engine.md), which returns the facts allowed this turn and the mood.
+4. **Gate steers.** Every student transcript goes to the [Gate Engine](gate-engine.md)'s `assess` (trust and mood). On a mood change the backend re-sends the instructions and streams a `MoodEvent` to the avatar. Medical questions make the model call `recall`, where `decide` returns the facts allowed this turn.
 5. **Patient replies.** The backend sends `response.create` with only the allowed facts. Voice streams to the browser over WebRTC, and the avatar lip-syncs to it.
 6. **Check and log.** On `response.done`, the verifier checks what was said, updates the ledger and logs the turn (see [Patient Engine](patient-engine.md)).
 7. **Repeat** steps 3–6. If the student interrupts, the patient stops mid-sentence and the loop restarts at step 3.
@@ -21,7 +21,7 @@ Connects the browser to OpenAI GPT Realtime over WebRTC. The backend creates eac
 | `create_response` | `true`: the model replies on its own; facts come only through `recall` (see Decisions) |
 | `interrupt_response` | `BARGE_IN=server` (default): `true`, so OpenAI stops the patient when speech starts and truncates what wasn't played over WebRTC. `BARGE_IN=words`: `false`, and our guard stops her only on real words. |
 | Input transcription | `OPENAI_TRANSCRIPTION_MODEL` (default `gpt-realtime-whisper`, which streams partial transcripts while the student speaks) with `OPENAI_TRANSCRIPTION_DELAY` (default `minimal`). Final choice pending plan 0001, task 2. |
-| Voice | `resolveVoice` (`realtime/persona/avatar-voice.ts`), in order: the avatar named in the offer, the persona's explicit `voice`, the voice of the persona's `avatar`. Voice and face always match. Set on call creation and sideband attach. |
+| Voice | The encounter's avatar voice (`avatars/avatar-profiles.ts`), so voice and face always match. Set on call creation and sideband attach. |
 | Model | `OPENAI_REALTIME_MODEL` (default `gpt-realtime-2.1-mini` for development) |
 | Reasoning effort | `OPENAI_REALTIME_REASONING_EFFORT` (default `low`) |
 | Noise reduction | `OPENAI_NOISE_REDUCTION`: `far_field` (default, laptop mics), `near_field` (headsets) or `off`. Filters input before turn detection. |
@@ -37,12 +37,12 @@ Backend paths are relative to `apps/api/src/realtime/`.
 
 | Piece | Where |
 |---|---|
-| `POST /api/realtime/calls` (offer → answer), `POST …/:sessionId/greeting`, `DELETE …/:sessionId` | `realtime.controller.ts` |
+| `POST /api/realtime/calls` (offer → answer), `POST …/:sessionId/greeting`, `GET …/:sessionId/events` (SSE mood stream), `DELETE …/:sessionId` | `realtime.controller.ts` |
 | Server-side SDP policy: exactly one active audio m-line | `sdp/sdp-policy.ts` |
 | Call creation and hangup with the API key | `clients/openai-calls.client.ts` |
 | Sideband transport: the SDK's WebSocket transport with its automatic interruption on `speech_started` switched off (it assumes it plays the audio itself) | `clients/sideband-transport.ts` |
 | Sideband session, readiness check, cleanup on disconnect | `realtime.service.ts` |
-| Turn loop: replies once the student has finished (not speaking, every committed utterance transcribed), combines fragments into one turn, cancels a stale reply, and carries an interrupted reply's question forward. Latency timings per turn. | `turns/turn-loop.ts` |
+| Turn handling: turn-detection config, greeting guard, interruption guard (barge-in by words or server VAD, first-audio latency log), backchannel filter | `turns/` |
 | Patient agent config (instructions, voice, `recall` and `wait_for_user` tools) comes from the [Patient Engine](patient-engine.md) | `../engine/` |
 | Pure acknowledgements ("ok", "mhm", "I see", no question mark) never interrupt the patient. Temporary; moves into the gate's classifier. | `turns/backchannel.ts` |
 | Word-based interruption (`BARGE_IN=words`) and reply latency logging | `turns/interruption-guard.ts` |

@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
-import type { AvatarName, RealtimeCallAnswer, RealtimeCallOffer } from '@ninti/shared';
+import type { AvatarName, Mood, MoodEvent, PersonalityId, RealtimeCallAnswer, RealtimeCallOffer } from '@ninti/shared';
 import { firstValueFrom } from 'rxjs';
 
 export type CallStatus = 'idle' | 'connecting' | 'connected' | 'ended' | 'error';
@@ -13,14 +13,17 @@ export class RealtimeCall {
   private peer: RTCPeerConnection | null = null;
   private microphone: MediaStream | null = null;
   private sessionId: string | null = null;
+  private events: EventSource | null = null;
 
   readonly status = signal<CallStatus>('idle');
   readonly error = signal<string | null>(null);
   readonly muted = signal(false);
   /** The patient's voice. The avatar's lip sync will consume this stream. */
   readonly remoteStream = signal<MediaStream | null>(null);
+  /** The patient's current mood, for the avatar's face. Null outside a call. */
+  readonly mood = signal<Mood | null>(null);
 
-  async start(avatar?: AvatarName, caseId?: string): Promise<void> {
+  async start(avatar?: AvatarName, caseId?: string, personalityId?: PersonalityId): Promise<void> {
     if (this.status() === 'connecting' || this.status() === 'connected') return;
     const attempt = ++this.attempt;
     this.status.set('connecting');
@@ -54,6 +57,7 @@ export class RealtimeCall {
         offerSdp: peer.localDescription?.sdp ?? '',
         avatar,
         caseId,
+        personalityId,
       };
       const answer = await firstValueFrom(
         this.http.post<RealtimeCallAnswer>('/api/realtime/calls', offer),
@@ -63,6 +67,7 @@ export class RealtimeCall {
         return;
       }
       this.sessionId = answer.sessionId;
+      this.listen(answer.sessionId, attempt);
       await peer.setRemoteDescription({ type: 'answer', sdp: answer.answerSdp });
     } catch (error) {
       await this.fail(error, attempt);
@@ -82,6 +87,19 @@ export class RealtimeCall {
     this.error.set(null);
     this.status.set('ended');
     if (sessionId) await this.release(sessionId);
+  }
+
+  private listen(sessionId: string, attempt: number): void {
+    if (typeof EventSource === 'undefined') return;
+    const events = new EventSource(`/api/realtime/calls/${sessionId}/events`);
+    this.events = events;
+    events.onmessage = ({ data }: MessageEvent<string>) => {
+      if (attempt !== this.attempt) return;
+      const event = JSON.parse(data) as MoodEvent;
+      if (event.type === 'mood') this.mood.set(event.mood);
+    };
+    // The server ends the stream with the call; the mood is cosmetic, so never retry or fail the call over it.
+    events.onerror = () => events.close();
   }
 
   private play(stream: MediaStream, attempt: number): void {
@@ -125,6 +143,9 @@ export class RealtimeCall {
     this.attempt++;
     this.peer?.close();
     this.peer = null;
+    this.events?.close();
+    this.events = null;
+    this.mood.set(null);
     for (const track of this.microphone?.getTracks() ?? []) track.stop();
     this.microphone = null;
     this.player.srcObject = null;

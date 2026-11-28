@@ -1,4 +1,5 @@
-import type { AvatarName, CreateCaseRequest } from '@ninti/shared';
+import type { AvatarName, CreateCaseRequest, PersonalityId } from '@ninti/shared';
+import { personalityIds } from '../../engine/personality/personalities.js';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -6,6 +7,7 @@ import {
   IsArray,
   IsIn,
   IsInt,
+  IsOptional,
   IsString,
   Matches,
   Max,
@@ -51,6 +53,10 @@ export class CreateCaseDto implements CreateCaseRequest {
 
   @IsIn(avatars)
   avatar!: AvatarName;
+
+  @IsOptional()
+  @IsIn(personalityIds)
+  personalityId?: PersonalityId;
 
   @IsArray()
   @ArrayMinSize(1)

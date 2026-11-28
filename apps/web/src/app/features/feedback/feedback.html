@@ -8,7 +8,7 @@
       <div class="review-context">
         <div>
           <h2>{{ review.attempt.patient.doorNote.name }}</h2>
-          <p class="muted">{{ review.attempt.patient.doorNote.reasonForVisit }}</p>
+          <p class="muted">{{ review.attempt.patient.doorNote.reasonForVisit }} · played as {{ review.attempt.personality.label }}</p>
         </div>
         <p class="duration" aria-label="Interview duration">
           <i class="pi pi-clock" aria-hidden="true"></i> {{ review.duration }}
@@ -53,6 +53,16 @@
       <a pButton [routerLink]="review.attempt.caseId === null ? ['/consultation'] : ['/consultation', review.attempt.caseId]"><i class="pi pi-replay" aria-hidden="true"></i> Try again</a>
       <a pButton severity="secondary" [outlined]="true" routerLink="/cases">Back to cases</a>
       </footer>
+      @if (otherPersonalities().length) {
+        <nav class="retry-as" aria-label="Try the same case with another personality">
+          <span class="muted">Try again as</span>
+          @for (option of otherPersonalities(); track option.id) {
+            <a pButton size="small" severity="secondary" [outlined]="true"
+               [routerLink]="review.attempt.caseId === null ? ['/consultation'] : ['/consultation', review.attempt.caseId]"
+               [queryParams]="{ personality: option.id }">{{ option.label }}</a>
+          }
+        </nav>
+      }
     </article>
   } @else {
     <div class="panel empty-state">
