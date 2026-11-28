@@ -3,6 +3,12 @@
 Append-only log of non-obvious things we learned the hard way. Newest at the top.
 Format: **date · area** then the problem, the fix or workaround, and a link or file if useful. Keep each entry to 2–4 lines.
 
+### 2026-11-28 · Gated replies and async transcription
+With `create_response: false`, replying on every `…transcription.completed` gives stale double answers. A transcript can arrive after the student has started speaking again (transcription is asynchronous), and a 1 s pause splits one question into two committed items. Reply only when the student isn't speaking and every committed item has its transcript, then combine them. Track replies by `response.id`, because a cancelled reply's `response.done` can arrive after the next one starts. Default `semantic_vad` eagerness (`auto` = `medium`) cut students off mid-sentence; `low` waits longer when speech sounds unfinished. [developers.openai.com/api/reference/resources/realtime/server-events; …/guides/realtime-vad]
+
+### 2026-11-28 · Agents SDK sideband attach
+`RealtimeSession.connect({ callId })` sends its own `session.update`, so turn detection, transcription and voice must be passed in the session's `config`, not only at call creation. Wait for `session.updated` with your instructions before answering the browser, and check `audio.input.turn_detection.create_response === false` there. `openai.realtime.calls.create()` returns the raw `Response`, and the call ID is in its `Location` header. [VERIFIED: live call; reference: openai-agents-js v0.22.0 examples/realtime-server-controlled]
+
 ### 2026-11-28 · OpenAI Realtime API (research, see docs/plans/0001)
 - Transcription runs asynchronously and "may come before or after the Response events", and no latency figure is documented. Our gate waits for it, so measure it. [developers.openai.com/api/reference/resources/realtime/server-events]
 - `response.create.instructions` overrides the session instructions for that response only, so send the full persona plus allowed facts every turn. Changing instructions lowers the cache hit rate. [client-events reference; guides/realtime-costs]

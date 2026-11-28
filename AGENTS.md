@@ -17,7 +17,7 @@ Read [docs/architecture.md](docs/architecture.md) (especially **Decisions**) bef
 
 ## Stack & commands
 NestJS 12 (`apps/api`, ESM, Vitest, oxlint) · Angular 22 (`apps/web`, standalone, Vitest) · shared TS contract types (`packages/shared`, types only, no build) · npm workspaces · Node 26 / npm 12.
-LangChain/LangGraph JS for **text** LLM workflows only. Voice uses the OpenAI Realtime API directly (WebRTC + sideband WebSocket), never LangChain.
+Text-LLM calls use the official `openai` SDK (no LangChain/LangGraph). Voice uses the OpenAI Realtime API (WebRTC + sideband via `@openai/agents-realtime`); calls are created server-side, so the browser never holds a token.
 
 | Task | Make | npm |
 |---|---|---|
@@ -33,7 +33,7 @@ LangChain/LangGraph JS for **text** LLM workflows only. Voice uses the OpenAI Re
 
 `@ninti/shared` needs no build: it's types only, so edits show up in both apps immediately. Run Angular/Nest CLI commands inside the app with `-w`, e.g. `npm exec -w @ninti/web -- ng generate component features/library/patient-card`.
 
-Env vars: copy `.env.example` to `.env`. All keys are **server only**. The browser gets ephemeral tokens.
+Env vars: copy `.env.example` to `.env`. All keys are **server only**; the browser never receives a key or token.
 
 ## Repo map
 ```

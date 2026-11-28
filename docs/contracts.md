@@ -6,10 +6,12 @@ Change a contract only with the agreement of both owners.
 
 | Contract | From → To | Fields |
 |---|---|---|
+| `RealtimeCallOffer` | Web → API (`POST /api/realtime/calls`) | `offerSdp`: the browser's audio-only SDP offer |
+| `RealtimeCallAnswer` | API → Web | `sessionId` (our UUID; never the OpenAI call ID), `answerSdp` |
 | `CaseSheet` | Case Engine → Gate / Patient Engine | TBD |
 | `GateDecision` | Gate → Patient Engine | TBD (allowed facts, mood, reasons) |
 | `MoodEvent` | Patient Engine → Avatar | TBD |
 | `CoverageEvent` | Patient Engine → Live Coach | TBD |
 | `SessionEvent` | Patient Engine → Feedback Engine | TBD |
 
-TBD: full definitions pending section 6 of the project brief.
+The realtime call types are implemented. The others: TBD, pending section 6 of the project brief.

@@ -23,8 +23,10 @@ apps/api/src/<module>/
   <module>.repository.ts    data access, if the module persists anything
   dto/<name>.dto.ts         one DTO per file, for incoming data
   entities/<name>.entity.ts persistence model (exact shape depends on the ORM, TBD)
-  <name>.spec.ts            tests for logic that can be wrong
+  <concern>/<name>.ts       everything else, in a subfolder named after its responsibility
+                            (e.g. clients/, turns/, sdp/), with <name>.spec.ts beside it
 ```
+- **The module root holds only** `*.module.ts`, `*.controller.ts`, `*.gateway.ts`, `*.service.ts` and `*.repository.ts` (plus their specs). Pure helpers, external API clients and other building blocks go into responsibility-named subfolders. `apps/api/src/realtime/` is the reference.
 - **Layers:** controller/gateway → service → repository. Transport never touches the repository, and the service never touches the ORM.
 - **Repositories** are `@Injectable()` classes that own one module's tables. They map ORM entities to shared types, so services and callers work with `@ninti/shared` types, never ORM objects.
 - **Module boundaries:** export only the service (and the module). Other modules call that service; they never import another module's repository or entities.
@@ -55,7 +57,8 @@ export class PatientDto implements Patient {
 
 ## Errors and config
 - Throw Nest HTTP exceptions (`NotFoundException`, `BadRequestException`) at the controller and service boundary. Never return stack traces or secrets.
-- Read env vars in one place, `apps/api/src/config.ts`, and fail fast if one is missing. Nothing else reads `process.env`.
+- Read env vars in one place, `AppConfig` in `apps/api/src/config/app-config.ts` (global `ConfigModule`), and fail fast if a required one is missing. Nothing else reads `process.env`. It loads `.env` from the repo root.
+- App-wide setup (global `/api` prefix, `ValidationPipe`, shutdown hooks) lives in `configure-app.ts`, used by `main.ts` and e2e tests alike.
 
 ## Tests
 - Pure logic: plain unit tests, no Nest testing module.

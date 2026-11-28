@@ -1,1 +1,38 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  color-scheme: light dark;
+  --bg: #f7f8fa;
+  --text: #1c2430;
+  --text-muted: #5b6676;
+  --surface-strong: #e3e7ed;
+  --accent: #1f6f8b;
+  --accent-strong: #185a71;
+  --on-accent: #ffffff;
+  --danger: #b42318;
+  --focus: #7cc4dc;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12161c;
+    --text: #e8ecf1;
+    --text-muted: #9aa5b4;
+    --surface-strong: #2a313b;
+    --accent: #4fa8c7;
+    --accent-strong: #6dbad6;
+    --on-accent: #0b1a20;
+    --danger: #f97066;
+    --focus: #2c7d99;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  line-height: 1.5;
+}

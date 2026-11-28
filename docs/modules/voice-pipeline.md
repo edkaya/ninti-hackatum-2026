@@ -2,10 +2,10 @@
 
 **Owner:** Ege Dogu Kaya · **Code:** `apps/api/src/realtime/`, `apps/web/src/app/core/` (realtime service)
 
-Connects the browser to OpenAI GPT Realtime over WebRTC. The backend joins the same session through a sideband WebSocket so it can steer it. Voice traffic does **not** go through LangChain. The backend side uses the OpenAI Agents SDK (`@openai/agents-realtime`, pinned); see Decisions in [architecture](../architecture.md). Planned rework of the connection flow: [plan 0001](../plans/0001-realtime-voice-integration.md).
+Connects the browser to OpenAI GPT Realtime over WebRTC. The backend creates each call and joins it through a sideband WebSocket so it can steer it. Voice traffic does **not** go through LangChain. The backend side uses the OpenAI Agents SDK (`@openai/agents-realtime`, pinned); see Decisions in [architecture](../architecture.md). Implementation plan: [plan 0001](../plans/0001-realtime-voice-integration.md).
 
 ## Turn loop
-1. **Connect.** The student clicks "Knock and enter". The browser resumes its audio context (this needs a user gesture), gets the microphone with echo cancellation on, requests an ephemeral token from the backend, and opens a WebRTC connection to GPT Realtime. It sends the call ID that OpenAI returns to the backend, which joins via the sideband WebSocket.
+1. **Connect.** The student clicks "Knock and enter". The browser resumes its audio context (this needs a user gesture), gets the microphone with echo cancellation on, and sends an audio-only SDP offer to the backend. The backend creates the call at OpenAI with the API key and the session config, returns the SDP answer, and attaches a sideband `RealtimeSession` (Agents SDK) using the call ID. Audio then flows directly between the browser and OpenAI over WebRTC.
 2. **Patient greets.** The backend sends `response.create` with a greeting instruction, and the session timer starts.
 3. **Student speaks.** GPT Realtime detects speech (semantic VAD) and the end of the turn, then transcribes it.
 4. **Gate decides.** The backend passes the transcript to the [Gate Engine](gate-engine.md), which returns the facts allowed this turn and the mood.
@@ -20,14 +20,35 @@ Connects the browser to OpenAI GPT Realtime over WebRTC. The backend joins the s
 | Turn detection | semantic VAD |
 | `create_response` | `false`, because the gate triggers every reply |
 | `interrupt_response` | `true` |
-| Input transcription | on, fastest delay setting |
-| Voice | chosen per patient at session start |
+| Input transcription | `OPENAI_TRANSCRIPTION_MODEL` (default `gpt-4o-mini-transcribe`); choice pending latency measurements (plan 0001, task 2) |
+| Voice | `OPENAI_REALTIME_VOICE` (default `marin`); per-patient voices come with cases |
+| Model | `OPENAI_REALTIME_MODEL` (default `gpt-realtime-2.1-mini` for development) |
+| Reasoning effort | `OPENAI_REALTIME_REASONING_EFFORT` (default `low`) |
+| Turn eagerness | `OPENAI_TURN_EAGERNESS` (default `low`): waits up to 8 s when a sentence sounds unfinished, so students can pause and think aloud |
+
+The call is created with model and voice only. The rest is applied by the sideband `RealtimeSession` on connect. The API refuses a call unless OpenAI's `session.updated` confirms `create_response: false`.
+
+## What's built (plan 0001, task 1)
+Backend paths are relative to `apps/api/src/realtime/`.
+
+| Piece | Where |
+|---|---|
+| `POST /api/realtime/calls` (offer → answer), `POST …/:sessionId/greeting`, `DELETE …/:sessionId` | `realtime.controller.ts` |
+| Server-side SDP policy: exactly one active audio m-line | `sdp/sdp-policy.ts` |
+| Call creation and hangup with the API key | `clients/openai-calls.client.ts` |
+| Sideband session, readiness check, cleanup on disconnect | `realtime.service.ts` |
+| Turn loop: replies once the student has finished (not speaking, every committed utterance transcribed), combines fragments into one turn, cancels a stale reply, and carries an interrupted reply's question forward. Latency timings per turn. | `turns/turn-loop.ts` |
+| Test persona with only the surface answers from the Avelios example (until the gate exists). Stays in character for off-topic questions and avoids assistant phrases. | `persona/test-persona.ts` |
+| Pure acknowledgements ("ok", "mhm", "I see", no question mark) get no reply. Temporary; moves into the gate's classifier. | `turns/backchannel.ts` |
+| Browser: mic, audio-only `RTCPeerConnection`, playback, `remoteStream` signal for the avatar | `apps/web/src/app/core/realtime/realtime-call.ts` |
+| "Knock and enter" page | `apps/web/src/app/features/interview/` |
+
+The greeting is requested by the browser once its peer connection reports `connected`, so it isn't spoken into a half-open connection.
 
 ## Latency instrumentation (every turn)
 `speech_stopped` → transcript completed → gate done → `response.create` sent → first audio (`output_audio_buffer.started`)
 
-Log every stage timestamp. Targets: TBD.
+Each turn logs its stages relative to `speech_stopped` (`RealtimeService` log line `Turn …`). Targets: TBD after measuring (plan 0001, task 2).
 
 ## Open questions
-- Exact model and voice IDs: TBD (`OPENAI_REALTIME_MODEL`)
 - Text fallback for a loud room: TBD
