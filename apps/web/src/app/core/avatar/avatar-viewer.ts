@@ -1,8 +1,9 @@
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import type { HeadAudio } from '@met4citizen/headaudio/dist/headaudio.min.mjs';
+import type { AvatarName } from '@ninti/shared';
 import type { TalkingHead } from '@met4citizen/talkinghead';
-import { avatarPreset, defaultAvatar } from './avatar-presets';
+import { avatarPreset, defaultAvatar, isAvatarName } from './avatar-presets';
 
 @Injectable()
 export class AvatarViewer {
@@ -13,7 +14,7 @@ export class AvatarViewer {
   private source?: MediaStreamAudioSourceNode;
   private readonly mouthShapes = new Set<string>();
 
-  readonly selected = signal<string>(defaultAvatar);
+  readonly selected = signal<AvatarName>(defaultAvatar);
   readonly loading = signal(true);
   readonly canSelect = signal(false);
   readonly message = signal('Loading patient avatar…');
@@ -82,7 +83,8 @@ export class AvatarViewer {
   }
 
   async select(name: string): Promise<void> {
-    if (!this.canSelect() || this.loading() || name === this.selected()) return;
+    if (!this.canSelect() || this.loading() || !isAvatarName(name) || name === this.selected())
+      return;
     const previous = this.selected();
     this.loading.set(true);
     this.selected.set(name);
@@ -128,9 +130,9 @@ export class AvatarViewer {
     this.resumeAudio();
   }
 
-  private async showAvatar(name: string): Promise<void> {
+  private async showAvatar(name: AvatarName): Promise<void> {
     const preset = avatarPreset(name);
-    if (!preset || !this.head) throw new Error(`Unknown avatar: ${name}`);
+    if (!this.head) throw new Error('The avatar viewer is not initialized.');
     await this.head.showAvatar({
       ...structuredClone(preset),
       url: new URL(preset.url, this.document.baseURI).href,
