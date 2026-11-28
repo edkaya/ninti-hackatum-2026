@@ -1,0 +1,16 @@
+{
+  "description": "Remind the agent to update docs when code changed without docs (see AGENTS.md, Keep docs fresh).",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$(git rev-parse --show-toplevel)\"/scripts/hooks/docs-freshness.sh",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

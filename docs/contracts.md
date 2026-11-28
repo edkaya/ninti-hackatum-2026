@@ -1,0 +1,15 @@
+# Shared data contracts
+
+Types live in `packages/shared/src/`, one interface per file (`gate-decision.ts` → `GateDecision`), re-exported from `index.ts`. The package is **types only** (no build, no runtime values). The web app imports them directly; the API wraps incoming ones in `<Name>Dto implements <Name>` classes for validation. Full convention: [AGENTS.md → Code conventions](../AGENTS.md#code-conventions).
+
+Change a contract only with the agreement of both owners.
+
+| Contract | From → To | Fields |
+|---|---|---|
+| `CaseSheet` | Case Engine → Gate / Patient Engine | TBD |
+| `GateDecision` | Gate → Patient Engine | TBD (allowed facts, mood, reasons) |
+| `MoodEvent` | Patient Engine → Avatar | TBD |
+| `CoverageEvent` | Patient Engine → Live Coach | TBD |
+| `SessionEvent` | Patient Engine → Feedback Engine | TBD |
+
+TBD: full definitions pending section 6 of the project brief.

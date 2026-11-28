@@ -1,0 +1,16 @@
+{
+  "name": "ninti",
+  "private": true,
+  "packageManager": "npm@12.2.2",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run start:dev -w @ninti/api",
+    "dev:web": "npm start -w @ninti/web",
+    "build": "npm run build -w @ninti/api && npm run build -w @ninti/web",
+    "test": "npm test -w @ninti/api && npm test -w @ninti/web -- --watch=false",
+    "lint": "npm run lint -w @ninti/api"
+  }
+}
