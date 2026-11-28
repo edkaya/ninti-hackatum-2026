@@ -34,6 +34,7 @@ Cross-cutting choices and why. Agents: don't reverse one of these without the us
 | The backend controls the Realtime session with the OpenAI Agents SDK (`@openai/agents-realtime`, pinned to an exact version): a server `RealtimeSession` attached by `callId`, with gated replies sent through `session.transport.sendEvent({ type: 'response.create' })`. Our ledger stays the source of truth; the SDK's own history is not relied on. Its automatic interruption is disabled by a transport subclass, because the turn loop owns interruptions. | Maintained by OpenAI; its `realtime-server-controlled` example matches our connection shape | A raw `ws` client (same control, less code, but we'd own all the plumbing) |
 | A long-lived NestJS server (Railway, future) | WebSocket sessions; no serverless cold starts | Serverless functions |
 | Avatar uses TalkingHead + HeadAudio | Lip sync is driven by the audio stream | TBD |
+| Angular uses PrimeNG styled mode with a custom Aura preset and CSS layout | Shared controls and design tokens across the practice flow | Feature-specific controls and colors |
 | npm workspaces monorepo with `packages/shared` contracts | One set of types for api and web | TBD |
 | Hand-written cases live in `data/cases/*.json` as seed data. The Case Engine loads them into the database, and the app reads cases only from the database. | Demo patients are reviewed and versioned like code; tests and evals load the JSON directly without a database; demo patients survive an empty database | Cases only in the database; reading JSON and database side by side at runtime |
 
@@ -45,7 +46,6 @@ Cross-cutting choices and why. Agents: don't reverse one of these without the us
 | What gets persisted besides cases (session logs, feedback?) | TBD |
 | Seeding mechanism (on startup vs. a seed command) | TBD |
 | Case authoring: hybrid (hand-written seeds + schema-constrained LLM generation + validators + critic + teacher review) | Proposed in [case-engine](modules/case-engine.md), pending Burak |
-| UI component library / styling approach | TBD |
 
 When one is decided, move it into the Decisions table and add any env vars (e.g. a connection URL) to `.env.example` and the env var list below.
 
@@ -59,7 +59,7 @@ When one is decided, move it into the Decisions table and add any env vars (e.g.
 | Case Engine | Burak Ayaz | `apps/api/src/case-engine/` | [case-engine](modules/case-engine.md) |
 | Realtime 3D Avatar | Burak Ayaz | `apps/web/src/app/core/avatar/`, `apps/web/public/avatars/` | [realtime-avatar](modules/realtime-avatar.md) |
 | Feedback Engine | Burak Ayaz | `apps/api/src/feedback/` | TBD |
-| Angular screens / app shell | TBD | `apps/web/src/app/features/` | TBD |
+| Angular screens / app shell | TBD | `apps/web/src/app/features/` | [frontend](modules/frontend.md) |
 | Evaluation + Inspector view | TBD | `data/evals/` | TBD |
 
 The Case Engine currently serves the ten MedQA drafts and the configured local fixture from `data/cases/`. The catalog and consultation use browser-safe patient summaries. The existing gate handles disclosure for all cases. User-authored drafts are written to local JSON files under `data/cases/created/` until the database is implemented.
@@ -84,7 +84,7 @@ Field definitions: [contracts.md](contracts.md) (TBD).
 
 ## Tech stack
 - **Backend:** NestJS 12 (TypeScript, ESM, Vitest), a long-lived server with WebSocket support
-- **Frontend:** Angular 22 (TypeScript, standalone components, Vitest)
+- **Frontend:** Angular 22 (TypeScript, standalone components, Vitest) with PrimeNG 22
 - **Text-LLM calls:** official `openai` SDK (structured outputs, embeddings)
 - **Voice:** OpenAI Realtime API over WebRTC (browser) plus a sideband WebSocket (backend) via the OpenAI Agents SDK
 - **Avatar:** TalkingHead (`@met4citizen/talkinghead`, three.js) + HeadAudio (`@met4citizen/headaudio`, audio-driven lip sync)
@@ -93,6 +93,6 @@ Field definitions: [contracts.md](contracts.md) (TBD).
 
 ## Environment variables (server only)
 Defined in `.env.example` at the repo root and read only by `AppConfig` (`apps/api/src/config/app-config.ts`): `OPENAI_API_KEY` (required), `PATIENT_CASE_ID`, `PATIENT_PERSONA_ID`, `OPENAI_REALTIME_MODEL`, `OPENAI_TRANSCRIPTION_MODEL`, `OPENAI_TRANSCRIPTION_DELAY`, `OPENAI_REALTIME_REASONING_EFFORT`, `TURN_DETECTION`, `VAD_THRESHOLD`, `VAD_SILENCE_MS`, `OPENAI_TURN_EAGERNESS`, `BARGE_IN`, `OPENAI_NOISE_REDUCTION`, `REALTIME_LOG_EVENTS`, `PORT`. Planned: `OPENAI_TEXT_MODEL`, `OPENAI_EMBEDDING_MODEL`. In development the Angular dev server proxies `/api` to the API, so no CORS setup is needed.
-The consultation includes its selected avatar in the SDP offer request. The API uses that avatar's voice (gender and age) so voice and face match; offers without an avatar use the case persona's voice.
+The browser uses the catalog's selected case ID for the door note and initial SDP offer. The API uses the case persona to choose its voice. Opening the default consultation preserves the configured case and persona.
 
 The browser never receives a key, token or call ID: calls are created server-side (see Decisions).

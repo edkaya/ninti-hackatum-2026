@@ -6,7 +6,7 @@ Owns patient cases: their data model, authoring, generation, validation and stor
 
 ## Implemented
 
-The Case Engine validates the first ten pinned AgentClinic MedQA Extended records in `data/cases/` and combines them with authored, source-backed lay wording and question triggers to create draft `CaseSheet` values. The catalog at `/cases` opens `/consultation/:caseId`. The bare `/consultation` route uses the configured patient.
+The Case Engine validates the first ten pinned AgentClinic MedQA Extended records in `data/cases/` and combines them with authored, source-backed lay wording and question triggers to create draft `CaseSheet` values. The catalog at `/cases` opens the door note at `/consultation/:caseId`, followed by the live room at `/interview/:caseId`. The bare `/consultation` route uses the configured patient.
 
 The browser receives only `PatientSummary` projections from `/api/cases` and `/api/cases/:caseId/door-note`. The existing Patient Engine and gate own disclosure. The two pediatric cases are played by the patient's mother. The existing numeric door-note age is in years, with a fraction for the eight-month-old and zero for the newborn.
 
@@ -14,7 +14,7 @@ The store reads local seed files while the database decision is pending. Full-re
 
 ## Create a practice case
 
-Use **Create Case** on `/cases` to open the form. Enter the patient details, public reason for visit, private diagnosis, avatar, and at least one symptom with a lay answer and matching questions. The API validates the request and saves a draft through `POST /api/cases`. Saved cases appear in the catalog and use the existing consultation gate.
+Use **Create case** on `/cases` to open the form. Enter the patient details, public reason for visit, private diagnosis, avatar preset, and at least one symptom with a lay answer and matching questions. The API validates the request and saves a draft through `POST /api/cases`. Saved cases appear in the catalog and use the existing consultation gate.
 
 Each case card has a settings menu with **Delete case**. Deletion records a local marker, so the case disappears from the catalog and its consultation URL becomes unavailable. The original case data stays on disk.
 

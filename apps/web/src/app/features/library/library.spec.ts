@@ -33,8 +33,8 @@ describe('Case routes', () => {
     await harness.fixture.whenStable();
     harness.detectChanges();
     expect(TestBed.inject(Router).url).toBe('/cases');
-    expect(harness.routeNativeElement?.textContent).toContain('Maya Reed (F, 35)');
-    expect(harness.routeNativeElement?.textContent).toContain('Leo Shaw (M, 8 mo)');
+    expect(harness.routeNativeElement?.textContent).toContain('Maya Reed · 35 years old');
+    expect(harness.routeNativeElement?.textContent).toContain('Leo Shaw · 8 months old');
     const href = harness.routeNativeElement?.querySelector('a')?.getAttribute('href');
     expect(href).toBe('/consultation/agentclinic-medqa-extended-001');
 
@@ -111,8 +111,8 @@ describe('Case routes', () => {
     await harness.fixture.whenStable();
     harness.detectChanges();
     expect(dialog.close).toHaveBeenCalledOnce();
-    const card = root.querySelector('a[href="/consultation/created-example"]');
-    expect(card?.textContent).toContain('Example Patient (F, 59)');
+    const card = root.querySelector('a[href="/consultation/created-example"]')?.closest('li');
+    expect(card?.textContent).toContain('Example Patient · 59 years old');
     expect(root.textContent).not.toContain('Private diagnosis');
     http.verify();
   });

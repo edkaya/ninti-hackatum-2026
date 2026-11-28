@@ -1,87 +1,55 @@
-:host {
-  display: grid;
-  place-items: center;
-  min-height: 100dvh;
-  padding: 1rem;
+.room-page { padding-top: clamp(1.5rem, 4vw, 3rem); }
+.room-heading { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; margin-bottom: 1.3rem; }
+.room-heading .page-heading { margin-bottom: 0; }
+.patient-context { color: var(--muted); font-size: 0.88rem; }
+.patient-context span { padding-inline: 0.22rem; }
+
+.room-layout { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(17.75rem, 1fr); gap: 1rem; align-items: start; }
+.consultation { overflow: hidden; }
+.patient-stage { --avatar-height: clamp(23rem, 58dvh, 34rem); }
+
+.call-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  min-height: 4.05rem;
+  padding: 0.65rem 0.95rem;
 }
 
-.room {
-  display: grid;
-  gap: 1rem;
-  justify-items: center;
-  max-width: 32rem;
-  text-align: center;
+.audio-status { color: var(--muted); font-size: 0.84rem; display: flex; align-items: center; gap: 0.45rem; }
+.status-dot { width: 0.48rem; height: 0.48rem; border-radius: 50%; background: #8c98a7; }
+.connected { color: #235a40; }
+.connected .status-dot { background: #36865a; }
+.call-error { padding: 0.65rem 0.95rem; border-top: 1px solid var(--line); color: #9c262b; background: #fef5f5; font-size: 0.85rem; }
+.empty-state { padding: 1.1rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+
+.workspace { min-width: 0; }
+
+p-tabs {
+  --p-tabs-tablist-background: transparent;
+  --p-tabs-tabpanel-background: transparent;
+  --p-tabs-tabpanel-padding: 1rem;
+  --p-tabs-tab-padding: 0.85rem 0.8rem;
+  --p-tabs-tab-gap: 0.45rem;
 }
 
-h1 {
-  margin: 0;
-  font-size: 1.75rem;
-  font-weight: 600;
+.notes-label { display: block; margin-bottom: 0.45rem; font-size: 0.84rem; font-weight: 620; }
+textarea { display: block; width: 100%; min-height: 12rem; resize: vertical; line-height: 1.6; }
+.notes-footnote { margin-top: 0.55rem; font-size: 0.76rem; }
+.help-description { font-size: 0.84rem; }
+.topic-list { list-style: none; margin: 0.65rem 0; padding: 0; }
+.topic-list li { padding-block: 0.55rem; border-bottom: 1px solid var(--line); }
+.topic { display: flex; align-items: center; gap: 0.6rem; font-size: 0.84rem; }
+.topic label { cursor: pointer; }
+.topic-hint { margin: 0.32rem 0 0 1.82rem; font-size: 0.79rem; }
+
+@media (max-width: 1080px) {
+  .room-layout { grid-template-columns: minmax(0, 1fr); }
+  .patient-stage { --avatar-height: clamp(19rem, 56dvh, 31rem); }
 }
 
-.door-note {
-  margin: 0;
-  color: var(--text);
-}
-
-.status {
-  margin: 0;
-  color: var(--text-muted);
-}
-
-.status[data-status='connected'] {
-  color: var(--accent);
-}
-
-.error {
-  margin: 0;
-  color: var(--danger);
-}
-
-button {
-  min-width: 12rem;
-  padding: 0.75rem 1.5rem;
-  border: none;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 150ms ease;
-}
-
-button:hover {
-  background: var(--accent-strong);
-}
-
-button:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
-
-button.secondary {
-  background: var(--surface-strong);
-  color: var(--text);
-}
-
-.hint {
-  margin: 0;
-  font-size: 0.875rem;
-  color: var(--text-muted);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  button {
-    transition: none;
-  }
-}
-
-.back {
-  justify-self: start;
-  color: var(--accent);
-}
-
-.door-note span {
-  display: block;
+@media (max-width: 520px) {
+  .patient-stage { --avatar-height: min(55dvh, 26rem); }
 }

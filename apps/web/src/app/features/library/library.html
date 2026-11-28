@@ -1,62 +1,68 @@
-<main>
-  <h1>Choose a case</h1>
-  @if (cases(); as entries) {
-    <ul class="case-grid">
-      @for (entry of entries; track entry.caseId) {
-        <li class="case-card">
-          <a [routerLink]="['/consultation', entry.caseId]">
-            <strong>{{ entry.doorNote.reasonForVisit }}</strong>
-            <span
-              >{{ entry.doorNote.name }} ({{ entry.doorNote.sex === 'female' ? 'F' : 'M' }},
-              {{ cardAge(entry.doorNote.age) }})</span
-            >
-            @if (entry.speaker === 'mother') {
-              <span>History from the patient’s mother</span>
-            }
-          </a>
-          <div
-            class="case-settings"
-            (click)="$event.stopPropagation()"
-            (keydown.escape)="closeMenu(settings)"
-          >
-            <button
-              #settings
-              class="case-settings-button"
-              type="button"
-              [attr.aria-label]="'Case settings for ' + entry.doorNote.name"
-              [attr.aria-expanded]="openMenu() === entry.caseId"
-              [disabled]="deleting() === entry.caseId"
-              (click)="toggleMenu(entry.caseId)"
-            >
-              <span aria-hidden="true">⋮</span>
-            </button>
-            @if (openMenu() === entry.caseId) {
-              <div class="case-options">
-                <button
-                  type="button"
-                  [disabled]="deleting() !== null"
-                  (click)="deleteCase(entry, settings)"
-                >
-                  Delete case
-                </button>
-              </div>
-            }
-          </div>
-        </li>
-      } @empty {
-        <li>No cases available.</li>
-      }
-    </ul>
+<section class="page" aria-labelledby="cases-heading">
+  @let entries = cases();
+  <div class="library-heading">
+    <div class="page-heading">
+      <h1 id="cases-heading">Case library</h1>
+      <p class="muted">Choose a case to practise taking a patient history.</p>
+    </div>
+    @if (entries) {
+      <app-create-case (created)="addCase($event)" />
+    }
+  </div>
+
+  @if (entries) {
     @if (deleteError(); as message) {
-      <p role="alert">{{ message }}</p>
+      <p class="catalog-error" role="alert">{{ message }}</p>
+    }
+    @if (entries.length) {
+      <p class="case-count muted">{{ entries.length }} {{ entries.length === 1 ? 'case' : 'cases' }}</p>
+      <ul class="case-list">
+        @for (entry of entries; track entry.caseId) {
+          <li class="panel case-row">
+            <img class="case-portrait" [src]="'avatars/portraits/' + (entry.avatar ?? fallbackAvatar) + '.jpg'" alt="" />
+            <div class="case-info">
+              <h2>{{ entry.doorNote.reasonForVisit }}</h2>
+              <p>{{ entry.doorNote.name }} <span aria-hidden="true">·</span> {{ ageLabel(entry.doorNote.age) }}
+                <span aria-hidden="true">·</span> {{ entry.doorNote.sex === 'female' ? 'Female' : 'Male' }}</p>
+              @if (entry.speaker === 'mother') {
+                <p>History from the patient’s mother</p>
+              }
+            </div>
+            <div class="case-actions">
+              <a pButton severity="secondary" [outlined]="true" [routerLink]="['/consultation', entry.caseId]"
+                 [attr.aria-label]="'Open case for ' + entry.doorNote.name">
+                Open case <i class="pi pi-arrow-right" aria-hidden="true"></i>
+              </a>
+              <div class="case-settings" (click)="$event.stopPropagation()" (keydown.escape)="closeMenu(settings)">
+                <button #settings pButton class="case-settings-button" type="button" severity="secondary" [text]="true"
+                        [attr.aria-label]="'Case settings for ' + entry.doorNote.name"
+                        [attr.aria-expanded]="openMenu() === entry.caseId"
+                        [disabled]="deleting() === entry.caseId"
+                        (click)="toggleMenu(entry.caseId)">
+                  <i class="pi pi-ellipsis-v" aria-hidden="true"></i>
+                </button>
+                @if (openMenu() === entry.caseId) {
+                  <div class="case-options">
+                    <button pButton type="button" severity="danger" [text]="true" [disabled]="deleting() !== null"
+                            (click)="deleteCase(entry, settings)">
+                      <i class="pi pi-trash" aria-hidden="true"></i> Delete case
+                    </button>
+                  </div>
+                }
+              </div>
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="panel state muted">No cases available.</p>
     }
   } @else if (failed()) {
-    <p role="alert">Cases could not be loaded.</p>
-    <button type="button" (click)="load()">Try again</button>
+    <div class="panel state">
+      <p role="alert">Cases could not be loaded.</p>
+      <button pButton severity="secondary" [outlined]="true" type="button" (click)="load()">Try again</button>
+    </div>
   } @else {
-    <p role="status">Loading cases…</p>
+    <p class="panel state muted" role="status">Loading cases…</p>
   }
-  @if (cases()) {
-    <app-create-case (created)="addCase($event)" />
-  }
-</main>
+</section>

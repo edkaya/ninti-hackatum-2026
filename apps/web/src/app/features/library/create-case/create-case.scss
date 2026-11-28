@@ -1,24 +1,16 @@
-:host {
-  display: block;
-  margin-top: 1.25rem;
-}
-
 dialog {
   width: min(43rem, calc(100% - 2rem));
   max-height: calc(100dvh - 2rem);
   padding: clamp(1rem, 4vw, 1.75rem);
-  border: 1px solid var(--surface-strong);
-  border-radius: 1rem;
-  background: var(--bg);
-  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
 }
 
-dialog::backdrop {
-  background: rgb(0 0 0 / 55%);
-}
+dialog::backdrop { background: rgb(23 29 38 / 55%); }
 
-header,
-footer {
+header, footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -30,23 +22,17 @@ footer {
   margin-top: 1rem;
 }
 
-h2,
-h3 {
-  margin: 0;
-}
-
 .fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.9rem;
+  min-width: 0;
   margin: 1rem 0 0;
   padding: 0;
   border: 0;
 }
 
-.wide {
-  grid-column: 1 / -1;
-}
+.wide { grid-column: 1 / -1; }
 
 label {
   display: grid;
@@ -54,21 +40,17 @@ label {
   font-weight: 600;
 }
 
-input,
-select,
-textarea {
-  width: 100%;
-  padding: 0.5rem;
-  border: 1px solid var(--text-muted);
-  border-radius: 0.4rem;
-  background: var(--bg);
-  color: var(--text);
+input, select, textarea { width: 100%; }
+textarea { resize: vertical; }
+
+select {
+  padding: var(--p-select-padding-y, 0.5rem) var(--p-select-padding-x, 0.75rem);
+  border: 1px solid var(--p-select-border-color, var(--line-strong));
+  border-radius: var(--p-select-border-radius, 0.4rem);
+  background: var(--surface);
+  color: var(--ink);
   font: inherit;
   font-weight: 400;
-}
-
-textarea {
-  resize: vertical;
 }
 
 .symptom {
@@ -77,51 +59,16 @@ textarea {
   gap: 0.65rem;
   margin: 0 0 0.75rem;
   padding: 0.75rem;
-  border: 1px solid var(--surface-strong);
+  border: 1px solid var(--line);
   border-radius: 0.5rem;
 }
 
-.symptom button {
-  justify-self: start;
-}
+.symptom button { justify-self: start; }
 
-small,
-.hint {
-  color: var(--text-muted);
-  font-weight: 400;
-}
-
-.hint {
-  margin: 0.25rem 0 0.5rem;
-}
-
-button {
-  padding: 0.55rem 0.8rem;
-  border: 0;
-  border-radius: 0.5rem;
-  background: var(--surface-strong);
-  color: var(--text);
-  font: inherit;
-  cursor: pointer;
-}
-
-button.primary {
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 600;
-}
-
-button:disabled {
-  opacity: 0.65;
-  cursor: default;
-}
-
-.error {
-  color: var(--danger);
-}
+small, .hint { color: var(--muted); font-weight: 400; }
+.hint { margin: 0.25rem 0 0.5rem; }
+.error { margin-top: 0.75rem; color: #9c262b; }
 
 @media (max-width: 34rem) {
-  .fields {
-    grid-template-columns: 1fr;
-  }
+  .fields { grid-template-columns: 1fr; }
 }

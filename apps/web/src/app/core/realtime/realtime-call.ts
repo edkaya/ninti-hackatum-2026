@@ -16,6 +16,7 @@ export class RealtimeCall {
 
   readonly status = signal<CallStatus>('idle');
   readonly error = signal<string | null>(null);
+  readonly muted = signal(false);
   /** The patient's voice. The avatar's lip sync will consume this stream. */
   readonly remoteStream = signal<MediaStream | null>(null);
 
@@ -25,6 +26,9 @@ export class RealtimeCall {
     this.status.set('connecting');
     this.error.set(null);
     try {
+      if (!navigator.mediaDevices) {
+        throw new Error('Microphone access requires a secure page or localhost.');
+      }
       const microphone = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
         video: false,
@@ -65,9 +69,17 @@ export class RealtimeCall {
     }
   }
 
+  toggleMute(): void {
+    if (!this.microphone || this.status() !== 'connected') return;
+    const muted = !this.muted();
+    for (const track of this.microphone.getAudioTracks()) track.enabled = !muted;
+    this.muted.set(muted);
+  }
+
   async end(): Promise<void> {
     const sessionId = this.sessionId;
     this.teardown();
+    this.error.set(null);
     this.status.set('ended');
     if (sessionId) await this.release(sessionId);
   }
@@ -96,7 +108,9 @@ export class RealtimeCall {
     if (attempt !== this.attempt) return;
     const sessionId = this.sessionId;
     this.teardown();
-    this.error.set(error instanceof Error ? error.message : 'The call could not be connected.');
+    const denied = error instanceof DOMException && error.name === 'NotAllowedError';
+    this.error.set(denied ? 'Microphone access was denied. Allow it in your browser, then reconnect.' :
+      error instanceof Error ? error.message : 'The call could not be connected.');
     this.status.set('error');
     if (sessionId) await this.release(sessionId);
   }
@@ -115,6 +129,7 @@ export class RealtimeCall {
     this.microphone = null;
     this.player.srcObject = null;
     this.remoteStream.set(null);
+    this.muted.set(false);
     this.sessionId = null;
   }
 }

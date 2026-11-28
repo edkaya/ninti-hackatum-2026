@@ -1,1 +1,69 @@
-<router-outlet />
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<ng-template #navigation>
+  <nav class="navigation-group" aria-label="Main navigation">
+    <p class="group-label">Library</p>
+    <a routerLink="/cases" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+       ariaCurrentWhenActive="page" (click)="drawerOpen.set(false)">
+      <i class="pi pi-folder" aria-hidden="true"></i> Cases
+    </a>
+  </nav>
+  @let current = phase();
+  @if (current !== undefined) {
+    <nav class="navigation-group" aria-label="Session progress">
+      <p class="group-label">Session</p>
+      <ol class="session-steps">
+        @for (section of sections; track section; let index = $index) {
+          <li [attr.aria-current]="index === current ? 'step' : null">
+            <i class="pi" [class.pi-circle-fill]="index === current"
+               [class.pi-circle]="index !== current" aria-hidden="true"></i>
+            {{ section }}
+          </li>
+        }
+      </ol>
+    </nav>
+  }
+</ng-template>
+
+<div class="shell" [class.sidebar-visible]="!compact() && desktopExpanded()">
+  @if (!compact() && desktopExpanded()) {
+    <aside class="sidebar" id="desktop-navigation">
+      <a class="brand" routerLink="/cases" aria-label="Ninti home">
+        <img class="brand-mark" src="ninti-logo.png" alt="" width="40" height="40" />
+        <span><strong>Ninti</strong><small>Patient simulator</small></span>
+      </a>
+      <ng-container [ngTemplateOutlet]="navigation" />
+    </aside>
+  }
+
+  <div class="main-column">
+    <header class="site-header">
+      <button type="button" class="navigation-toggle" [attr.aria-label]="sidebarOpen() ? 'Hide navigation' : 'Show navigation'"
+              [attr.aria-expanded]="sidebarOpen()"
+              [attr.aria-controls]="!compact() && desktopExpanded() ? 'desktop-navigation' : null" (click)="toggleSidebar()">
+        <i class="pi" [class.pi-chevron-left]="sidebarOpen()" [class.pi-chevron-right]="!sidebarOpen()" aria-hidden="true"></i>
+      </button>
+      @if (compact() || !desktopExpanded()) {
+        <a class="header-brand" routerLink="/cases" aria-label="Ninti home">
+          <img src="ninti-logo.png" alt="" width="32" height="32" />
+        </a>
+      }
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        @if (phase() !== undefined) {
+          <a routerLink="/cases">Cases</a>
+          <i class="pi pi-angle-right" aria-hidden="true"></i>
+        }
+        <span aria-current="page">{{ breadcrumb() }}</span>
+      </nav>
+    </header>
+    <main id="main-content" tabindex="-1"><router-outlet /></main>
+  </div>
+</div>
+
+@if (compact()) {
+  @defer (when compact()) {
+    <p-drawer header="Navigation" [visible]="drawerOpen()" (visibleChange)="drawerOpen.set($event)">
+      <ng-container [ngTemplateOutlet]="navigation" />
+    </p-drawer>
+  }
+}

@@ -1,40 +1,112 @@
-<main class="room">
-  <a class="back" routerLink="/cases">Back to cases</a>
-  <h1>Consultation room</h1>
-  @if (patient(); as selected) {
-    @for (entry of [selected]; track entry.caseId) {
-      <p class="door-note">
-        <strong>{{ entry.doorNote.name }}</strong>, {{ ageLabel(entry.doorNote.age) }}.
-        {{ entry.doorNote.reasonForVisit }}
-        @if (entry.speaker === 'mother') {
-          <span>History from the patient’s mother.</span>
+<section class="page room-page">
+  @if (activeAttempt(); as attempt) {
+    <div class="room-heading">
+      <div class="page-heading">
+        <h1>Interview room</h1>
+        <p class="patient-context">{{ attempt.patient.doorNote.name }} <span aria-hidden="true">·</span> {{ ageLabel(attempt.patient.doorNote.age) }}</p>
+        @if (attempt.patient.speaker === 'mother') {
+          <p class="patient-context">History from the patient’s mother</p>
         }
-      </p>
-      <p class="status" role="status" aria-live="polite" [attr.data-status]="call.status()">
-        {{ statusLabel() }}
-      </p>
-      @if (call.error(); as error) {
-        <p class="error" role="alert">{{ error }}</p>
-      }
-      <app-realtime-avatar
-        #avatar
-        [stream]="call.remoteStream()"
-        [inCall]="inCall()"
-        [preferred]="entry.avatar"
-        [allowSelection]="false"
-      />
-      @if (inCall()) {
-        <button type="button" class="secondary" (click)="call.end()">End consultation</button>
-      } @else {
-        <button type="button" [disabled]="avatar.switchingAvatar()" (click)="start(avatar)">
-          Knock and enter
+      </div>
+      @if (compact()) {
+        <button pButton type="button" severity="secondary" [outlined]="true" (click)="toolsOpen.set(true)">
+          <i class="pi pi-file-edit" aria-hidden="true"></i> Notes and help
         </button>
       }
-      <p class="hint">Use Chrome and a headset for the best experience.</p>
+    </div>
+
+    <ng-template #workspace>
+      <p-tabs [value]="tab()" (valueChange)="tab.set($event ?? 'notes')">
+        <p-tablist>
+          <p-tab value="notes"><i class="pi pi-file-edit" aria-hidden="true"></i> Notes</p-tab>
+          <p-tab value="help"><i class="pi pi-list-check" aria-hidden="true"></i> Interview help</p-tab>
+        </p-tablist>
+        <p-tabpanels>
+          <p-tabpanel value="notes">
+            <label class="notes-label" for="interview-notes">Your interview notes</label>
+            <textarea pTextarea id="interview-notes" rows="10" [ngModel]="attempt.notes"
+                      (ngModelChange)="setNotes($event)" placeholder="Record what the patient tells you…"></textarea>
+            <p class="notes-footnote muted">Your notes appear in the review.</p>
+          </p-tabpanel>
+          <p-tabpanel value="help">
+            <p class="help-description muted">Mark topics as you explore them.</p>
+            <ul class="topic-list">
+              @for (topic of topics; track topic.id) {
+                <li>
+                  <div class="topic">
+                    <p-checkbox [inputId]="'topic-' + topic.id" [binary]="true"
+                                [ngModel]="attempt.topics.includes(topic.id)"
+                                (ngModelChange)="markTopic(topic.id, $event)" />
+                    <label [for]="'topic-' + topic.id">{{ topic.label }}</label>
+                  </div>
+                  @if (hintsVisible() && !attempt.topics.includes(topic.id)) {
+                    <p class="topic-hint muted">{{ topic.prompt }}</p>
+                  }
+                </li>
+              }
+            </ul>
+            <button pButton type="button" severity="secondary" [text]="true"
+                    [attr.aria-expanded]="hintsVisible()" (click)="hintsVisible.set(!hintsVisible())">
+              <i class="pi pi-lightbulb" aria-hidden="true"></i> {{ hintsVisible() ? 'Hide hints' : 'Show hints' }}
+            </button>
+          </p-tabpanel>
+        </p-tabpanels>
+      </p-tabs>
+    </ng-template>
+
+    <div class="room-layout">
+      <section class="panel consultation" aria-label="Patient and call controls">
+        <app-realtime-avatar #avatar [preset]="attempt.avatar" [stream]="call.remoteStream()" class="patient-stage" />
+        <div class="call-controls">
+          <div class="audio-status" aria-live="polite" [class.connected]="call.status() === 'connected' && !call.muted()">
+            <span class="status-dot" aria-hidden="true"></span>{{ statusLabel() }}
+          </div>
+          <div class="action-row">
+            @if (call.status() === 'connected') {
+              <button pButton type="button" severity="secondary" [outlined]="true"
+                      [attr.aria-label]="call.muted() ? 'Unmute microphone' : 'Mute microphone'"
+                      [attr.aria-pressed]="call.muted()" (click)="call.toggleMute()">
+                <i class="pi" [class.pi-microphone]="!call.muted()" [class.pi-volume-off]="call.muted()" aria-hidden="true"></i>
+              </button>
+              <button pButton type="button" severity="danger" [outlined]="true" (click)="finish()">
+                End interview
+              </button>
+            } @else if (call.status() === 'connecting') {
+              <button pButton type="button" severity="secondary" [outlined]="true" (click)="call.end()">
+                Cancel
+              </button>
+            } @else {
+              <button pButton type="button" (click)="start(avatar)">
+                <i class="pi pi-microphone" aria-hidden="true"></i> {{ call.status() === 'error' ? 'Reconnect' : 'Start interview' }}
+              </button>
+              @if (attempt.startedAt !== null) {
+                <button pButton type="button" severity="secondary" [outlined]="true" (click)="finish()">End interview</button>
+              }
+            }
+          </div>
+        </div>
+        @if (call.error(); as error) {
+          <p class="call-error" role="alert">{{ error }}</p>
+        }
+      </section>
+      @if (!compact()) {
+        <aside class="panel workspace" aria-label="Interview workspace">
+          <ng-container [ngTemplateOutlet]="workspace" />
+        </aside>
+      }
+    </div>
+
+    @if (compact()) {
+      <p-drawer header="Interview workspace" position="right" [visible]="toolsOpen()"
+                (visibleChange)="toolsOpen.set($event)" styleClass="interview-drawer">
+        <ng-container [ngTemplateOutlet]="workspace" />
+      </p-drawer>
     }
-  } @else if (failed()) {
-    <p class="error" role="alert">This case could not be loaded.</p>
   } @else {
-    <p role="status">Loading case…</p>
+    <div class="page-heading"><h1>Interview room</h1></div>
+    <div class="panel empty-state">
+      <p>Open the door note to start an interview.</p>
+      <a pButton [routerLink]="caseId() === null ? ['/consultation'] : ['/consultation', caseId()]">Open door note</a>
+    </div>
   }
-</main>
+</section>

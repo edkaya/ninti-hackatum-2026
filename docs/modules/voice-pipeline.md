@@ -46,8 +46,8 @@ Backend paths are relative to `apps/api/src/realtime/`.
 | Patient agent config (instructions, voice, `recall` and `wait_for_user` tools) comes from the [Patient Engine](patient-engine.md) | `../engine/` |
 | Pure acknowledgements ("ok", "mhm", "I see", no question mark) never interrupt the patient. Temporary; moves into the gate's classifier. | `turns/backchannel.ts` |
 | Word-based interruption (`BARGE_IN=words`) and reply latency logging | `turns/interruption-guard.ts` |
-| Browser: mic, audio-only `RTCPeerConnection`, playback, `remoteStream` signal for the avatar | `apps/web/src/app/core/realtime/realtime-call.ts` |
-| Consultation room with a [lip-synced avatar](realtime-avatar.md) and call controls | `apps/web/src/app/features/interview/` |
+| Browser: mic and mute, audio-only `RTCPeerConnection`, playback, `remoteStream` signal for the avatar. Cancellation releases a late microphone or call answer. | `apps/web/src/app/core/realtime/realtime-call.ts` |
+| [Interview room](frontend.md) with a [lip-synced avatar](realtime-avatar.md), call controls, and cleanup on navigation | `apps/web/src/app/features/interview/` |
 
 The greeting is requested by the browser once its peer connection reports `connected`, so it isn't spoken into a half-open connection. It is spoken with turn detection **off** and `tool_choice: "none"` (`turns/greeting-guard.ts`). Without the latter, the model once invented the doctor's first question and called `recall` with it; once it has played, the input buffer is cleared and turn detection switched back on. Early in a WebRTC call echo cancellation hasn't adapted, and the greeting would otherwise trigger a reply to itself.
 

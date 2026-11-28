@@ -1,0 +1,17 @@
+.review-context, .review-content, .review footer { padding: 1.15rem clamp(1.1rem, 4vw, 1.75rem); }
+.review-context { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem; background: #f9fafb; border-bottom: 1px solid var(--line); border-radius: var(--radius) var(--radius) 0 0; }
+.review-context h2 { margin-bottom: 0.25rem; }
+.review-context .muted, .duration { font-size: 0.85rem; }
+.duration { display: flex; align-items: center; gap: 0.4rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.review-content { display: grid; gap: 1.3rem; }
+.review-content > section + section { padding-top: 1.2rem; border-top: 1px solid var(--line); }
+.review-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 0.6rem; margin-bottom: 0.65rem; }
+.review-heading span { font-size: 0.85rem; }
+.covered-list, .follow-ups { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.covered-list li { display: flex; align-items: center; gap: 0.5rem; }
+.covered-list .pi { font-size: 0.75rem; color: #357450; }
+.follow-ups strong { font-size: 0.85rem; }
+.follow-ups p { font-size: 0.88rem; }
+.saved-notes { white-space: pre-wrap; overflow-wrap: anywhere; }
+.review footer { border-top: 1px solid var(--line); }
+.empty-state { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; padding: 1rem; }

@@ -1,0 +1,30 @@
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { ButtonModule } from 'primeng/button';
+import { InterviewAttempt } from '../../core/attempt/interview-attempt';
+import { interviewTopics } from '../../core/attempt/interview-topics';
+
+@Component({
+  selector: 'app-feedback',
+  imports: [ButtonModule, RouterLink],
+  templateUrl: './feedback.html',
+  styleUrl: './feedback.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class Feedback {
+  private readonly attempts = inject(InterviewAttempt);
+  protected readonly review = computed(() => {
+    const attempt = this.attempts.attempt();
+    if (!attempt || attempt.startedAt === null || attempt.finishedAt === null) return null;
+
+    const seconds = Math.round(Math.max(0, attempt.finishedAt - attempt.startedAt) / 1000);
+    return {
+      attempt,
+      duration: `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`,
+      covered: interviewTopics.filter(({ id }) => attempt.topics.includes(id)),
+      followUps: interviewTopics.filter(({ id }) => !attempt.topics.includes(id)).slice(0, 3),
+    };
+  });
+
+  protected readonly total = interviewTopics.length;
+}

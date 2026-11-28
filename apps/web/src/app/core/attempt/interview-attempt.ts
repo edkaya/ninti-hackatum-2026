@@ -1,0 +1,54 @@
+import { Injectable, signal } from '@angular/core';
+import type { AvatarName, PatientSummary } from '@ninti/shared';
+import { defaultAvatar } from '../avatar/avatar-presets';
+import type { InterviewTopicId } from './interview-topics';
+
+interface Attempt {
+  patient: PatientSummary;
+  caseId: string | null;
+  avatar: AvatarName;
+  notes: string;
+  topics: readonly InterviewTopicId[];
+  startedAt: number | null;
+  finishedAt: number | null;
+}
+
+@Injectable({ providedIn: 'root' })
+export class InterviewAttempt {
+  private readonly current = signal<Attempt | null>(null);
+  readonly attempt = this.current.asReadonly();
+
+  prepare(patient: PatientSummary, caseId: string | null): void {
+    const avatar = patient.avatar ?? defaultAvatar;
+    this.current.set({ patient, caseId, avatar, notes: '', topics: [], startedAt: null, finishedAt: null });
+  }
+
+  start(): void {
+    const current = this.current();
+    if (!current || current.startedAt !== null) return;
+    this.current.set({ ...current, startedAt: Date.now() });
+  }
+
+  setNotes(notes: string): void {
+    const current = this.current();
+    if (current && current.finishedAt === null) this.current.set({ ...current, notes });
+  }
+
+  markTopic(topic: InterviewTopicId, explored: boolean): void {
+    const current = this.current();
+    if (!current || current.finishedAt !== null || current.topics.includes(topic) === explored) return;
+    const topics = explored ? [...current.topics, topic] : current.topics.filter((item) => item !== topic);
+    this.current.set({ ...current, topics });
+  }
+
+  finish(): void {
+    const current = this.current();
+    if (!current || current.startedAt === null || current.finishedAt !== null) return;
+    this.current.set({ ...current, finishedAt: Date.now() });
+  }
+
+  abandon(): void {
+    const current = this.current();
+    if (current?.finishedAt === null) this.current.set(null);
+  }
+}

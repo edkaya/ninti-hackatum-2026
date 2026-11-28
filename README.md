@@ -15,6 +15,8 @@ make web               # frontend, http://localhost:4200 (second terminal)
 ```
 All commands: [AGENTS.md → Stack & commands](AGENTS.md#stack--commands). Requires Node 26 and npm 12.
 
+Open the web app to browse and manage cases. Open a case to read its door note, enter the interview room, and review your notes afterward. See [Frontend](docs/modules/frontend.md) for the routes and PrimeNG setup.
+
 ## Repo structure
 ```
 apps/api/          NestJS backend (realtime, patient engine, gate, case, coach, feedback)

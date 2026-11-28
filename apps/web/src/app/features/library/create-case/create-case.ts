@@ -2,6 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import type { AvatarName, CreateCaseRequest, PatientSummary } from '@ninti/shared';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { TextareaModule } from 'primeng/textarea';
 import { firstValueFrom } from 'rxjs';
 import { avatarOptions } from '../../../core/avatar/avatar-presets';
 
@@ -9,7 +12,7 @@ const nonBlank = Validators.pattern(/\S/);
 
 @Component({
   selector: 'app-create-case',
-  imports: [ReactiveFormsModule],
+  imports: [ButtonModule, InputTextModule, ReactiveFormsModule, TextareaModule],
   templateUrl: './create-case.html',
   styleUrl: './create-case.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

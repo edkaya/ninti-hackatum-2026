@@ -6,7 +6,7 @@ Change a contract only with the agreement of both owners.
 
 | Contract | From → To | Fields |
 |---|---|---|
-| `RealtimeCallOffer` | Web → API (`POST /api/realtime/calls`) | `offerSdp`: the browser's audio-only SDP offer. Optional `avatar`: an `AvatarName` selected in the consultation. The server rejects unknown names and resolves the voice. Optional `caseId` selects an imported case or local fixture. Omission uses the configured default. |
+| `RealtimeCallOffer` | Web → API (`POST /api/realtime/calls`) | `offerSdp`: the browser's audio-only SDP offer. Optional `caseId` selects a catalog case. Omission uses the configured patient. The optional `avatar` field overrides voice resolution. The practice UI uses the case persona's voice. |
 | `RealtimeCallAnswer` | API → Web | `sessionId` (our UUID; never the OpenAI call ID), `answerSdp` |
 | `CreateCaseRequest` | Web → API (`POST /api/cases`) | Name, age in years, sex, presenting complaint, hidden diagnosis, avatar, and one or more symptoms with patient answers and matching questions. Returns `PatientSummary`. |
 | Case deletion | Web → API (`DELETE /api/cases/:caseId`) | Removes a catalog case from future reads and consultations. Returns 204. |
@@ -18,4 +18,4 @@ Change a contract only with the agreement of both owners.
 | `CoverageEvent` | Patient Engine → Live Coach | **Proposed** in [patient-engine](modules/patient-engine.md#events-proposals-agree-in-docscontractsmd-before-building) |
 | `SessionEvent` | Patient Engine → Feedback Engine | **Proposed** in [patient-engine](modules/patient-engine.md#events-proposals-agree-in-docscontractsmd-before-building) |
 
-The realtime call types are implemented. The others: TBD, pending section 6 of the project brief.
+The call, catalog, creation, and deletion endpoints are implemented. The browser event contracts are proposed.

@@ -1,29 +1,36 @@
-:host {
-  display: grid;
-  gap: 0.5rem;
-  width: min(30rem, calc(100vw - 2rem));
+:host { display: block; min-width: 0; }
+
+.stage {
+  position: relative;
+  overflow: hidden;
+  color: #e7eaf0;
+  background: var(--stage);
 }
 
-.picker {
+.viewer { height: var(--avatar-height, 25rem); overflow: hidden; }
+
+.stage-message {
+  position: absolute;
+  inset: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 0.65rem;
+  padding: 1rem;
+  background: var(--stage);
+  font-size: 0.88rem;
+  text-align: center;
 }
 
-select {
-  padding: 0.35rem 0.5rem;
-  font: inherit;
+.fallback-portrait {
+  width: clamp(5rem, 25%, 10rem);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  margin-bottom: 0.25rem;
 }
 
-.viewer {
-  height: clamp(14rem, 48dvh, 28rem);
-  overflow: hidden;
-  border-radius: 1rem;
-  background: var(--surface-strong);
-}
-
-.status {
-  margin: 0;
-  color: var(--text-muted);
+@media (prefers-reduced-motion: reduce) {
+  .pi-spin { animation: none; }
 }

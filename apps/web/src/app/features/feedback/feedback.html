@@ -1,0 +1,63 @@
+<section class="page page--narrow">
+  <div class="page-heading">
+    <h1>Interview feedback</h1>
+    <p class="muted">Self-review</p>
+  </div>
+  @if (review(); as review) {
+    <article class="panel review">
+      <div class="review-context">
+        <div>
+          <h2>{{ review.attempt.patient.doorNote.name }}</h2>
+          <p class="muted">{{ review.attempt.patient.doorNote.reasonForVisit }}</p>
+        </div>
+        <p class="duration" aria-label="Interview duration">
+          <i class="pi pi-clock" aria-hidden="true"></i> {{ review.duration }}
+        </p>
+      </div>
+      <div class="review-content">
+        <section aria-labelledby="covered-heading">
+          <div class="review-heading">
+            <h2 id="covered-heading">Topics you marked</h2>
+            <span class="muted">{{ review.covered.length }} of {{ total }}</span>
+          </div>
+          @if (review.covered.length) {
+            <ul class="covered-list">
+              @for (topic of review.covered; track topic.id) {
+                <li><i class="pi pi-check" aria-hidden="true"></i> {{ topic.label }}</li>
+              }
+            </ul>
+          } @else {
+            <p class="muted">You didn’t mark any topics during the interview.</p>
+          }
+        </section>
+        @if (review.followUps.length) {
+          <section aria-labelledby="follow-ups-heading">
+            <div class="review-heading"><h2 id="follow-ups-heading">Questions to try next time</h2></div>
+            <ul class="follow-ups">
+              @for (topic of review.followUps; track topic.id) {
+                <li><strong>{{ topic.label }}</strong><p class="muted">{{ topic.prompt }}</p></li>
+              }
+            </ul>
+          </section>
+        }
+        <section aria-labelledby="notes-heading">
+          <div class="review-heading"><h2 id="notes-heading">Your notes</h2></div>
+          @if (review.attempt.notes.trim()) {
+            <p class="saved-notes">{{ review.attempt.notes }}</p>
+          } @else {
+            <p class="muted">You didn’t take any notes.</p>
+          }
+        </section>
+      </div>
+      <footer class="action-row">
+      <a pButton [routerLink]="review.attempt.caseId === null ? ['/consultation'] : ['/consultation', review.attempt.caseId]"><i class="pi pi-replay" aria-hidden="true"></i> Try again</a>
+      <a pButton severity="secondary" [outlined]="true" routerLink="/cases">Back to cases</a>
+      </footer>
+    </article>
+  } @else {
+    <div class="panel empty-state">
+      <p>Finish an interview to review your notes and topics.</p>
+      <a pButton routerLink="/cases">Back to cases</a>
+    </div>
+  }
+</section>

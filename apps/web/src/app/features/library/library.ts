@@ -2,12 +2,15 @@ import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { PatientSummary } from '@ninti/shared';
+import { ButtonModule } from 'primeng/button';
 import { firstValueFrom } from 'rxjs';
+import { defaultAvatar } from '../../core/avatar/avatar-presets';
+import { patientAgeLabel } from '../../core/patient/patient-age-label';
 import { CreateCase } from './create-case/create-case';
 
 @Component({
   selector: 'app-library',
-  imports: [CreateCase, RouterLink],
+  imports: [ButtonModule, CreateCase, RouterLink],
   templateUrl: './library.html',
   styleUrl: './library.scss',
   host: { '(document:click)': 'openMenu.set(null)' },
@@ -20,6 +23,8 @@ export class Library {
   protected readonly deleting = signal<string | null>(null);
   protected readonly deleteError = signal('');
   protected readonly failed = signal(false);
+  protected readonly fallbackAvatar = defaultAvatar;
+  protected readonly ageLabel = patientAgeLabel;
 
   constructor() {
     void this.load();
@@ -53,12 +58,6 @@ export class Library {
     } finally {
       this.deleting.set(null);
     }
-  }
-
-  protected cardAge(age: number): string {
-    if (age === 0) return 'newborn';
-    if (age < 1) return `${Math.round(age * 12)} mo`;
-    return String(age);
   }
 
   protected async load(): Promise<void> {

@@ -137,12 +137,7 @@ const presets = {
 } satisfies Record<AvatarName, AvatarConfig>;
 
 export const defaultAvatar: AvatarName = 'Harold';
-
 export const avatarOptions = Object.keys(presets).sort();
-
-export function isAvatarName(name: string): name is AvatarName {
-  return Object.hasOwn(presets, name);
-}
 
 export function avatarPreset(name: AvatarName): AvatarConfig {
   return presets[name];

@@ -3,7 +3,7 @@ import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import type { HeadAudio } from '@met4citizen/headaudio/dist/headaudio.min.mjs';
 import type { AvatarName } from '@ninti/shared';
 import type { TalkingHead } from '@met4citizen/talkinghead';
-import { avatarPreset, defaultAvatar, isAvatarName } from './avatar-presets';
+import { avatarPreset } from './avatar-presets';
 
 @Injectable()
 export class AvatarViewer {
@@ -14,9 +14,8 @@ export class AvatarViewer {
   private source?: MediaStreamAudioSourceNode;
   private readonly mouthShapes = new Set<string>();
 
-  readonly selected = signal<AvatarName>(defaultAvatar);
   readonly loading = signal(true);
-  readonly canSelect = signal(false);
+  readonly ready = signal(false);
   readonly message = signal('Loading patient avatar…');
 
   constructor() {
@@ -27,13 +26,9 @@ export class AvatarViewer {
     });
   }
 
-  async initialize(container: HTMLElement, initialAvatar = defaultAvatar): Promise<void> {
-    this.selected.set(initialAvatar);
+  async initialize(container: HTMLElement, presetName: AvatarName): Promise<void> {
     try {
-      const [{ TalkingHead }, { HeadAudio }] = await Promise.all([
-        import('@met4citizen/talkinghead'),
-        import('@met4citizen/headaudio/dist/headaudio.min.mjs'),
-      ]);
+      const { TalkingHead } = await import('@met4citizen/talkinghead');
       if (this.destroyRef.destroyed) return;
 
       const head = new TalkingHead(container, {
@@ -42,9 +37,33 @@ export class AvatarViewer {
         lipsyncModules: [],
       });
       this.head = head;
-      await this.showAvatar(initialAvatar);
+      const preset = avatarPreset(presetName);
+      await head.showAvatar({
+        ...structuredClone(preset),
+        url: new URL(preset.url, this.document.baseURI).href,
+      });
       if (this.destroyRef.destroyed) return;
 
+      await this.initializeLipSync(head);
+      if (this.destroyRef.destroyed) return;
+      this.ready.set(true);
+      this.message.set('');
+    } catch (error) {
+      if (!this.destroyRef.destroyed) {
+        console.error('Could not initialize the patient avatar', error);
+        this.message.set('The 3D avatar is unavailable. You can still speak with the patient.');
+      }
+      this.dispose();
+    } finally {
+      this.loading.set(false);
+      if (this.destroyRef.destroyed) this.dispose();
+    }
+  }
+
+  private async initializeLipSync(head: TalkingHead): Promise<void> {
+    try {
+      const { HeadAudio } = await import('@met4citizen/headaudio/dist/headaudio.min.mjs');
+      if (this.destroyRef.destroyed) return;
       const assets = new URL('headaudio/', this.document.baseURI);
       await head.audioCtx.audioWorklet.addModule(new URL('headworklet.min.mjs', assets));
       if (this.destroyRef.destroyed) return;
@@ -63,43 +82,15 @@ export class AvatarViewer {
         }
       };
       lipSync.onstarted = () => {
-        if (this.source) {
-          head.lookAtCamera(500);
-          head.speakWithHands();
-        }
+        if (!this.source) return;
+        head.lookAtCamera(500);
+        head.speakWithHands();
       };
       head.opt.update = (delta) => lipSync.update(delta);
-      this.canSelect.set(true);
-      this.message.set('');
     } catch (error) {
-      if (!this.destroyRef.destroyed) {
-        console.error('Could not initialize the patient avatar', error);
-        this.message.set('The 3D avatar is unavailable. You can still speak with the patient.');
-      }
-      this.dispose();
-    } finally {
-      this.loading.set(false);
-      if (this.destroyRef.destroyed) this.dispose();
-    }
-  }
-
-  async select(name: string): Promise<void> {
-    if (!this.canSelect() || this.loading() || !isAvatarName(name) || name === this.selected())
-      return;
-    const previous = this.selected();
-    this.loading.set(true);
-    this.selected.set(name);
-    this.message.set(`Loading ${name}…`);
-    try {
-      await this.showAvatar(name);
-      this.message.set('');
-    } catch (error) {
-      console.error('Could not switch the patient avatar', error);
-      this.selected.set(previous);
-      this.message.set(`Could not load ${name}. Choose another avatar to try again.`);
-    } finally {
-      this.loading.set(false);
-      if (this.destroyRef.destroyed) this.dispose();
+      this.lipSync?.port.close();
+      this.lipSync = undefined;
+      if (!this.destroyRef.destroyed) console.warn('Could not initialize avatar lip sync', error);
     }
   }
 
@@ -129,15 +120,6 @@ export class AvatarViewer {
     source.connect(this.lipSync);
     this.source = source;
     this.resumeAudio();
-  }
-
-  private async showAvatar(name: AvatarName): Promise<void> {
-    const preset = avatarPreset(name);
-    if (!this.head) throw new Error('The avatar viewer is not initialized.');
-    await this.head.showAvatar({
-      ...structuredClone(preset),
-      url: new URL(preset.url, this.document.baseURI).href,
-    });
   }
 
   private dispose(): void {
