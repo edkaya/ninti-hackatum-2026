@@ -31,13 +31,15 @@ Cross-cutting choices and why. Agents: don't reverse one of these without the us
 | A long-lived NestJS server (Railway, future) | WebSocket sessions; no serverless cold starts | Serverless functions |
 | Avatar uses TalkingHead + HeadAudio | Lip sync is driven by the audio stream | TBD |
 | npm workspaces monorepo with `packages/shared` contracts | One set of types for api and web | TBD |
+| Hand-written cases live in `data/cases/*.json` as seed data. The Case Engine loads them into the database, and the app reads cases only from the database. | Demo patients are reviewed and versioned like code; tests and evals load the JSON directly without a database; demo patients survive an empty database | Cases only in the database; reading JSON and database side by side at runtime |
 
 ### Open decisions
 | Topic | Status |
 |---|---|
 | Database (likely Postgres) | TBD |
 | ORM / query layer | TBD |
-| What gets persisted (cases, session logs, feedback?) | TBD |
+| What gets persisted besides cases (session logs, feedback?) | TBD |
+| Seeding mechanism (on startup vs. a seed command) | TBD |
 | UI component library / styling approach | TBD |
 
 When one is decided, move it into the Decisions table and add any env vars (e.g. a connection URL) to `.env.example` and the env var list below.

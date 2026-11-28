@@ -40,7 +40,7 @@ Env vars: copy `.env.example` to `.env`. All keys are **server only**. The brows
 apps/api/src/      realtime/ engine/ gate/ case/ coach/ feedback/ events/ session-log/
 apps/web/src/app/  features/ (library, builder, door-note, interview, feedback), core/ (realtime, avatar, events)
 packages/shared/   contract types shared by api + web
-data/cases/        case sheets (JSON)
+data/cases/        hand-written case sheets (JSON), seed data loaded into the database
 data/evals/        scripted test conversations
 docs/              architecture (incl. Decisions), modules/, contracts, evaluation, demo-plan
 LEARNINGS.md       gotchas and research findings, with sources
@@ -63,7 +63,7 @@ Stay inside the area you were asked to work on. If a change needs another owner'
 ## Working rules
 - **Latency is a judging criterion.** Don't add work between `speech_stopped` and `response.create` without measuring it. Keep the per-turn latency instrumentation intact.
 - **API keys are capped.** Test cheaply: prefer unit tests on the gate, fixtures, and cached responses over live realtime sessions.
-- **Never invent medical facts in code or prompts.** Patient facts come only from case sheets in `data/cases/`.
+- **Never invent medical facts in code or prompts.** Patient facts come only from case sheets: seeded from `data/cases/`, or created later through the teacher tool.
 - **Working end to end first, then polish.** UI/UX quality counts: the demo is what judges see.
 - **Keep `main` runnable.** Commit small changes.
 - Unknown facts or behaviour → write `TBD` and ask. Don't guess OpenAI API behaviour. Check the docs and record findings in LEARNINGS.md.
