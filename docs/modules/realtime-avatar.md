@@ -6,6 +6,8 @@ The interview displays the avatar preset from the case’s public door note. The
 
 The interview passes `RealtimeCall.remoteStream()` to the standalone `RealtimeAvatar` component. Its scoped `AvatarViewer` service loads TalkingHead and attaches the audio track to the HeadAudio worklet for mouth shapes and speech gestures. The call service owns audible playback. Ending the call disconnects the analysis source and clears the mouth shapes. The viewer releases its audio context and WebGL resources when destroyed. The room displays a static portrait and keeps voice available if the viewer cannot load.
 
+The case library, door note, and interview fallback display transparent portraits over the same light background.
+
 The web package's `prestart` script annotates TalkingHead's optional language-loader import with `@vite-ignore`. This keeps Vite from warning about the computed path while leaving its other diagnostics enabled. The consultation uses HeadAudio for lip sync.
 
 ## Voice profiles

@@ -79,6 +79,7 @@ describe('interview flow', () => {
 
     http.expectOne('/api/cases/test/door-note').flush(patient);
     await settle();
+    expect(harness.routeNativeElement?.querySelector('img')?.getAttribute('src')).toBe('avatars/portraits/Jane-transparent.png');
     await click('Enter interview');
     expect(router.url).toBe('/interview/test');
     expect(initializeAvatar).toHaveBeenCalledWith(expect.any(HTMLElement), 'Jane');

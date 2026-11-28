@@ -142,3 +142,8 @@ export const avatarOptions = Object.keys(presets).sort();
 export function avatarPreset(name: AvatarName): AvatarConfig {
   return presets[name];
 }
+
+export function avatarPortraitUrl(name: AvatarName = defaultAvatar): string {
+  const filename = name === 'Jane' ? 'Jane-transparent.png' : `${name}.jpg`;
+  return `avatars/portraits/${filename}`;
+}

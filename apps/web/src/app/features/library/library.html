@@ -19,7 +19,7 @@
       <ul class="case-list">
         @for (entry of entries; track entry.caseId) {
           <li class="panel case-row">
-            <img class="case-portrait" [src]="'avatars/portraits/' + (entry.avatar ?? fallbackAvatar) + '.jpg'" alt="" />
+            <img class="case-portrait" [src]="portraitUrl(entry.avatar)" alt="" />
             <div class="case-info">
               <h2>{{ entry.doorNote.reasonForVisit }}</h2>
               <p>{{ entry.doorNote.name }} <span aria-hidden="true">·</span> {{ ageLabel(entry.doorNote.age) }}

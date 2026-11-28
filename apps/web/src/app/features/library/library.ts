@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import type { PatientSummary } from '@ninti/shared';
 import { ButtonModule } from 'primeng/button';
 import { firstValueFrom } from 'rxjs';
-import { defaultAvatar } from '../../core/avatar/avatar-presets';
+import { avatarPortraitUrl } from '../../core/avatar/avatar-presets';
 import { patientAgeLabel } from '../../core/patient/patient-age-label';
 import { CreateCase } from './create-case/create-case';
 
@@ -23,7 +23,7 @@ export class Library {
   protected readonly deleting = signal<string | null>(null);
   protected readonly deleteError = signal('');
   protected readonly failed = signal(false);
-  protected readonly fallbackAvatar = defaultAvatar;
+  protected readonly portraitUrl = avatarPortraitUrl;
   protected readonly ageLabel = patientAgeLabel;
 
   constructor() {

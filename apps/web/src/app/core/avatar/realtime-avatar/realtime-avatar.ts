@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import type { AvatarName } from '@ninti/shared';
+import { avatarPortraitUrl } from '../avatar-presets';
 import { AvatarViewer } from '../avatar-viewer';
 
 @Component({
@@ -21,6 +22,7 @@ import { AvatarViewer } from '../avatar-viewer';
 export class RealtimeAvatar {
   readonly stream = input<MediaStream | null>(null);
   readonly preset = input.required<AvatarName>();
+  protected readonly portraitUrl = avatarPortraitUrl;
   protected readonly viewer = inject(AvatarViewer);
   private readonly container = viewChild.required<ElementRef<HTMLDivElement>>('container');
 

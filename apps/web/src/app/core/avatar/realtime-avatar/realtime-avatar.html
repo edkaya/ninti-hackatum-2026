@@ -10,7 +10,7 @@
       @if (viewer.loading()) {
         <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
       } @else {
-        <img class="fallback-portrait" [src]="'avatars/portraits/' + preset() + '.jpg'" alt="" />
+        <img class="fallback-portrait" [src]="portraitUrl(preset())" alt="" />
       }
       <p>{{ message }}</p>
     </div>

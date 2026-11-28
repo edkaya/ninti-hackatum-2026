@@ -6,7 +6,7 @@
     <article class="panel brief" aria-labelledby="patient-name">
       <div class="brief-body">
         <div class="patient">
-          <img [src]="'avatars/portraits/' + (patient.avatar ?? fallbackAvatar) + '.jpg'" alt="" />
+          <img [src]="portraitUrl(patient.avatar)" alt="" />
           <div>
             <h2 id="patient-name">{{ patient.doorNote.name }}</h2>
             <p class="muted">{{ ageLabel(patient.doorNote.age) }}</p>

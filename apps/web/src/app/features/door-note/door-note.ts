@@ -5,7 +5,7 @@ import type { PatientSummary } from '@ninti/shared';
 import { ButtonModule } from 'primeng/button';
 import { BehaviorSubject, catchError, combineLatest, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
 import { InterviewAttempt } from '../../core/attempt/interview-attempt';
-import { defaultAvatar } from '../../core/avatar/avatar-presets';
+import { avatarPortraitUrl } from '../../core/avatar/avatar-presets';
 import { CurrentPatient } from '../../core/patient/current-patient';
 import { patientAgeLabel } from '../../core/patient/patient-age-label';
 
@@ -30,7 +30,7 @@ export class DoorNote {
     distinctUntilChanged(),
   );
 
-  protected readonly fallbackAvatar = defaultAvatar;
+  protected readonly portraitUrl = avatarPortraitUrl;
   protected readonly ageLabel = patientAgeLabel;
   protected readonly state = toSignal(combineLatest([this.caseId, this.refresh]).pipe(
     switchMap(([caseId]) => this.patients.load(caseId).pipe(
