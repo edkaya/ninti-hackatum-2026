@@ -90,4 +90,6 @@ Field definitions: [contracts.md](contracts.md) (TBD).
 
 ## Environment variables (server only)
 Defined in `.env.example` at the repo root and read only by `AppConfig` (`apps/api/src/config/app-config.ts`): `OPENAI_API_KEY` (required), `OPENAI_REALTIME_MODEL`, `OPENAI_REALTIME_VOICE`, `OPENAI_TRANSCRIPTION_MODEL`, `OPENAI_TRANSCRIPTION_DELAY`, `OPENAI_REALTIME_REASONING_EFFORT`, `TURN_DETECTION`, `VAD_THRESHOLD`, `VAD_SILENCE_MS`, `OPENAI_TURN_EAGERNESS`, `BARGE_IN`, `OPENAI_NOISE_REDUCTION`, `REALTIME_LOG_EVENTS`, `TURN_MODE`, `PORT`. Planned: `OPENAI_TEXT_MODEL`, `OPENAI_EMBEDDING_MODEL`. In development the Angular dev server proxies `/api` to the API, so no CORS setup is needed.
+The consultation includes its selected avatar in the SDP offer request. The API resolves its output voice before opening the call, with `OPENAI_REALTIME_VOICE` reserved for offers without an avatar.
+
 The browser never receives a key, token or call ID: calls are created server-side (see Decisions).

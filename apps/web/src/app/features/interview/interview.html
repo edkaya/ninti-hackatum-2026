@@ -1,14 +1,18 @@
 <main class="room">
   <h1>Consultation room</h1>
-  <p class="status" role="status" aria-live="polite" [attr.data-status]="call.status()">{{ statusLabel() }}</p>
+  <p class="status" role="status" aria-live="polite" [attr.data-status]="call.status()">
+    {{ statusLabel() }}
+  </p>
   @if (call.error(); as error) {
     <p class="error" role="alert">{{ error }}</p>
   }
-  <app-realtime-avatar [stream]="call.remoteStream()" [inCall]="inCall()" />
+  <app-realtime-avatar #avatar [stream]="call.remoteStream()" [inCall]="inCall()" />
   @if (inCall()) {
     <button type="button" class="secondary" (click)="call.end()">End consultation</button>
   } @else {
-    <button type="button" (click)="start()">Knock and enter</button>
+    <button type="button" [disabled]="avatar.switchingAvatar()" (click)="start(avatar)">
+      Knock and enter
+    </button>
   }
   <p class="hint">Use Chrome and a headset for the best experience.</p>
 </main>

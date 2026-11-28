@@ -1,3 +1,4 @@
+import type { AvatarName } from '@ninti/shared';
 import type { AvatarConfig } from '@met4citizen/talkinghead';
 
 const neutralPreset = {
@@ -133,13 +134,16 @@ const presets = {
     body: 'M',
     ...neutralPreset,
   },
-} satisfies Record<string, AvatarConfig>;
+} satisfies Record<AvatarName, AvatarConfig>;
 
-export const defaultAvatar = 'Harold';
+export const defaultAvatar: AvatarName = 'Harold';
 
 export const avatarOptions = Object.keys(presets).sort();
 
-export function avatarPreset(name: string): AvatarConfig | undefined {
-  if (!Object.hasOwn(presets, name)) return;
-  return presets[name as keyof typeof presets];
+export function isAvatarName(name: string): name is AvatarName {
+  return Object.hasOwn(presets, name);
+}
+
+export function avatarPreset(name: AvatarName): AvatarConfig {
+  return presets[name];
 }

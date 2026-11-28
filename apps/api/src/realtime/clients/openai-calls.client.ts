@@ -25,13 +25,13 @@ export class OpenAiCallsClient {
     this.openai = new OpenAI({ apiKey: config.openaiApiKey, timeout: 15_000, maxRetries: 0 });
   }
 
-  async create(offerSdp: string): Promise<CreatedCall> {
+  async create(offerSdp: string, voice: string): Promise<CreatedCall> {
     const response = await this.openai.realtime.calls.create({
       sdp: offerSdp,
       session: {
         type: 'realtime',
         model: this.config.realtime.model,
-        audio: { output: { voice: this.config.realtime.voice } },
+        audio: { output: { voice } },
       },
     });
     const callId = parseCallId(response.headers.get('location'));

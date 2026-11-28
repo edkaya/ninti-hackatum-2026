@@ -6,7 +6,7 @@ Change a contract only with the agreement of both owners.
 
 | Contract | From → To | Fields |
 |---|---|---|
-| `RealtimeCallOffer` | Web → API (`POST /api/realtime/calls`) | `offerSdp`: the browser's audio-only SDP offer |
+| `RealtimeCallOffer` | Web → API (`POST /api/realtime/calls`) | `offerSdp`: the browser's audio-only SDP offer. Optional `avatar`: an `AvatarName` selected in the consultation. The server rejects unknown names and resolves the voice |
 | `RealtimeCallAnswer` | API → Web | `sessionId` (our UUID; never the OpenAI call ID), `answerSdp` |
 | `CaseSheet` | Case Engine → Gate / Patient Engine | TBD |
 | `GateDecision` | Gate → Patient Engine | TBD (allowed facts, mood, reasons) |

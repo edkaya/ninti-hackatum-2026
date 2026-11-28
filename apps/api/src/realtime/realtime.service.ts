@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { BadRequestException, Injectable, Logger, NotFoundException, type OnModuleDestroy } from '@nestjs/common';
 import { RealtimeAgent, RealtimeSession, type TransportEvent } from '@openai/agents-realtime';
-import type { RealtimeCallAnswer } from '@ninti/shared';
+import type { AvatarName, RealtimeCallAnswer } from '@ninti/shared';
 import { AppConfig } from '../config/app-config.js';
 import { OpenAiCallsClient } from './clients/openai-calls.client.js';
 import { SidebandTransport } from './clients/sideband-transport.js';
 import { isBackchannel } from './turns/backchannel.js';
+import { avatarVoice } from './persona/avatar-voice.js';
 import { assertAudioOnlySdp, SdpPolicyError } from './sdp/sdp-policy.js';
 import {
   testPersonaGreeting,
@@ -36,7 +37,7 @@ export class RealtimeService implements OnModuleDestroy {
     private readonly openaiCalls: OpenAiCallsClient,
   ) {}
 
-  async startCall(offerSdp: string): Promise<RealtimeCallAnswer> {
+  async startCall(offerSdp: string, avatar?: AvatarName): Promise<RealtimeCallAnswer> {
     try {
       assertAudioOnlySdp(offerSdp);
     } catch (error) {
@@ -44,9 +45,10 @@ export class RealtimeService implements OnModuleDestroy {
       throw error;
     }
 
-    const { callId, answerSdp } = await this.openaiCalls.create(offerSdp);
+    const voice = avatar === undefined ? this.config.realtime.voice : avatarVoice(avatar);
+    const { callId, answerSdp } = await this.openaiCalls.create(offerSdp, voice);
     const sessionId = randomUUID();
-    const session = this.createSession(sessionId);
+    const session = this.createSession(sessionId, voice);
     this.calls.set(sessionId, { callId, session });
     try {
       await this.attachSideband(session, callId, this.sessionInstructions());
@@ -115,8 +117,8 @@ export class RealtimeService implements OnModuleDestroy {
     return new RealtimeAgent({ name: 'patient', instructions: testPersonaSupervisorInstructions, tools });
   }
 
-  private createSession(sessionId: string): RealtimeSession {
-    const { model, voice, transcriptionModel, transcriptionDelay, reasoningEffort, noiseReduction, logEvents, turnMode, bargeIn } =
+  private createSession(sessionId: string, voice: string): RealtimeSession {
+    const { model, transcriptionModel, transcriptionDelay, reasoningEffort, noiseReduction, logEvents, turnMode, bargeIn } =
       this.config.realtime;
     const session = new RealtimeSession(this.createAgent(sessionId), {
       transport: new SidebandTransport(),

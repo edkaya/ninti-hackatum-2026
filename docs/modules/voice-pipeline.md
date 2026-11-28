@@ -21,7 +21,7 @@ Connects the browser to OpenAI GPT Realtime over WebRTC. The backend creates eac
 | `create_response` | `true` in supervisor mode, `false` in gated mode (see Turn modes) |
 | `interrupt_response` | `BARGE_IN=server` (default): `true`, so OpenAI stops the patient when speech starts and truncates what wasn't played over WebRTC. `BARGE_IN=words`: `false`, and our guard stops her only on real words. |
 | Input transcription | `OPENAI_TRANSCRIPTION_MODEL` (default `gpt-realtime-whisper`, which streams partial transcripts while the student speaks) with `OPENAI_TRANSCRIPTION_DELAY` (default `minimal`). Final choice pending plan 0001, task 2. |
-| Voice | `OPENAI_REALTIME_VOICE` (default `marin`); per-patient voices come with cases |
+| Voice | The server resolves the selected avatar’s voice and sets it on call creation and sideband attach. Offers without an avatar use `OPENAI_REALTIME_VOICE` (default `marin`) |
 | Model | `OPENAI_REALTIME_MODEL` (default `gpt-realtime-2.1-mini` for development) |
 | Reasoning effort | `OPENAI_REALTIME_REASONING_EFFORT` (default `low`) |
 | Noise reduction | `OPENAI_NOISE_REDUCTION`: `far_field` (default, laptop mics), `near_field` (headsets) or `off`. Filters input before turn detection. |
