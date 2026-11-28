@@ -6,7 +6,7 @@ import { AppConfig } from '../config/app-config.js';
 import { OpenAiCallsClient } from './clients/openai-calls.client.js';
 import { isBackchannel } from './turns/backchannel.js';
 import { assertAudioOnlySdp, SdpPolicyError } from './sdp/sdp-policy.js';
-import { testPersonaGreeting, testPersonaInstructions, testPersonaTurn } from './persona/test-persona.js';
+import { testPersonaGreeting, testPersonaSessionInstructions, testPersonaTurn } from './persona/test-persona.js';
 import { attachTurnLoop, type TurnTimings } from './turns/turn-loop.js';
 
 interface ActiveCall {
@@ -80,7 +80,7 @@ export class RealtimeService implements OnModuleDestroy {
 
   private createSession(sessionId: string): RealtimeSession {
     const { model, voice, transcriptionModel, reasoningEffort, turnEagerness } = this.config.realtime;
-    const session = new RealtimeSession(new RealtimeAgent({ name: 'patient', instructions: testPersonaInstructions }), {
+    const session = new RealtimeSession(new RealtimeAgent({ name: 'patient', instructions: testPersonaSessionInstructions }), {
       transport: 'websocket',
       model,
       config: {
@@ -113,7 +113,7 @@ export class RealtimeService implements OnModuleDestroy {
     const ready = new Promise<void>((resolve, reject) => {
       const timeout = setTimeout(() => reject(new Error('Timed out waiting for the sideband session config.')), SIDEBAND_READY_TIMEOUT_MS);
       onEvent = (event) => {
-        if (event.type !== 'session.updated' || event.session?.instructions !== testPersonaInstructions) return;
+        if (event.type !== 'session.updated' || event.session?.instructions !== testPersonaSessionInstructions) return;
         clearTimeout(timeout);
         // If auto-response were on, the model would answer without passing through the gate.
         if (event.session?.audio?.input?.turn_detection?.create_response !== false) {

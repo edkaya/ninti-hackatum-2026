@@ -38,7 +38,7 @@ Backend paths are relative to `apps/api/src/realtime/`.
 | Call creation and hangup with the API key | `clients/openai-calls.client.ts` |
 | Sideband session, readiness check, cleanup on disconnect | `realtime.service.ts` |
 | Turn loop: replies once the student has finished (not speaking, every committed utterance transcribed), combines fragments into one turn, cancels a stale reply, and carries an interrupted reply's question forward. Latency timings per turn. | `turns/turn-loop.ts` |
-| Test persona with only the surface answers from the Avelios example (until the gate exists). Stays in character for off-topic questions and avoids assistant phrases. | `persona/test-persona.ts` |
+| Test persona (until the gate exists): a fact-free character for the greeting and session, plus the surface answers from the Avelios example for answering turns, mentioned only when asked. Stays in character for off-topic questions and avoids assistant phrases. | `persona/test-persona.ts` |
 | Pure acknowledgements ("ok", "mhm", "I see", no question mark) get no reply. Temporary; moves into the gate's classifier. | `turns/backchannel.ts` |
 | Browser: mic, audio-only `RTCPeerConnection`, playback, `remoteStream` signal for the avatar | `apps/web/src/app/core/realtime/realtime-call.ts` |
 | "Knock and enter" page | `apps/web/src/app/features/interview/` |
