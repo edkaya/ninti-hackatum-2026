@@ -1,0 +1,99 @@
+<button type="button" class="primary create" (click)="open(editor)">
+  <span aria-hidden="true">+</span> Create Case
+</button>
+
+<dialog #editor (cancel)="preventClose($event)" aria-labelledby="create-case-title">
+  <form [formGroup]="form" (ngSubmit)="submit(editor)">
+    <header>
+      <h2 id="create-case-title">Create a practice case</h2>
+      <button type="button" [disabled]="saving()" (click)="editor.close()">Close</button>
+    </header>
+
+    <fieldset class="fields" [disabled]="saving()">
+      <label
+        >Patient name <input formControlName="name" maxlength="100" required autofocus
+      /></label>
+      <label
+        >Age in years
+        <input type="number" formControlName="age" min="0" max="120" step="1" required
+      /></label>
+      <label>
+        Sex
+        <select formControlName="sex" required>
+          <option value="" disabled>Select sex</option>
+          <option value="female">Female</option>
+          <option value="male">Male</option>
+        </select>
+      </label>
+      <label>
+        Avatar
+        <select formControlName="avatar" required>
+          <option value="" disabled>Select an avatar</option>
+          @for (name of avatars; track name) {
+            <option [value]="name">{{ name }}</option>
+          }
+        </select>
+      </label>
+      <label class="wide">
+        Reason for visit
+        <input
+          formControlName="reasonForVisit"
+          maxlength="150"
+          placeholder="I’ve had a cough for a week."
+          required
+        />
+      </label>
+      <label class="wide">
+        Underlying cause or diagnosis
+        <textarea formControlName="diagnosis" rows="2" maxlength="1000" required></textarea>
+        <small>Kept in the case record and hidden from the consultation.</small>
+      </label>
+
+      <section class="wide" formArrayName="symptoms" aria-labelledby="symptoms-title">
+        <h3 id="symptoms-title">Symptoms</h3>
+        <p class="hint">
+          Write what the patient should say and the questions that should reveal it.
+        </p>
+        @for (symptom of symptoms.controls; track symptom; let index = $index) {
+          <fieldset [formGroupName]="index" class="symptom">
+            <legend>Symptom {{ index + 1 }}</legend>
+            <label>
+              Patient’s answer
+              <textarea
+                formControlName="answer"
+                rows="2"
+                maxlength="500"
+                placeholder="It’s worse at night."
+                required
+              ></textarea>
+            </label>
+            <label>
+              Matching questions, one per line
+              <textarea
+                formControlName="questions"
+                rows="2"
+                placeholder="When is it worse?"
+                required
+              ></textarea>
+            </label>
+            @if (symptoms.length > 1) {
+              <button type="button" (click)="removeSymptom(index)">Remove symptom</button>
+            }
+          </fieldset>
+        }
+        <button type="button" [disabled]="symptoms.length >= 20" (click)="addSymptom()">
+          Add symptom
+        </button>
+      </section>
+    </fieldset>
+
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+    <footer>
+      <button type="submit" class="primary" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : 'Save case' }}
+      </button>
+    </footer>
+  </form>
+</dialog>

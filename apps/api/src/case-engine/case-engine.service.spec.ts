@@ -1,7 +1,14 @@
+import { CaseEngineRepository } from './case-engine.repository.js';
 import { CaseEngineService } from './case-engine.service.js';
 
 describe('CaseEngineService', () => {
-  const cases = new CaseEngineService();
+  const repository = new CaseEngineRepository();
+  const cases = new CaseEngineService(repository);
+  beforeEach(() => {
+    vi.spyOn(repository, 'list').mockReturnValue([]);
+    vi.spyOn(repository, 'isDeleted').mockReturnValue(false);
+  });
+  afterEach(() => vi.restoreAllMocks());
 
   it('lists ten draft patients in source order with no clinical facts or diagnoses', () => {
     const summaries = cases.listSummaries();
@@ -26,6 +33,32 @@ describe('CaseEngineService', () => {
       doorNote: { age: 8 / 12, sex: 'male' },
       avatar: 'Jane',
       speaker: 'mother',
+    });
+  });
+
+  it('creates a case with private diagnosis and gate facts', () => {
+    const save = vi.spyOn(repository, 'save').mockImplementation(() => {});
+    const summary = cases.create({
+      name: 'Example Patient',
+      age: 59,
+      sex: 'female',
+      reasonForVisit: 'Cough',
+      diagnosis: 'Private diagnosis',
+      avatar: 'Angela',
+      symptoms: [
+        { answer: 'It’s worse at night.', triggers: ['When is it worse?'] },
+      ],
+    });
+    const sheet = save.mock.calls[0][0];
+    expect(sheet.meta.diagnosis).toBe('Private diagnosis');
+    expect(sheet.facts[1]).toMatchObject({
+      lay: ['It’s worse at night.'],
+      triggers: ['When is it worse?'],
+    });
+    expect(JSON.stringify(summary)).not.toContain('Private diagnosis');
+    expect(summary).toMatchObject({
+      avatar: 'Angela',
+      doorNote: { name: 'Example Patient', age: 59 },
     });
   });
 

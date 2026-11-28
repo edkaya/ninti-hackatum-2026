@@ -1,17 +1,32 @@
 import { randomUUID } from 'node:crypto';
 import { Test } from '@nestjs/testing';
 import type { INestApplication } from '@nestjs/common';
+import type { FunctionTool } from '@openai/agents-realtime';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
+import type { CaseSheet } from '@ninti/shared';
+import { CaseEngineRepository } from '../src/case-engine/case-engine.repository.js';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/configure-app.js';
+import { EngineService } from '../src/engine/engine.service.js';
 
 describe('Realtime calls API (e2e)', () => {
   let app: INestApplication<App>;
 
   beforeEach(async () => {
     process.env.OPENAI_API_KEY ??= 'test-key';
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    const localCases = new Map<string, CaseSheet>();
+    const deleted = new Set<string>();
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(CaseEngineRepository)
+      .useValue({
+        list: () => [...localCases.values()],
+        get: (id: string) => localCases.get(id),
+        save: (sheet: CaseSheet) => localCases.set(sheet.id, sheet),
+        isDeleted: (id: string) => deleted.has(id),
+        markDeleted: (id: string) => deleted.add(id),
+      })
+      .compile();
     app = configureApp(moduleRef.createNestApplication());
     await app.init();
   });
@@ -38,6 +53,50 @@ describe('Realtime calls API (e2e)', () => {
     await http.get('/api/cases/missing/door-note').expect(404);
     const offerSdp = ['v=0', 's=-', 'm=audio 9 UDP/TLS/RTP/SAVPF 111'].join('\r\n');
     await http.post('/api/realtime/calls').send({ offerSdp, caseId: 'missing' }).expect(404);
+  });
+
+  it('validates and creates a practice case that can be found again', async () => {
+    const http = request(app.getHttpServer());
+    const input = {
+      name: 'Example Patient', age: 59, sex: 'female', reasonForVisit: 'Cough',
+      diagnosis: 'Private diagnosis', avatar: 'Angela',
+      symptoms: [{ answer: 'It’s worse at night.', triggers: ['When is it worse?'] }],
+    };
+    await http.post('/api/cases').send({ ...input, symptoms: [{ answer: ' ', triggers: [] }] }).expect(400);
+    await http.post('/api/cases').send({ ...input, avatar: 'Unknown' }).expect(400);
+    const created = await http.post('/api/cases').send(input).expect(201);
+    expect(created.body).toMatchObject({ doorNote: { name: input.name }, avatar: 'Angela' });
+    expect(JSON.stringify(created.body)).not.toContain('Private diagnosis');
+    await http.get(`/api/cases/${created.body.caseId}/door-note`).expect(200, created.body);
+    const engine = app.get(EngineService);
+    const sessionId = 'created-case-test';
+    const patient = engine.start(sessionId, created.body.caseId);
+    expect(patient.instructions).not.toContain('Private diagnosis');
+    const recall = patient.tools.find((tool) => tool.name === 'recall') as FunctionTool;
+    const question = input.symptoms[0].triggers[0];
+    engine.studentSaid(sessionId, question);
+    const response = await recall.invoke(undefined as never, JSON.stringify({ question }));
+    expect(JSON.parse(response as string).you_can_say).toEqual([input.symptoms[0].answer]);
+    engine.end(sessionId);
+    await http.get('/api/cases').expect(200).expect(({ body }) => {
+      expect(body).toHaveLength(11);
+      expect(body).toContainEqual(created.body);
+    });
+  });
+
+  it('removes catalog cases and prevents new consultations for them', async () => {
+    const http = request(app.getHttpServer());
+    const id = 'agentclinic-medqa-extended-001';
+    await http.delete(`/api/cases/${id}`).expect(204);
+    await http.delete(`/api/cases/${id}`).expect(204);
+    await http.delete('/api/cases/missing').expect(404);
+    await http.get('/api/cases').expect(200).expect(({ body }) => {
+      expect(body).toHaveLength(9);
+      expect(body).not.toContainEqual(expect.objectContaining({ caseId: id }));
+    });
+    await http.get(`/api/cases/${id}/door-note`).expect(404);
+    const offerSdp = ['v=0', 's=-', 'm=audio 9 UDP/TLS/RTP/SAVPF 111'].join('\r\n');
+    await http.post('/api/realtime/calls').send({ offerSdp, caseId: id }).expect(404);
   });
 
   it('rejects a call without an SDP offer', () => {

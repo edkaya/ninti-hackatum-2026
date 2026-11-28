@@ -47,3 +47,65 @@ h1 {
   color: var(--text-muted);
   font-size: 0.875rem;
 }
+
+.case-card {
+  position: relative;
+}
+
+.case-card > a {
+  padding-inline-end: 3.25rem;
+}
+
+.case-settings {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-end: 0.5rem;
+}
+
+.case-settings-button,
+.case-options button {
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.case-settings-button {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  line-height: 1;
+}
+
+.case-settings-button span {
+  font-size: 1.25rem;
+}
+
+.case-settings-button:hover,
+.case-options button:hover {
+  background: var(--surface-strong);
+}
+
+.case-settings button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.case-options {
+  position: absolute;
+  z-index: 1;
+  inset-inline-end: 0;
+  min-width: max-content;
+  padding: 0.25rem;
+  border: 1px solid var(--surface-strong);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  box-shadow: 0 0.35rem 1rem rgb(0 0 0 / 18%);
+}
+
+.case-options button {
+  padding: 0.45rem 0.65rem;
+  color: var(--danger);
+}

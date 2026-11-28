@@ -1,6 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { Injectable, NotFoundException } from '@nestjs/common';
-import type { CaseSheet, PatientSummary, Persona } from '@ninti/shared';
+import type {
+  CaseSheet,
+  CreateCaseRequest,
+  PatientSummary,
+  Persona,
+} from '@ninti/shared';
+import { CaseEngineRepository } from './case-engine.repository.js';
+import { authoredCase } from './authoring/authored-case.js';
 import { parseMedqaCases } from './import/medqa-parser.js';
 
 const caseDirectory = new URL('../../../../data/cases/', import.meta.url);
@@ -16,6 +23,14 @@ export class CaseEngineService {
     ).map((sheet) => [sheet.id, sheet]),
   );
 
+  constructor(private readonly createdCases: CaseEngineRepository) {}
+
+  create(input: CreateCaseRequest): PatientSummary {
+    const sheet = authoredCase(input);
+    this.createdCases.save(sheet);
+    return this.toSummary(sheet, sheet.personas[0]);
+  }
+
   getPatient(
     caseId: string,
     personaId?: string,
@@ -30,12 +45,26 @@ export class CaseEngineService {
     return { caseSheet, persona };
   }
 
+  delete(caseId: string): void {
+    if (this.createdCases.isDeleted(caseId)) return;
+    if (!this.importedCases.has(caseId) && !this.createdCases.get(caseId)) {
+      throw new NotFoundException('Case not found.');
+    }
+    this.createdCases.markDeleted(caseId);
+  }
+
   listSummaries(): PatientSummary[] {
-    return [...this.importedCases.keys()].map((id) => this.summary(id));
+    return [...this.importedCases.values(), ...this.createdCases.list()]
+      .filter((sheet) => !this.createdCases.isDeleted(sheet.id))
+      .map((sheet) => this.toSummary(sheet, sheet.personas[0]));
   }
 
   summary(caseId: string, personaId?: string): PatientSummary {
     const { caseSheet, persona } = this.getPatient(caseId, personaId);
+    return this.toSummary(caseSheet, persona);
+  }
+
+  private toSummary(caseSheet: CaseSheet, persona: Persona): PatientSummary {
     const { name, age, sex, setting, reasonForVisit, vitals } =
       caseSheet.doorNote;
     return {
@@ -48,8 +77,12 @@ export class CaseEngineService {
   }
 
   private getCase(id: string): CaseSheet {
+    if (this.createdCases.isDeleted(id))
+      throw new NotFoundException('Case not found.');
     const imported = this.importedCases.get(id);
     if (imported) return imported;
+    const created = this.createdCases.get(id);
+    if (created) return created;
     if (!/^[a-z0-9-]+$/.test(id))
       throw new NotFoundException('Case not found.');
     try {

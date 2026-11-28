@@ -52,4 +52,106 @@ describe('Case routes', () => {
     http.expectOne('/api/patient').flush(null, { status: 404, statusText: 'Not Found' });
     http.verify();
   });
+
+  it('adds a saved case to the catalog from the creation dialog', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter(routes)],
+    });
+    const harness = await RouterTestingHarness.create('/cases');
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/cases').flush([]);
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+
+    const root = harness.routeNativeElement!;
+    const dialog = root.querySelector<HTMLDialogElement>('dialog')!;
+    dialog.showModal = vi.fn();
+    dialog.close = vi.fn();
+    root.querySelector<HTMLButtonElement>('app-create-case .create')!.click();
+    expect(dialog.showModal).toHaveBeenCalledOnce();
+    harness.detectChanges();
+    const values = {
+      name: 'Example Patient',
+      age: '59',
+      sex: 'female',
+      reasonForVisit: 'Cough',
+      diagnosis: 'Private diagnosis',
+      avatar: 'Angela',
+      answer: 'It’s worse at night.',
+      questions: 'When is it worse?',
+    };
+    for (const [field, value] of Object.entries(values)) {
+      const control = dialog.querySelector<HTMLInputElement>(`[formcontrolname="${field}"]`)!;
+      control.value = value;
+      control.dispatchEvent(
+        new Event(control.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }),
+      );
+    }
+    dialog
+      .querySelector('form')!
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    const request = http.expectOne({ method: 'POST', url: '/api/cases' });
+    expect(request.request.body).toMatchObject({
+      name: values.name,
+      diagnosis: values.diagnosis,
+      age: 59,
+      symptoms: [{ answer: values.answer, triggers: [values.questions] }],
+    });
+    request.flush({
+      caseId: 'created-example',
+      personaId: 'default',
+      avatar: 'Angela',
+      doorNote: {
+        name: values.name,
+        age: 59,
+        sex: 'female',
+        reasonForVisit: values.reasonForVisit,
+      },
+    });
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(dialog.close).toHaveBeenCalledOnce();
+    const card = root.querySelector('a[href="/consultation/created-example"]');
+    expect(card?.textContent).toContain('Example Patient (F, 59)');
+    expect(root.textContent).not.toContain('Private diagnosis');
+    http.verify();
+  });
+
+  it('deletes a case through its settings popup', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter(routes)],
+    });
+    const harness = await RouterTestingHarness.create('/cases');
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/cases').flush([
+      {
+        caseId: 'created-example',
+        personaId: 'default',
+        doorNote: { name: 'Example Patient', age: 59, sex: 'female', reasonForVisit: 'Cough' },
+      },
+    ]);
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+
+    const root = harness.routeNativeElement!;
+    const settings = root.querySelector<HTMLButtonElement>('.case-settings-button')!;
+    settings.click();
+    harness.detectChanges();
+    const actions = root.querySelectorAll<HTMLButtonElement>('.case-options button');
+    expect(actions).toHaveLength(1);
+    expect(actions[0].textContent).toContain('Delete case');
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    try {
+      actions[0].click();
+      http
+        .expectOne({ method: 'DELETE', url: '/api/cases/created-example' })
+        .flush(null, { status: 204, statusText: 'No Content' });
+      await harness.fixture.whenStable();
+      harness.detectChanges();
+      expect(root.textContent).toContain('No cases available.');
+      http.verify();
+    } finally {
+      confirm.mockRestore();
+    }
+  });
 });

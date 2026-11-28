@@ -3,7 +3,7 @@
   @if (cases(); as entries) {
     <ul class="case-grid">
       @for (entry of entries; track entry.caseId) {
-        <li>
+        <li class="case-card">
           <a [routerLink]="['/consultation', entry.caseId]">
             <strong>{{ entry.doorNote.reasonForVisit }}</strong>
             <span
@@ -14,15 +14,49 @@
               <span>History from the patient’s mother</span>
             }
           </a>
+          <div
+            class="case-settings"
+            (click)="$event.stopPropagation()"
+            (keydown.escape)="closeMenu(settings)"
+          >
+            <button
+              #settings
+              class="case-settings-button"
+              type="button"
+              [attr.aria-label]="'Case settings for ' + entry.doorNote.name"
+              [attr.aria-expanded]="openMenu() === entry.caseId"
+              [disabled]="deleting() === entry.caseId"
+              (click)="toggleMenu(entry.caseId)"
+            >
+              <span aria-hidden="true">⋮</span>
+            </button>
+            @if (openMenu() === entry.caseId) {
+              <div class="case-options">
+                <button
+                  type="button"
+                  [disabled]="deleting() !== null"
+                  (click)="deleteCase(entry, settings)"
+                >
+                  Delete case
+                </button>
+              </div>
+            }
+          </div>
         </li>
       } @empty {
         <li>No cases available.</li>
       }
     </ul>
+    @if (deleteError(); as message) {
+      <p role="alert">{{ message }}</p>
+    }
   } @else if (failed()) {
     <p role="alert">Cases could not be loaded.</p>
     <button type="button" (click)="load()">Try again</button>
   } @else {
     <p role="status">Loading cases…</p>
+  }
+  @if (cases()) {
+    <app-create-case (created)="addCase($event)" />
   }
 </main>

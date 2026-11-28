@@ -5,3 +5,5 @@ export type * from './patient-summary.js';
 export type * from './realtime-call-answer.js';
 export type * from './realtime-call-offer.js';
 export type * from './session-state.js';
+export type * from './create-case-request.js';
+export type * from './create-case-symptom.js';

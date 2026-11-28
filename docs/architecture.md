@@ -62,7 +62,7 @@ When one is decided, move it into the Decisions table and add any env vars (e.g.
 | Angular screens / app shell | TBD | `apps/web/src/app/features/` | TBD |
 | Evaluation + Inspector view | TBD | `data/evals/` | TBD |
 
-The Case Engine currently serves the ten MedQA drafts and the configured local fixture from `data/cases/`. The catalog and consultation use browser-safe patient summaries. The existing gate handles disclosure for all cases.
+The Case Engine currently serves the ten MedQA drafts and the configured local fixture from `data/cases/`. The catalog and consultation use browser-safe patient summaries. The existing gate handles disclosure for all cases. User-authored drafts are written to local JSON files under `data/cases/created/` until the database is implemented.
 
 ## Data flow per turn
 1. The student speaks. GPT Realtime runs semantic VAD and transcribes the turn.

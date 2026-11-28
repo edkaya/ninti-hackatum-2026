@@ -1,5 +1,6 @@
 import type { FunctionTool } from '@openai/agents-realtime';
 import { Test } from '@nestjs/testing';
+import { CaseEngineRepository } from '../case-engine/case-engine.repository.js';
 import { CaseEngineService } from '../case-engine/case-engine.service.js';
 import { AppConfig } from '../config/app-config.js';
 import { GateService } from '../gate/gate.service.js';
@@ -11,6 +12,7 @@ async function startPatient() {
       EngineService,
       GateService,
       CaseEngineService,
+      { provide: CaseEngineRepository, useValue: { get: () => undefined, isDeleted: () => false } },
       { provide: AppConfig, useValue: { patient: { caseId: 'avelios-fatigue', personaId: 'downplaying' } } },
     ],
   }).compile();

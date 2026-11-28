@@ -12,6 +12,14 @@ The browser receives only `PatientSummary` projections from `/api/cases` and `/a
 
 The store reads local seed files while the database decision is pending. Full-record debug access and publication are outside this starter.
 
+## Create a practice case
+
+Use **Create Case** on `/cases` to open the form. Enter the patient details, public reason for visit, private diagnosis, avatar, and at least one symptom with a lay answer and matching questions. The API validates the request and saves a draft through `POST /api/cases`. Saved cases appear in the catalog and use the existing consultation gate.
+
+Each case card has a settings menu with **Delete case**. Deletion records a local marker, so the case disappears from the catalog and its consultation URL becomes unavailable. The original case data stays on disk.
+
+Created cases are stored in `data/cases/created/`, outside version control, and survive API restarts on the same filesystem. The creation response and subsequent browser reads return only a patient summary. The local authoring route has no login, consistent with the current prototype.
+
 ## Decision summary
 **Hybrid: hand-written seed cases plus LLM generation inside a fixed schema, with deterministic validators, an LLM critic and teacher approval.** No database alone gives us usable patient scripts, and an unconstrained LLM invents and contradicts. Details in [Alternatives](#alternatives).
 
