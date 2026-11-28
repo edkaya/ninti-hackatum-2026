@@ -5,16 +5,17 @@ A realtime speech-to-speech model (OpenAI GPT Realtime) handles the voice, but *
 
 ## System overview (TBD)
 ```
-Browser (Angular)                         Backend (NestJS)                     OpenAI
-┌───────────────────────┐   ephemeral   ┌─────────────────────────┐
-│ mic ── WebRTC ────────┼───token───────┤ realtime/               │
-│   ▲                   │               │   sideband WebSocket ───┼──► GPT Realtime
-│   └─ patient voice ◄──┼──── WebRTC ───┼─────────────────────────┼─── (same session)
-│ 3D avatar (lip-sync)  │               │ engine/ ─► gate/ (pure) │
-│ coach panel, captions │◄─ WebSocket ──┤ events/ (mood, coverage)│
-└───────────────────────┘               │ case/  coach/  feedback/│
-                                        │ session-log/            │
-                                        └─────────────────────────┘
+Browser (Angular)                     Backend (NestJS)                          OpenAI
+┌──────────────────────┐ SDP offer   ┌─────────────────────────┐ create call (API key)
+│ mic, RTCPeerConnection├────────────►│ realtime/               ├──────────► /v1/realtime/calls
+│ (audio only)         │◄────────────┤                         │
+│                      │ SDP answer  │  sideband (Agents SDK) ─┼──────────► GPT Realtime
+│ patient voice ◄──────┼─────────── WebRTC media, direct ──────┼─────────── (same call)
+│ 3D avatar (lip-sync) │             │ engine/ ─► gate/ (pure) │
+│ coach, captions      │◄─ WebSocket ┤ events/ (status, mood)  │
+└──────────────────────┘             │ case/ coach/ feedback/  │
+                                     │ session-log/            │
+                                     └─────────────────────────┘
 ```
 
 ## Decisions
@@ -27,7 +28,9 @@ Cross-cutting choices and why. Agents: don't reverse one of these without the us
 | The gate is a pure, deterministic function | Rules are applied in code, so they're testable without audio or API calls | LLM decides what to reveal |
 | The prompt composer is plain code, no LLM | It sits on the critical path, where latency matters | LLM-written per-turn instructions |
 | The verifier runs off the critical path | Latency | Verifying before audio starts |
-| Voice uses the OpenAI Realtime API directly (WebRTC + sideband WebSocket), not LangChain | LangChain is used for text-LLM workflows only | Routing voice through LangChain |
+| Voice uses the OpenAI Realtime API (WebRTC + sideband WebSocket) | One fewer hop than a STT → LLM → TTS pipeline, native expressive speech, built-in turn-taking; backend-triggered replies keep the control | LangChain's "sandwich" voice architecture (kept as fallback, see plan 0001) |
+| Calls are created server-side: the browser sends an audio-only SDP offer to our API, which creates the call with the API key (`/v1/realtime/calls`) and attaches the sideband with the same key. The browser never holds a token, call ID or data channel. | Clients can override ephemeral-token session config and could trigger replies past the gate; same-key sideband is the documented happy path | Browser mints an ephemeral token and connects itself (the original brief) |
+| No LangChain/LangGraph. Text-LLM calls (gate classification, verifier, feedback, case generation) use the official `openai` SDK with structured outputs. | Every use is a single call or a short sequence; fewer deps and layers; latency on the gate path | LangChain + LangGraph (revisit if a genuinely branching, multi-step workflow appears) |
 | The backend controls the Realtime session with the OpenAI Agents SDK (`@openai/agents-realtime`, pinned to an exact version): a server `RealtimeSession` attached by `callId`, with gated replies sent through `session.transport.sendEvent({ type: 'response.create' })`. Our ledger stays the source of truth; the SDK's own history is not relied on. | Maintained by OpenAI; its `realtime-server-controlled` example matches our connection shape | A raw `ws` client (same control, less code, but we'd own all the plumbing) |
 | A long-lived NestJS server (Railway, future) | WebSocket sessions; no serverless cold starts | Serverless functions |
 | Avatar uses TalkingHead + HeadAudio | Lip sync is driven by the audio stream | TBD |
@@ -79,12 +82,12 @@ Field definitions: [contracts.md](contracts.md) (TBD).
 ## Tech stack
 - **Backend:** NestJS 12 (TypeScript, ESM, Vitest), a long-lived server with WebSocket support
 - **Frontend:** Angular 22 (TypeScript, standalone components, Vitest)
-- **Text-LLM workflows:** LangChain + LangGraph JS (`@langchain/langgraph`, `@langchain/openai`)
-- **Voice:** OpenAI Realtime API over WebRTC (browser) plus a sideband WebSocket (backend). Not routed through LangChain.
+- **Text-LLM calls:** official `openai` SDK (structured outputs, embeddings)
+- **Voice:** OpenAI Realtime API over WebRTC (browser) plus a sideband WebSocket (backend) via the OpenAI Agents SDK
 - **Avatar:** TalkingHead (`@met4citizen/talkinghead`, three.js) + HeadAudio (`@met4citizen/headaudio`, audio-driven lip sync)
 - **Monorepo:** npm workspaces; `packages/shared` holds contract types only (no build), imported with `import type` by both apps
 - **Deployment (future):** Railway, long-lived services with no serverless cold starts
 
 ## Environment variables (server only)
-`OPENAI_API_KEY`, `OPENAI_REALTIME_MODEL`, `OPENAI_TEXT_MODEL`, `OPENAI_EMBEDDING_MODEL`, `PORT`, `WEB_ORIGIN`. Others: TBD.
-The browser only ever receives a short-lived ephemeral token.
+Defined in `.env.example` at the repo root and read only by `AppConfig` (`apps/api/src/config/app-config.ts`): `OPENAI_API_KEY` (required), `OPENAI_REALTIME_MODEL`, `OPENAI_REALTIME_VOICE`, `OPENAI_TRANSCRIPTION_MODEL`, `OPENAI_REALTIME_REASONING_EFFORT`, `OPENAI_TURN_EAGERNESS`, `PORT`. Planned: `OPENAI_TEXT_MODEL`, `OPENAI_EMBEDDING_MODEL`. In development the Angular dev server proxies `/api` to the API, so no CORS setup is needed.
+The browser never receives a key, token or call ID: calls are created server-side (see Decisions).

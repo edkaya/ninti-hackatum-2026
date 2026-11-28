@@ -3,7 +3,7 @@
 **Goal:** The student clicks "Knock and enter" in Chrome, hears the patient greet them, and every later reply is triggered by our backend after the gate. The voice model never receives the full case.
 **Judging criterion:** naturalness (latency, turn-taking) and a working demo.
 **Owner:** Ege Dogu Kaya (Voice Pipeline). The remote audio track is consumed by the Avatar (Burak).
-**Timebox:** tracer ~3 h, remaining tasks ~4 h (estimate). · **Status:** draft, awaiting go-ahead
+**Timebox:** tracer ~3 h, remaining tasks ~4 h (estimate). · **Status:** task 1 implemented. Backend verified live against OpenAI; spoken round trip in Chrome still to be confirmed by a human. Tasks 2–5 open.
 
 ## Research
 Sources were fetched on 2026-11-28. Tags: `[CITED]` = from documentation · `[VERIFIED]` = checked in this repo · `[ASSUMED]` = not confirmed, becomes an open question.
@@ -93,7 +93,7 @@ The brief's flow is: the browser mints an ephemeral token, POSTs its SDP to Open
    - **Action:** an `events/` gateway that pushes connecting / listening / patient-speaking / ended / error, with types in `packages/shared` (agreed with Burak).
    - **Verify:** the UI state follows the conversation.
    - **Done:** `contracts.md` updated.
-4. **Barge-in and greeting guard.**
+4. **Barge-in and greeting guard.** *Partly done:* the turn loop now waits until the student has finished, combines split utterances, and drops stale replies, and eagerness defaults to `low`. Still open: the greeting guard, keepalive and disconnect cleanup.
    - **Action:** check that auto-truncation works. Make the greeting non-interruptible (e.g. turn detection off until `output_audio_buffer.stopped`). Add sideband keepalive and clean up the call when the browser disconnects.
    - **Verify:** interrupting mid-sentence stops the patient, and silence for 2+ minutes keeps the session alive.
 5. **Event audit log.**
@@ -110,7 +110,7 @@ The brief's flow is: the browser mints an ephemeral token, POSTs its SDP to Open
 - **Transcription latency is undocumented** and sits on the critical path. Task 2 measures it. If it's too slow, the fallback is to start the gate on transcription deltas, or to try `gpt-realtime-whisper` with `delay: minimal`.
 - **[ASSUMED] Instructions don't persist:** per-response `instructions` don't stay in conversation history (implied, not stated). Check in the task 5 audit by inspecting `conversation.item.*` events.
 - **[ASSUMED] Personality consistency:** keeping the persona when session instructions are minimal and the full persona arrives per response. Check in the tracer.
-- **[ASSUMED] SDK config on attach:** whether `session.connect({ callId })` sends its own `session.update` that overwrites the config set at call creation. Check in the tracer; if it does, pass the same config to the `RealtimeSession`.
+- **Resolved, SDK config on attach:** `connect({ callId })` sends its own `session.update`, so all config lives on the `RealtimeSession`. A live call confirmed `create_response: false` in `session.updated`. [VERIFIED: live call 2026-11-28, `realtime.service.ts` readiness check]
 - **[ASSUMED] SDK tracking:** whether replies sent through `transport.sendEvent` appear in the SDK's history and guardrails. This matters only if we later use its guardrails for the verifier.
 - **Cost:** per-turn instructions are mostly uncached. Develop on mini, demo on `gpt-realtime-2.1`, and log usage from `response.done`.
 - **Latency target:** TBD. Measure first (task 2), then set it.

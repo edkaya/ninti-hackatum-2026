@@ -1,0 +1,13 @@
+<main class="room">
+  <h1>Consultation room</h1>
+  <p class="status" role="status" aria-live="polite" [attr.data-status]="call.status()">{{ statusLabel() }}</p>
+  @if (call.error(); as error) {
+    <p class="error" role="alert">{{ error }}</p>
+  }
+  @if (inCall()) {
+    <button type="button" class="secondary" (click)="call.end()">End consultation</button>
+  } @else {
+    <button type="button" (click)="call.start()">Knock and enter</button>
+  }
+  <p class="hint">Use Chrome and a headset for the best experience.</p>
+</main>

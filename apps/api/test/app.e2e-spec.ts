@@ -1,29 +1,38 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import { Test } from '@nestjs/testing';
+import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { App } from 'supertest/types.js';
-import { AppModule } from './../src/app.module.js';
+import type { App } from 'supertest/types.js';
+import { AppModule } from '../src/app.module.js';
+import { configureApp } from '../src/configure-app.js';
 
-describe('AppController (e2e)', () => {
+describe('Realtime calls API (e2e)', () => {
   let app: INestApplication<App>;
 
   beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleFixture.createNestApplication();
+    process.env.OPENAI_API_KEY ??= 'test-key';
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    app = configureApp(moduleRef.createNestApplication());
     await app.init();
-  });
-
-  it('/ (GET)', () => {
-    return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
   });
 
   afterEach(async () => {
     await app.close();
+  });
+
+  it('rejects a call without an SDP offer', () => {
+    return request(app.getHttpServer()).post('/api/realtime/calls').send({}).expect(400);
+  });
+
+  it('rejects an offer that is not audio-only SDP before contacting OpenAI', () => {
+    return request(app.getHttpServer()).post('/api/realtime/calls').send({ offerSdp: 'not sdp' }).expect(400);
+  });
+
+  it('returns 404 when greeting an unknown session', () => {
+    return request(app.getHttpServer()).post(`/api/realtime/calls/${randomUUID()}/greeting`).expect(404);
+  });
+
+  it('treats ending an unknown session as done', () => {
+    return request(app.getHttpServer()).delete(`/api/realtime/calls/${randomUUID()}`).expect(204);
   });
 });

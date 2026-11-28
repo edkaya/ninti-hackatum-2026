@@ -34,5 +34,6 @@ The gate enforces selective disclosure and consistency by construction rather th
 Being pure, the gate is the easiest module to test. Write unit tests per rule and per edge case. Scripted conversations live in `data/evals/`.
 
 ## Open questions
+- Acknowledgement detection ("ok", "mhm") currently lives in `apps/api/src/realtime/turns/backchannel.ts` as a stopgap. Fold it into **Classify** when the gate is built.
 - Classifier: an LLM call, embeddings, or rules? Latency budget: TBD
 - Embedding model: TBD (`OPENAI_EMBEDDING_MODEL`)
