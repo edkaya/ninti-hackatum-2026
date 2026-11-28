@@ -2,15 +2,32 @@
 
 .stage {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
   color: #e7eaf0;
   background: var(--stage);
 }
 
-.viewer { height: var(--avatar-height, 25rem); overflow: hidden; }
+.stage-room {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+}
+
+.viewer {
+  position: relative;
+  z-index: 1;
+  height: var(--avatar-height, 25rem);
+  overflow: hidden;
+}
 
 .stage-message {
   position: absolute;
+  z-index: 2;
   inset: 0;
   display: flex;
   flex-direction: column;
@@ -32,7 +49,19 @@
   background: var(--wash);
 }
 
-.spinner { animation: spin 1s linear infinite; }
+.stage-loading {
+  background: color-mix(in srgb, var(--stage, #152320) 82%, transparent);
+}
+
+.spinner {
+  box-sizing: border-box;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 3px solid rgb(231 234 240 / 30%);
+  border-top-color: #e7eaf0;
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
 
 @keyframes spin { to { transform: rotate(360deg); } }
 

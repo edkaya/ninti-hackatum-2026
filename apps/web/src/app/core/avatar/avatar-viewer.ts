@@ -42,7 +42,9 @@ export class AvatarViewer {
 
       const head = new TalkingHead(container, {
         cameraView: 'upper',
-        cameraZoomEnable: true,
+        cameraZoomEnable: false,
+        cameraRotateEnable: false,
+        cameraPanEnable: false,
         lipsyncModules: [],
       });
       this.head = head;

@@ -32,6 +32,7 @@ describe('interview flow', () => {
     });
     const status = signal<CallStatus>('idle');
     const initializeAvatar = vi.fn();
+    const avatarLoading = signal(true);
     const call = {
       status,
       remoteStream: signal(null),
@@ -66,7 +67,7 @@ describe('interview flow', () => {
           provide: AvatarViewer,
           useValue: {
             ready: signal(false),
-            loading: signal(false),
+            loading: avatarLoading,
             message: signal(''),
             initialize: initializeAvatar,
             setStream: vi.fn(),
@@ -108,6 +109,10 @@ describe('interview flow', () => {
     await click('Enter interview');
     expect(router.url).toBe('/interview/test');
     expect(initializeAvatar).toHaveBeenCalledWith(expect.any(HTMLElement), 'Jane');
+    expect(harness.routeNativeElement?.querySelector('.stage-loading .spinner')).toBeTruthy();
+    avatarLoading.set(false);
+    await settle();
+    expect(harness.routeNativeElement?.querySelector('.stage-loading')).toBeNull();
     await click('Start interview');
     expect(call.start).toHaveBeenCalledWith('Jane', 'test', 'anxious', undefined);
 

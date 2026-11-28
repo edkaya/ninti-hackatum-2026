@@ -14,6 +14,8 @@ declare module '@met4citizen/talkinghead' {
       options: {
         cameraView: 'upper';
         cameraZoomEnable: boolean;
+        cameraRotateEnable: boolean;
+        cameraPanEnable: boolean;
         lipsyncModules: string[];
       },
     );
