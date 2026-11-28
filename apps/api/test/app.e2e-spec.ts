@@ -20,6 +20,12 @@ describe('Realtime calls API (e2e)', () => {
     await app.close();
   });
 
+  it('describes the current patient without case facts', async () => {
+    const response = await request(app.getHttpServer()).get('/api/patient').expect(200);
+    expect(response.body).toMatchObject({ avatar: 'Harold', doorNote: { reasonForVisit: 'Feeling tired' } });
+    expect(JSON.stringify(response.body)).not.toMatch(/facts|pack a day|blood pressure/);
+  });
+
   it('rejects a call without an SDP offer', () => {
     return request(app.getHttpServer()).post('/api/realtime/calls').send({}).expect(400);
   });

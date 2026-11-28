@@ -1,4 +1,6 @@
 // Draft contract proposed in docs/modules/case-engine.md; may change until Case Engine and Patient Engine agree.
+import type { AvatarName } from './avatar-name.js';
+
 export type FactCategory = 'opening' | 'hpi' | 'pmh' | 'medication' | 'allergy' | 'family' | 'social' | 'ros' | 'ice';
 
 /** ASPE disclosure tiers A–D. */
@@ -29,7 +31,10 @@ export interface Persona {
   speech: 'terse' | 'normal' | 'verbose';
   recall: 'clear' | 'vague';
   affect: string;
-  voice: string;
+  /** The 3D avatar shown for this patient; its voice is used unless `voice` is set. */
+  avatar?: AvatarName;
+  /** Explicit OpenAI voice; otherwise derived from the avatar's gender and age. */
+  voice?: string;
   ice: { ideas: string; concerns: string; expectations: string };
 }
 

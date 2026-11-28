@@ -21,11 +21,11 @@
       "Uncover medication non-adherence",
       "Quantify smoking history"
     ],
-    "notes": "Engine tracer fixture (plan 0004). Contains only the Avelios example facts. Demographics and diagnosis are placeholders until a case author completes the case."
+    "notes": "Engine tracer fixture (plan 0004). Contains only the Avelios example facts. Name and diagnosis are placeholders until a case author completes the case; the age matches the Harold avatar."
   },
   "doorNote": {
     "name": "Alex Weber",
-    "age": 58,
+    "age": 71,
     "sex": "male",
     "setting": "General practice, first visit",
     "reasonForVisit": "Feeling tired"
@@ -37,12 +37,12 @@
       "speech": "terse",
       "recall": "vague",
       "affect": "friendly but brushes things off, slightly uneasy about being at the doctor's",
-      "voice": "cedar",
       "ice": {
         "ideas": "probably just stress at work",
         "concerns": "does not want to make a fuss",
         "expectations": "maybe some vitamins"
-      }
+      },
+      "avatar": "Harold"
     },
     {
       "id": "anxious",
@@ -50,12 +50,12 @@
       "speech": "verbose",
       "recall": "vague",
       "affect": "worried, talks quickly, keeps apologising, asks whether it is serious",
-      "voice": "cedar",
       "ice": {
         "ideas": "something might be wrong with the heart",
         "concerns": "afraid it is serious",
         "expectations": "wants to be reassured"
-      }
+      },
+      "avatar": "Harold"
     }
   ],
   "facts": [

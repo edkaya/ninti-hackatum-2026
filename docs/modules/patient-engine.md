@@ -153,6 +153,7 @@ apps/api/src/engine/
 Realtime keeps transport only (`clients/`, `sdp/`, `turns/`) and calls `EngineService` for the agent config and transcripts.
 
 ## Integration contracts
+- **Browser:** `GET /api/patient` (`engine/patient.controller.ts`) returns a `PatientSummary`: case and persona ids, door note, avatar. Never facts; an e2e test checks it.
 - **Case Engine:**
   - `getCaseSheet(caseId)`: server only.
   - Uses `persona`, `facts` (ids, `lay` stages, `disclosure`, `minTrust`), `fallbacks` and `communication.mustAskPatientQuestions`. The engine may have her ask "Is it my heart?" when `worry` is set.

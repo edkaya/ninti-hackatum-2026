@@ -54,9 +54,16 @@ describe('EngineService (engine + gate, fixture case)', () => {
     });
   });
 
+  it('tells the browser who it meets, without case facts', async () => {
+    const { engine } = await startPatient();
+    const summary = engine.currentPatient();
+    expect(summary).toMatchObject({ caseId: 'avelios-fatigue', avatar: 'Harold', doorNote: { name: 'Alex Weber', age: 71 } });
+    expect(JSON.stringify(summary)).not.toContain('pack a day');
+  });
+
   it('gives the voice model instructions without case facts', async () => {
     const { patient } = await startPatient();
     expect(patient.instructions.toLowerCase()).not.toContain('pack a day');
-    expect(patient.voice).toBe('cedar');
+    expect(patient.avatar).toBe('Harold');
   });
 });

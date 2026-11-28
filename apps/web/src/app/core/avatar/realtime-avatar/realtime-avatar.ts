@@ -9,6 +9,7 @@ import {
   input,
   viewChild,
 } from '@angular/core';
+import type { AvatarName } from '@ninti/shared';
 import { avatarOptions } from '../avatar-presets';
 import { AvatarViewer } from '../avatar-viewer';
 
@@ -22,6 +23,9 @@ import { AvatarViewer } from '../avatar-viewer';
 export class RealtimeAvatar {
   readonly stream = input<MediaStream | null>(null);
   readonly inCall = input(false);
+  /** The case's avatar: selected once when the viewer is ready; the picker can still override it. */
+  readonly preferred = input<AvatarName | undefined>(undefined);
+  private preferredApplied = false;
 
   protected readonly viewer = inject(AvatarViewer);
   readonly selectedAvatar = this.viewer.selected.asReadonly();
@@ -35,6 +39,12 @@ export class RealtimeAvatar {
       const stream = this.stream();
       const ready = this.viewer.canSelect() && !this.viewer.loading();
       this.viewer.setStream(ready ? stream : null);
+    });
+    effect(() => {
+      const preferred = this.preferred();
+      if (!preferred || this.preferredApplied || !this.viewer.canSelect() || this.viewer.loading()) return;
+      this.preferredApplied = true;
+      void this.viewer.select(preferred);
     });
   }
 

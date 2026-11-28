@@ -21,13 +21,13 @@ Connects the browser to OpenAI GPT Realtime over WebRTC. The backend creates eac
 | `create_response` | `true`: the model replies on its own; facts come only through `recall` (see Decisions) |
 | `interrupt_response` | `BARGE_IN=server` (default): `true`, so OpenAI stops the patient when speech starts and truncates what wasn't played over WebRTC. `BARGE_IN=words`: `false`, and our guard stops her only on real words. |
 | Input transcription | `OPENAI_TRANSCRIPTION_MODEL` (default `gpt-realtime-whisper`, which streams partial transcripts while the student speaks) with `OPENAI_TRANSCRIPTION_DELAY` (default `minimal`). Final choice pending plan 0001, task 2. |
-| Voice | The selected avatar's voice when the offer names an avatar (`realtime/persona/avatar-voice.ts`, so voice and face match), otherwise the case persona's voice (`Persona.voice`). Set on call creation and sideband attach. |
+| Voice | `resolveVoice` (`realtime/persona/avatar-voice.ts`), in order: the avatar named in the offer, the persona's explicit `voice`, the voice of the persona's `avatar`. Voice and face always match. Set on call creation and sideband attach. |
 | Model | `OPENAI_REALTIME_MODEL` (default `gpt-realtime-2.1-mini` for development) |
 | Reasoning effort | `OPENAI_REALTIME_REASONING_EFFORT` (default `low`) |
 | Noise reduction | `OPENAI_NOISE_REDUCTION`: `far_field` (default, laptop mics), `near_field` (headsets) or `off`. Filters input before turn detection. |
 | Turn eagerness | `OPENAI_TURN_EAGERNESS` (default `low`): waits up to 8 s when a sentence sounds unfinished, so students can pause and think aloud |
 
-The call is created with model and voice only. The rest is applied by the sideband `RealtimeSession` on connect. The API refuses a call unless OpenAI's `session.updated` confirms `create_response: false`.
+The call is created with model and voice only. The rest is applied by the sideband `RealtimeSession` on connect. The API refuses a call unless OpenAI's `session.updated` confirms the instructions, `create_response: true` and both patient tools.
 
 ## How replies and facts flow
 The model replies on its own when the student's turn ends. For anything about her health it calls `recall`; the [Patient Engine](patient-engine.md) runs the gate and returns only the allowed facts. Silence, coughs and bare acknowledgements make it call `wait_for_user`, a no-op tool that sends no reply. Barge-in follows `BARGE_IN`. With `BARGE_IN=words`, `turns/interruption-guard.ts` requires the utterance to have started while she was talking, ≥ 2 words, not an acknowledgement and not mostly her own words (echo). Ignored candidates are logged as `Ignored barge-in … <reason>`.

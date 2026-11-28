@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RealtimeAvatar } from '../../core/avatar/realtime-avatar/realtime-avatar';
+import { CurrentPatient } from '../../core/patient/current-patient';
 import { type CallStatus, RealtimeCall } from '../../core/realtime/realtime-call';
 
 const statusLabels: Record<CallStatus, string> = {
@@ -19,6 +20,7 @@ const statusLabels: Record<CallStatus, string> = {
 })
 export class Interview {
   protected readonly call = inject(RealtimeCall);
+  protected readonly patient = inject(CurrentPatient).summary;
   protected readonly statusLabel = computed(() => statusLabels[this.call.status()]);
   protected readonly inCall = computed(() =>
     ['connecting', 'connected'].includes(this.call.status()),

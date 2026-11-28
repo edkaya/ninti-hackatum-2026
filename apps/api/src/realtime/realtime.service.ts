@@ -6,7 +6,7 @@ import { AppConfig } from '../config/app-config.js';
 import { EngineService, type PatientAgentConfig } from '../engine/engine.service.js';
 import { OpenAiCallsClient } from './clients/openai-calls.client.js';
 import { SidebandTransport } from './clients/sideband-transport.js';
-import { avatarVoice } from './persona/avatar-voice.js';
+import { resolveVoice } from './persona/avatar-voice.js';
 import { assertAudioOnlySdp, SdpPolicyError } from './sdp/sdp-policy.js';
 import { isBackchannel } from './turns/backchannel.js';
 import { speakGreeting } from './turns/greeting-guard.js';
@@ -43,8 +43,7 @@ export class RealtimeService implements OnModuleDestroy {
 
     const sessionId = randomUUID();
     const patient = this.engine.start(sessionId);
-    // The voice must match the face the student sees; the case persona's voice is the fallback.
-    const voice = avatar === undefined ? patient.voice : avatarVoice(avatar);
+    const voice = resolveVoice(avatar, patient);
     let callId: string | undefined;
     try {
       const call = await this.openaiCalls.create(offerSdp, voice);

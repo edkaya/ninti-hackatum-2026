@@ -1,12 +1,22 @@
 <main class="room">
   <h1>Consultation room</h1>
+  @if (patient(); as patient) {
+    <p class="door-note">
+      <strong>{{ patient.doorNote.name }}</strong>, {{ patient.doorNote.age }}: {{ patient.doorNote.reasonForVisit }}
+    </p>
+  }
   <p class="status" role="status" aria-live="polite" [attr.data-status]="call.status()">
     {{ statusLabel() }}
   </p>
   @if (call.error(); as error) {
     <p class="error" role="alert">{{ error }}</p>
   }
-  <app-realtime-avatar #avatar [stream]="call.remoteStream()" [inCall]="inCall()" />
+  <app-realtime-avatar
+    #avatar
+    [stream]="call.remoteStream()"
+    [inCall]="inCall()"
+    [preferred]="patient()?.avatar"
+  />
   @if (inCall()) {
     <button type="button" class="secondary" (click)="call.end()">End consultation</button>
   } @else {

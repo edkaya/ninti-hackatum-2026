@@ -134,7 +134,8 @@ interface Persona {
   speech: 'terse' | 'normal' | 'verbose';
   recall: 'clear' | 'vague';             // how precisely they remember dates and doses
   affect: string;                        // free text for the voice: "worried, keeps apologising"
-  voice: 'marin' | 'cedar' | string;     // OpenAI Realtime voice, fixed per call
+  avatar?: AvatarName;                   // 3D avatar shown for this patient; must fit doorNote age and sex
+  voice?: string;                        // explicit OpenAI voice; otherwise derived from the avatar
   ice: { ideas: string; concerns: string; expectations: string };
 }
 
