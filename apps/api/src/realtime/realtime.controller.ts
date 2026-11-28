@@ -22,7 +22,7 @@ export class RealtimeController {
 
   @Sse(':sessionId/events')
   events(@Param('sessionId', ParseUUIDPipe) sessionId: string): Observable<MessageEvent> {
-    return this.realtime.moodEvents(sessionId).pipe(map((event) => ({ data: event })));
+    return this.realtime.callEvents(sessionId).pipe(map((event) => ({ data: event })));
   }
 
   @Post(':sessionId/finish')

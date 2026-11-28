@@ -30,6 +30,9 @@ const patterns: Record<StudentSignal, RegExp[]> = {
   jargon: [
     /\b(dyspno?ea|dyspnea|orthopno?ea|angina|hypertension|hypertensive|antihypertensives?|myocardial|infarction|ischa?emi[ac]|exertional|syncope|presyncope|tachycardia|bradycardia|haemoptysis|hemoptysis|claudication|paroxysmal|nocturnal|aetiology|etiology|idiopathic|comorbidit(y|ies)|pack[- ]years?|hyperlipida?emia|dysuria|polyuria|haematuria|hematuria|diaphoresis|pruritus|malaise|emesis|melaena|melena|oedema|edema|lymphadenopathy|analgesi(a|cs?)|nsaids?|ace inhibitors?)\b/,
   ],
+  // Judged by the router or measured by the realtime layer, not by rules.
+  stacked: [],
+  interrupted: [],
   'open-question': [/^(how|what|tell me|can you (tell|describe)|could you (tell|describe)|describe|talk me through|walk me through)\b/],
 };
 

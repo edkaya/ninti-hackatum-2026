@@ -1,168 +1,211 @@
 <section class="page" aria-labelledby="review-heading">
   @if (review(); as review) {
     @let note = review.attempt.patient.doorNote;
-    <header class="page-header review-header">
-      <img class="portrait" [src]="portraitUrl(review.attempt.avatar)" alt="" />
-      <div class="who">
-        <h1 id="review-heading"><span class="name">{{ note.name }}</span></h1>
-        <p class="muted secondary">{{ note.reasonForVisit }} · played as {{ review.attempt.personality.label }}</p>
+    @let feedback = review.attempt.feedback;
+
+    <header class="panel report-head">
+      <div class="identity">
+        <img class="portrait" [src]="portraitUrl(review.attempt.avatar)" alt="" />
+        <div class="who">
+          <span class="micro-label">Interview review</span>
+          <h1 id="review-heading">{{ note.name }}</h1>
+          <p class="muted meta">
+            {{ note.reasonForVisit }}
+            <span class="dot" aria-hidden="true">·</span> {{ review.attempt.personality.label }}
+            <span class="dot" aria-hidden="true">·</span> <span class="tabular" aria-label="Interview duration">{{ review.duration }}</span>
+          </p>
+        </div>
       </div>
-      <dl class="stats">
-        <div><dt class="micro-label">Duration</dt><dd class="tabular" aria-label="Interview duration">{{ review.duration }}</dd></div>
-        <div><dt class="micro-label">Topics marked</dt><dd class="tabular">{{ review.covered.length }}/{{ total }}</dd></div>
-      </dl>
+      <div class="actions">
+        <a hlmBtn [routerLink]="retryLink(review.attempt.caseId)"><ng-icon name="lucideRotateCcw" aria-hidden="true" /> Try again</a>
+        <a hlmBtn variant="ghost" routerLink="/cases">Back to cases</a>
+      </div>
+
+      <div class="scores coverage">
+        @if (feedback) {
+          @let coverage = feedback.coverage;
+          <div class="score">
+            <span class="micro-label">Facts reached</span>
+            <span class="score-value tabular coverage-count">{{ coverage.revealed }} / {{ coverage.total }}</span>
+            @if (coverage.total > 0) {
+              <div class="bar" aria-hidden="true">
+                <span class="fully" [style.flex-grow]="coverage.fullyRevealed"></span>
+                <span class="partial" [style.flex-grow]="coverage.revealed - coverage.fullyRevealed"></span>
+                <span class="hidden" [style.flex-grow]="coverage.total - coverage.revealed"></span>
+              </div>
+              <dl class="coverage-legend">
+                <div class="fully"><dt>Full</dt><dd class="tabular">{{ coverage.fullyRevealed }}</dd></div>
+                <div class="partial"><dt>Partly</dt><dd class="tabular">{{ coverage.revealed - coverage.fullyRevealed }}</dd></div>
+                <div class="hidden"><dt>Hidden</dt><dd class="tabular">{{ coverage.total - coverage.revealed }}</dd></div>
+              </dl>
+            }
+          </div>
+          <div class="score coverage-weight">
+            <span class="micro-label">Weighted coverage</span>
+            <span class="score-value tabular">{{ coverage.weightedPercent === null ? '–' : coverage.weightedPercent + '%' }}</span>
+            <span class="muted small">Key facts count more</span>
+          </div>
+          <div class="score assessment">
+            <span class="micro-label">Question precision</span>
+            <span class="score-value small-value">{{ precisionLabels[feedback.precision] }}</span>
+            <span class="muted small">How clear and targeted your questions were</span>
+          </div>
+          <div class="score assessment">
+            <span class="micro-label">Diagnosis</span>
+            <span class="score-value small-value">{{ diagnosisLabels[feedback.diagnosis.outcome] }}</span>
+            @if (feedback.diagnosis.expected; as expected) {
+              <span class="muted small">Expected: {{ expected }}</span>
+            }
+          </div>
+        } @else if (feedback === null) {
+          <p class="muted state" role="status">Automated assessment is unavailable. Your areas, behaviour and notes are below.</p>
+        } @else {
+          <p class="muted state" role="status">Preparing your assessment…</p>
+        }
+      </div>
     </header>
 
-
-    @if (review.attempt.feedback; as feedback) {
-      @let coverage = feedback.coverage;
-      @let partial = coverage.revealed - coverage.fullyRevealed;
-      @let hidden = coverage.total - coverage.revealed;
-      <section class="panel coverage" aria-labelledby="coverage-heading">
-        <div class="coverage-head">
-          <div>
-            <h2 id="coverage-heading">Case facts reached</h2>
-            <p class="coverage-count tabular">
-              <strong>{{ coverage.revealed }}</strong><span> / {{ coverage.total }}</span>
-            </p>
-          </div>
-          @if (coverage.weightedPercent !== null) {
-            <div class="coverage-weight">
-              <strong class="tabular">{{ coverage.weightedPercent }}%</strong>
-              <span>Weighted coverage</span>
-            </div>
-          }
+    @if (feedback?.summary; as summary) {
+      <section class="panel summary" aria-labelledby="summary-heading">
+        <h2 id="summary-heading"><ng-icon name="lucideSparkles" aria-hidden="true" /> Summary</h2>
+        <p class="overview">{{ summary.overview }}</p>
+        <div class="summary-points">
+          <div class="point"><span class="micro-label">Strength</span><p>{{ summary.strength }}</p></div>
+          <div class="point"><span class="micro-label">Focus next time</span><p>{{ summary.focus }}</p></div>
         </div>
-        @if (coverage.total > 0) {
-          <div class="coverage-bar" aria-hidden="true">
-            <span class="fully" [style.flex-grow]="coverage.fullyRevealed"></span>
-            <span class="partial" [style.flex-grow]="partial"></span>
-            <span class="hidden" [style.flex-grow]="hidden"></span>
-          </div>
-          <dl class="coverage-legend">
-            <div class="fully"><dt>Fully revealed</dt><dd class="tabular">{{ coverage.fullyRevealed }}</dd></div>
-            <div class="partial"><dt>Partly revealed</dt><dd class="tabular">{{ partial }}</dd></div>
-            <div class="hidden"><dt>Stayed hidden</dt><dd class="tabular">{{ hidden }}</dd></div>
-          </dl>
-        } @else {
-          <p class="muted">No scored facts were defined for this case.</p>
-        }
-        <p class="coverage-caption">Coverage reflects what the gate allowed the patient to say.</p>
       </section>
+    } @else if (feedback === undefined) {
+      <section class="panel summary pending" aria-label="Summary"><p class="muted small" role="status">Writing your summary…</p></section>
     }
 
-    <div class="review-grid">
-      <article class="panel review">
-        <section class="assessment" aria-labelledby="assessment-heading">
-          <h2 id="assessment-heading">Interview assessment</h2>
-          @if (review.attempt.feedback; as feedback) {
-            <dl class="assessment-results">
-              <div><dt>Question precision</dt><dd>{{ precisionLabels[feedback.precision] }}</dd></div>
-              <div>
-                <dt>Diagnosis</dt>
-                <dd>{{ diagnosisLabels[feedback.diagnosis.outcome] }}</dd>
-                @if (feedback.diagnosis.expected; as expected) {
-                  <dd class="muted">Expected: {{ expected }}</dd>
-                }
-              </div>
-            </dl>
-            <h3>Revealed and missed information</h3>
-            <ul class="feedback-facts">
-              @for (fact of feedback.facts; track fact.id) {
-                <li class="fact-card" [attr.data-status]="fact.status">
-                  <div class="fact-heading">
-                    <strong>{{ fact.text }}</strong>
-                    <span class="fact-status">{{ factLabels[fact.status] }}</span>
-                  </div>
-                  @if (fact.critical) {
-                    <p class="muted">Key finding</p>
-                  }
-                  @if (fact.released.length) {
-                    <p><strong>Released:</strong> {{ fact.released.join(' ') }}</p>
-                  }
-                  @if (fact.remaining.length) {
-                    <p><strong>Missed:</strong> {{ fact.remaining.join(' ') }}</p>
-                  }
-                  @if (fact.askedButWithheld && fact.status !== 'revealed') {
-                    <p class="muted">You asked about this, but the patient held back.</p>
-                  }
-                  @if (fact.suggestedQuestion; as question) {
-                    <p class="quote">Try asking: “{{ question }}”</p>
-                  }
-                </li>
-              } @empty {
-                <li>No scored facts were defined for this case.</li>
-              }
-            </ul>
-            <details>
-              <summary>Conversation transcript</summary>
-              <ol class="feedback-transcript">
-                @for (turn of feedback.transcript; track $index) {
-                  <li><strong>{{ turn.speaker === 'student' ? 'Student' : 'Patient' }}</strong> {{ turn.text }}</li>
-                } @empty {
-                  <li>No transcript was captured.</li>
-                }
-              </ol>
-            </details>
-          } @else if (review.attempt.feedback === null) {
-            <p role="status" class="muted">Automated feedback is unavailable. Your notes and marked topics are below.</p>
-          } @else {
-            <p role="status" class="muted">Preparing feedback…</p>
+    <div class="groups">
+      <section class="panel box behaviour" aria-labelledby="communication-heading">
+        <h2 id="communication-heading">Behaviour</h2>
+        <ul class="communication">
+          @for (item of review.communication; track item.signal) {
+            <li class="tally" [class.watch]="item.watch && item.count > 0"><span class="tabular count">{{ item.count }}</span> {{ item.label }}</li>
           }
-        </section>
-        <section aria-labelledby="covered-heading">
-          <h2 id="covered-heading" class="micro-label">Topics you marked</h2>
-          @if (review.covered.length) {
-            <ul class="covered-list">
-              @for (topic of review.covered; track topic.id) {
-                <li><ng-icon name="lucideCheck" aria-hidden="true" /> {{ topic.label }}</li>
-              }
-            </ul>
-          } @else {
-            <p class="muted">You didn’t mark any topics during the interview.</p>
-          }
-        </section>
-        @if (review.followUps.length) {
-          <section aria-labelledby="follow-ups-heading">
-            <h2 id="follow-ups-heading" class="micro-label">Questions to try next time</h2>
-            <ul class="follow-ups">
-              @for (topic of review.followUps; track topic.id) {
-                <li><strong>{{ topic.label }}</strong><p class="quote">“{{ topic.prompt }}”</p></li>
-              }
-            </ul>
-          </section>
+        </ul>
+        @if (review.keep.length || review.improve.length) {
+          <div class="moments-section">
+            @if (review.keep.length) {
+              <h3 class="micro-label">To keep</h3>
+              <ul class="moment-list">
+                @for (moment of review.keep; track $index) {
+                  <li class="moment"><span class="state-dot good" aria-hidden="true"></span><div><p>“{{ moment.quote }}”</p><span class="muted small">{{ moment.chips.join(' · ') }}</span></div></li>
+                }
+              </ul>
+            }
+            @if (review.improve.length) {
+              <h3 class="micro-label">To improve</h3>
+              <ul class="moment-list">
+                @for (moment of review.improve; track $index) {
+                  <li class="moment"><span class="state-dot watch" aria-hidden="true"></span><div><p>“{{ moment.quote }}”</p><span class="muted small">{{ moment.chips.join(' · ') }} — {{ moment.tip }}</span></div></li>
+                }
+              </ul>
+            }
+          </div>
+        } @else {
+          <p class="muted small">No behaviour moments were recorded.</p>
         }
-        <section aria-labelledby="notes-heading">
-          <h2 id="notes-heading" class="micro-label">Your notes</h2>
-          @if (review.attempt.notes.trim()) {
-            <p class="saved-notes">{{ review.attempt.notes }}</p>
-          } @else {
-            <p class="muted">You didn’t take any notes.</p>
-          }
-        </section>
-      </article>
+      </section>
 
-      <aside class="panel next" aria-labelledby="next-heading">
-        <h2 id="next-heading">Next</h2>
-        <a hlmBtn size="lg" [routerLink]="retryLink(review.attempt.caseId)"><ng-icon name="lucideRotateCcw" aria-hidden="true" /> Try again</a>
-        @if (otherPersonalities().length) {
-          <nav class="retry-as" aria-label="Try the same case with another personality">
-            <span class="micro-label">Try again as</span>
-            <div class="action-row">
-              @for (option of otherPersonalities(); track option.id) {
-                <a hlmBtn size="sm" variant="outline" [routerLink]="retryLink(review.attempt.caseId)"
-                   [queryParams]="{ personality: option.id }">{{ option.label }}</a>
+      <section class="panel box areas" aria-labelledby="covered-heading">
+        <div class="box-head">
+          <h2 id="covered-heading">History areas</h2>
+          <span class="muted tabular small">{{ review.covered.length }} of {{ total }}</span>
+        </div>
+        @if (review.covered.length) {
+          <ul class="covered-list">
+            @for (topic of review.covered; track topic.id) {
+              <li><ng-icon name="lucideCheck" aria-hidden="true" /> {{ topic.label }}@if (topic.followedUp) { <span class="muted small"> · followed up</span> }</li>
+            }
+          </ul>
+        } @else {
+          <p class="muted small">The patient didn’t get to answer any history area.</p>
+        }
+        @if (review.followUps.length) {
+          <h3 class="micro-label">Try next time</h3>
+          <ul class="follow-ups">
+            @for (topic of review.followUps; track topic.id) {
+              <li><span class="small">{{ topic.label }}</span><span class="muted small">“{{ topic.prompt }}”</span></li>
+            }
+          </ul>
+        }
+      </section>
+
+      <section class="panel box notes" aria-labelledby="notes-heading">
+        <h2 id="notes-heading">Your notes</h2>
+        @if (review.attempt.notes.trim()) {
+          <p class="saved-notes">{{ review.attempt.notes }}</p>
+        } @else {
+          <p class="muted small">You didn’t take any notes.</p>
+        }
+      </section>
+
+    </div>
+
+    @if (feedback) {
+      <div class="pair">
+        <section class="panel box facts-box" aria-labelledby="facts-heading">
+          <div class="box-head">
+            <h2 id="facts-heading">Case facts</h2>
+            <div class="filters" role="group" aria-label="Filter facts">
+              @for (option of factFilters(); track option.id) {
+                <button type="button" class="filter" [class.active]="factFilter() === option.id" [attr.aria-pressed]="factFilter() === option.id"
+                        (click)="factFilter.set(option.id)">{{ option.label }} <span class="tabular">{{ option.count }}</span></button>
               }
             </div>
-          </nav>
-        }
-        <a hlmBtn variant="ghost" routerLink="/cases">Back to cases</a>
-      </aside>
-    </div>
+          </div>
+          <ul class="fact-rows">
+            @for (fact of visibleFacts(); track fact.id) {
+              <li class="fact-row">
+                <span class="state-dot" [attr.data-status]="fact.status" aria-hidden="true"></span>
+                <div class="fact-body">
+                  <div class="fact-title">
+                    <strong>{{ fact.text }}</strong>
+                    @if (fact.critical) { <span class="badge">Key</span> }
+                    <span class="badge status" [attr.data-status]="fact.status">{{ factLabels[fact.status] }}</span>
+                  </div>
+                  @if (fact.released.length) {
+                    <p class="small"><span class="muted">Heard:</span> {{ fact.released.join(' ') }}</p>
+                  }
+                  @if (fact.remaining.length) {
+                    <p class="small"><span class="muted">Missed:</span> {{ fact.remaining.join(' ') }}</p>
+                  }
+                  @if (fact.askedButWithheld && fact.status !== 'revealed') {
+                    <p class="muted small">You asked, but the patient held back: more trust was needed.</p>
+                  }
+                  @if (fact.suggestedQuestion; as question) {
+                    <p class="muted small">Try asking “{{ question }}”</p>
+                  }
+                </div>
+              </li>
+            } @empty {
+              <li class="muted small">No facts in this group.</li>
+            }
+          </ul>
+        </section>
+
+        <section class="panel box transcript-box" aria-labelledby="transcript-heading">
+          <div class="box-head">
+            <h2 id="transcript-heading">Transcript</h2>
+            <span class="muted small">{{ feedback.transcript.length }} lines</span>
+          </div>
+          <ol class="feedback-transcript">
+            @for (turn of feedback.transcript; track $index) {
+              <li [class.patient]="turn.speaker === 'patient'"><span class="speaker">{{ turn.speaker === 'student' ? 'You' : note.name.split(' ')[0] }}</span>{{ turn.text }}</li>
+            } @empty {
+              <li class="muted">No transcript was captured.</li>
+            }
+          </ol>
+        </section>
+      </div>
+    }
   } @else {
     <h1 id="review-heading" class="sr-only">Feedback</h1>
     <div class="panel state-panel">
-      <p>Finish an interview to review your notes and topics.</p>
+      <p>Finish an interview to see your review.</p>
       <a hlmBtn routerLink="/cases">Back to cases</a>
     </div>
   }

@@ -25,4 +25,6 @@ export interface InterviewFeedback {
       "identified" | "considered" | "incorrect" | "not-stated" | "unavailable";
   };
   transcript: { speaker: "student" | "patient"; text: string }[];
+  /** A short written review: how it went, one strength, one thing to change. Null when the model was unavailable. */
+  summary?: { overview: string; strength: string; focus: string } | null;
 }

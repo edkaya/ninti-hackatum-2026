@@ -4,19 +4,17 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmCheckbox } from '@spartan-ng/helm/checkbox';
-import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 import { HlmTextarea } from '@spartan-ng/helm/textarea';
 import { map } from 'rxjs';
 import { InterviewAttempt } from '../../core/attempt/interview-attempt';
-import { interviewTopics } from '../../core/attempt/interview-topics';
+import { InterviewPanel } from './interview-panel/interview-panel';
 import { RealtimeAvatar } from '../../core/avatar/realtime-avatar/realtime-avatar';
 import { patientAgeLabel } from '../../core/patient/patient-age-label';
 import { RealtimeCall } from '../../core/realtime/realtime-call';
 
 @Component({
   selector: 'app-interview',
-  imports: [FormsModule, HlmButton, HlmCheckbox, HlmTabsImports, HlmTextarea, NgIcon, RealtimeAvatar, RouterLink],
+  imports: [FormsModule, InterviewPanel, HlmButton, HlmTextarea, NgIcon, RealtimeAvatar, RouterLink],
   providers: [RealtimeCall],
   templateUrl: './interview.html',
   styleUrl: './interview.scss',
@@ -58,14 +56,14 @@ export class Interview {
     return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
   });
 
-  protected readonly topics = interviewTopics;
   protected readonly ageLabel = patientAgeLabel;
-  protected readonly tab = signal('notes');
-  protected readonly hintsVisible = signal(false);
+  /** The last few lines, newest at the bottom, so captions never crowd the avatar. */
+  protected readonly captions = computed(() => this.call.transcript().slice(-4));
   private finishing = false;
 
   constructor() {
     const clock = setInterval(() => this.now.set(Date.now()), 1000);
+
     this.destroyRef.onDestroy(() => clearInterval(clock));
     effect(() => {
       if (!this.activeAttempt()) {
@@ -92,14 +90,10 @@ export class Interview {
     this.attempts.setNotes(value);
   }
 
-  protected markTopic(id: (typeof interviewTopics)[number]['id'], explored: boolean): void {
-    this.attempts.markTopic(id, explored);
-  }
-
   protected finish(): void {
     if (this.finishing) return;
     this.finishing = true;
-    const attempt = this.attempts.finish();
+    const attempt = this.attempts.finish({ coverage: this.call.coverage(), communication: this.call.tally(), moments: this.call.cues() });
     if (attempt) {
       void this.call.finish(attempt.notes).then((report) => this.attempts.setFeedback(attempt, report));
     } else {

@@ -5,9 +5,11 @@ import type { FeedbackEvidence } from './feedback-evidence.js';
 import { FeedbackService } from './feedback.service.js';
 
 const decide = vi.hoisted(() => vi.fn());
+const respond = vi.hoisted(() => vi.fn());
 vi.mock('openai', () => ({
   default: class {
     decisions = { create: decide };
+    responses = { create: respond };
   },
 }));
 
@@ -45,7 +47,11 @@ const service = new FeedbackService({
 } as AppConfig);
 
 describe('FeedbackService', () => {
-  beforeEach(() => decide.mockReset());
+  beforeEach(() => {
+    decide.mockReset();
+    respond.mockReset();
+    respond.mockRejectedValue(new Error('offline'));
+  });
 
   it('scores stages from the gate and passes both sides and student notes to Decisions', async () => {
     decide.mockResolvedValue({
@@ -94,4 +100,13 @@ describe('FeedbackService', () => {
     expect(report.coverage.revealed).toBe(1);
     expect(decide.mock.calls[0][0].questions).toHaveLength(1);
   });
+
+  it('adds a written summary from the text model, and leaves it null when that fails', async () => {
+    decide.mockResolvedValue({ answers: [] });
+    respond.mockResolvedValue({ output_text: JSON.stringify({ overview: 'You found the smoking.', strength: 'Your opening.', focus: 'Ask about amount.' }) });
+    expect((await service.evaluate(evidence, '')).summary).toEqual({ overview: 'You found the smoking.', strength: 'Your opening.', focus: 'Ask about amount.' });
+    respond.mockRejectedValue(new Error('down'));
+    expect((await service.evaluate(evidence, '')).summary).toBeNull();
+  });
 });
+

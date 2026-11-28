@@ -29,8 +29,7 @@ For the student's latest message decide, like a real patient would:
   "own_view" whenever they ask what the patient thinks it is, whether they have any idea, what worries or concerns them, what they hope for, or how it affects their daily life, even if the patient's view is vague.
   "normal" when they ask about an everyday topic no fact covers and a normal answer cannot mislead about the diagnosis or conditions a student would consider alongside it (e.g. sleep or allergies for a knee injury).
   "none" when no fact covers it and a normal answer could mislead, or it is small talk or not a question about the patient.
-- depth: "all" when the question is specific and well aimed at the detail (e.g. "how many cigarettes a day?"), "next" otherwise. Patients open up step by step.
-- the student's manner: empathy, judgement, jargon, summarising.`;
+- depth: "all" when the question is specific and well aimed at the detail (e.g. "how many cigarettes a day?"), "next" otherwise. Patients open up step by step.`;
 }
 
 /** The last few turns as conversation, then the student's question (with the voice model's reading when it differs). */

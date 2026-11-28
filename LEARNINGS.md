@@ -93,3 +93,6 @@ Without `language`, `gpt-realtime-whisper` transcribed a mumbled English phrase 
 
 ## Route on the transcript, but re-route with the model's reading when it finds nothing (2026-11-28)
 Routing as soon as `input_audio_transcription.completed` arrives hides the Decisions call behind the model's tool call, but the raw transcript can be garbled ("I bring you in today" for "What brings you in today?") and the router then says "none". `recall` re-routes with the voice model's own reading of the question when the early result found nothing. Also: the router answered "what do you think it is?" and "how does it affect your life?" with "none" until the prompt said explicitly that those mean the patient's own view, even when it is vague.
+
+## `nest start --watch` left port 3000 taken (2026-11-28)
+Without a shutdown handler, the old API process stayed alive on restart because long-lived connections (a call's SSE event stream, the OpenAI sideband socket) kept it running, so the new process hit EADDRINUSE. `main.ts` now handles SIGTERM/SIGINT: `closeAllConnections()` on the HTTP server, `app.close()`, and a forced exit after 1.5 s. Measured exit on SIGTERM: 0.14 s.

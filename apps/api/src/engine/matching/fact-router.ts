@@ -5,7 +5,10 @@ import { AppConfig } from '../../config/app-config.js';
 import { routingChoices, routingConversation, routingInstructions, type RoutedTurn } from './routing-context.js';
 
 const routeTimeoutMs = 1200;
-const signalAt = 0.5;
+// Watch behaviours (jargon, judgement, stacked) fire a bit earlier than empathy: a missed one costs more feedback.
+const signalAt: Record<StudentSignal, number> = {
+  empathy: 0.5, jargon: 0.4, judgemental: 0.4, stacked: 0.4, 'open-question': 0.5, summary: 0.5, interrupted: 1,
+};
 
 export interface RouteResult {
   scores: MatchScores;
@@ -14,9 +17,10 @@ export interface RouteResult {
 
 const signalQuestions: { name: StudentSignal; instructions: string }[] = [
   { name: 'empathy', instructions: 'Does the student show empathy or acknowledge the patient’s feelings?' },
-  { name: 'judgemental', instructions: 'Is the student judgemental, blaming, rude or dismissive?' },
+  { name: 'judgemental', instructions: 'Is the student judgemental: blaming, lecturing, rude, dismissive, or doubting the patient (e.g. "how can you not know…?", "you should have…", "seriously?")?' },
   { name: 'jargon', instructions: 'Does the student use medical jargon a lay patient would not understand?' },
-  { name: 'summary', instructions: 'Does the student summarise or check back what the patient said?' },
+  { name: 'stacked', instructions: 'Does the student ask two or more separate questions in one turn (e.g. "Do you smoke, drink, take any medication?")?' },
+  { name: 'open-question', instructions: 'Is the student’s question open ("how…", "tell me about…") rather than a yes/no question?' },
 ];
 
 /**
@@ -36,35 +40,45 @@ export class FactRouter {
 
   async route(caseSheet: CaseSheet, history: RoutedTurn[], student: string, heardAs?: string, told: string[] = []): Promise<RouteResult | null> {
     if (!this.client) return null;
-    const work = this.client.decisions
-      .create({
-        model: this.model,
-        prompt_cache_key: `case-${caseSheet.id}-${caseSheet.version}`,
-        input: [{ role: 'developer', content: routingInstructions(caseSheet) }, ...routingConversation(history, student, heardAs, told)],
-        questions: [
-          { type: 'choice', name: 'answer', instructions: 'What answers the student’s latest message?', choices: routingChoices(caseSheet) },
-          {
-            type: 'choice',
-            name: 'depth',
-            instructions: 'How much of that fact should the patient reveal now?',
-            choices: [
-              { value: 'next', description: 'One step more than already told (vague first).' },
-              { value: 'all', description: 'Everything, because the question is specific and well aimed.' },
-            ],
-          },
-          ...signalQuestions.map((question) => ({ type: 'predicate' as const, ...question })),
-        ],
-      })
-      .then((decision): RouteResult | null => {
+    // Two calls in parallel: routing needs the whole case; judging manner works best on the sentence alone (inside the
+    // routing call, jargon and judgement scored low even for clear cases).
+    const routing = this.client.decisions.create({
+      model: this.model,
+      prompt_cache_key: `case-${caseSheet.id}-${caseSheet.version}`,
+      input: [{ role: 'developer', content: routingInstructions(caseSheet) }, ...routingConversation(history, student, heardAs, told)],
+      questions: [
+        { type: 'choice', name: 'answer', instructions: 'What answers the student’s latest message?', choices: routingChoices(caseSheet) },
+        {
+          type: 'choice',
+          name: 'depth',
+          instructions: 'How much of that fact should the patient reveal now?',
+          choices: [
+            { value: 'next', description: 'One step more than already told (vague first).' },
+            { value: 'all', description: 'Everything, because the question is specific and well aimed.' },
+          ],
+        },
+      ],
+    });
+    const lastPatientLine = history.at(-1)?.patientSaid;
+    const manner = this.client.decisions.create({
+      model: this.model,
+      input: [
+        { role: 'developer', content: 'You judge how a medical student talks to a patient in a history-taking exercise. The text is a speech transcript and may contain small recognition errors.' },
+        ...(lastPatientLine ? [{ role: 'assistant' as const, content: lastPatientLine }] : []),
+        { role: 'user', content: heardAs && heardAs.trim() !== student.trim() ? `${student}\n(also heard as: ${heardAs})` : student },
+      ],
+      questions: signalQuestions.map((question) => ({ type: 'predicate' as const, ...question })),
+    });
+    const work = Promise.all([routing, manner])
+      .then(([decision, judged]): RouteResult | null => {
         const byName = new Map(decision.answers.map((answer) => [answer.name, answer]));
         const answer = byName.get('answer');
         if (answer?.type !== 'choice') return null;
         const probability = new Map(answer.probabilities.map(({ value, probability: p }) => [String(value), p]));
         const depth = byName.get('depth');
-        const signals = signalQuestions
-          .map(({ name }) => byName.get(name))
-          .filter((item) => item?.type === 'predicate' && item.probability >= signalAt)
-          .map((item) => item!.name as StudentSignal);
+        const scored = judged.answers.flatMap((item) => (item.type === 'predicate' && item.name ? [{ name: item.name as StudentSignal, p: item.probability }] : []));
+        this.logger.log(`Manner "${student.slice(0, 60)}" ${scored.map(({ name, p }) => `${name} ${p.toFixed(2)}`).join(', ')}`);
+        const signals = scored.filter(({ name, p }) => p >= signalAt[name]).map(({ name }) => name);
         return {
           signals,
           scores: {

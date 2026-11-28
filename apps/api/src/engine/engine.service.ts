@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
-import type { AvatarName, CaseSheet, MatchScores, Mood, PatientSummary, PersonalityId, SessionState, TurnAssessment } from '@ninti/shared';
+import type { AvatarName, CaseSheet, CoverageAreaId, CoverageEvent, CueEvent, MatchScores, Mood, PatientSummary, PersonalityId, SessionState, StudentSignal, TurnAssessment } from '@ninti/shared';
+import { areaForCategory, coverageStates, cueFor, emptyTally, sortCues } from './coverage/coverage.js';
 import { avatarVoice } from '../avatars/avatar-profiles.js';
 import { AppConfig } from '../config/app-config.js';
 import type { FeedbackEvidence } from '../feedback/feedback-evidence.js';
@@ -47,10 +48,26 @@ interface PatientSession {
   /** Routing started as soon as the transcript arrived, so `recall` usually finds it done. */
   earlyRoute: { student: string; result: Promise<RouteResult | null> } | null;
   moodListener?: (change: MoodChange) => void;
+  eventListener?: (event: CoverageEvent | CueEvent) => void;
+  coverage: Partial<Record<CoverageAreaId, number>>;
+  tally: Record<StudentSignal, number>;
+  cueCount: number;
+  /** The student started speaking while the patient's audio was playing. */
+  interruptedPatient: boolean;
   transcriptWaiters: (() => void)[];
 }
 
 const transcriptWaitMs = 300;
+
+/** The areas a turn touched by the router's judgement: its chosen facts' categories, or worries for the patient's own view. */
+function topAreas(caseSheet: CaseSheet, scores: MatchScores): Set<CoverageAreaId> {
+  const best = Math.max(0, ...Object.values(scores.facts));
+  if ((scores.ownView ?? 0) > Math.max(best, scores.notInCase, scores.normal ?? 0)) return new Set(['worries']);
+  if (best <= Math.max(scores.notInCase, scores.normal ?? 0) || best < 0.25) return new Set();
+  return new Set(
+    caseSheet.facts.filter((fact) => (scores.facts[fact.id] ?? 0) >= 0.25 && (scores.facts[fact.id] ?? 0) >= best - 0.35).map((fact) => areaForCategory(fact.category)),
+  );
+}
 
 /** The early route found a fact or the patient's own view, rather than "none". */
 function answers(scores: MatchScores): boolean {
@@ -102,6 +119,10 @@ export class EngineService {
       previousRecallAt: 0,
       routedTurns: [],
       earlyRoute: null,
+      coverage: {},
+      tally: emptyTally(),
+      cueCount: 0,
+      interruptedPatient: false,
       transcriptWaiters: [],
     });
     const instructions = compileInstructions(caseSheet, encounter.personality, state.mood);
@@ -113,6 +134,18 @@ export class EngineService {
       voice: avatarVoice(encounter.avatar),
       tools: createPatientTools((question) => this.recall(sessionId, question)),
     };
+  }
+
+  /** From the realtime layer: the student started talking while the patient was speaking. */
+  studentInterrupted(sessionId: string): void {
+    const session = this.sessions.get(sessionId);
+    if (session) session.interruptedPatient = true;
+  }
+
+  /** Coverage and communication cues for the interview panel. */
+  onCallEvent(sessionId: string, listener: (event: CoverageEvent | CueEvent) => void): void {
+    const session = this.sessions.get(sessionId);
+    if (session) session.eventListener = listener;
   }
 
   /** Called by the realtime layer to re-send instructions and update the avatar when the patient's mood changes. */
@@ -129,6 +162,8 @@ export class EngineService {
     const session = this.sessions.get(sessionId);
     if (!session || !text.trim()) return null;
     session.transcript.push({ speaker: 'student', text });
+    const interrupted = session.interruptedPatient && text.trim().split(/\s+/).length >= 3;
+    session.interruptedPatient = false;
     session.latestTranscript = { text, at: performance.now() };
     session.transcriptWaiters.splice(0).forEach((resolve) => resolve());
     const route = this.router
@@ -136,19 +171,33 @@ export class EngineService {
       .then((result) => {
         // Without the router, fall back to the rule-based signals.
         const assessment = result ? this.gate.assessSignals(session.state, result.signals) : this.gate.assess(session.state, { text });
+        // Talking over the patient is measured by the realtime layer; it counts once a real sentence follows.
+        if (interrupted) assessment.signals = [...assessment.signals, 'interrupted'];
         session.assessments.push({ text, assessment });
-        this.applyManner(sessionId, assessment);
+        this.applyManner(sessionId, assessment, text);
+        if (result) this.markCoverage(session, topAreas(session.caseSheet, result.scores));
         return result;
       });
     session.earlyRoute = { student: text, result: route };
     return null;
   }
 
-  private applyManner(sessionId: string, assessment: TurnAssessment): void {
+  private markCoverage(session: PatientSession, areas: Set<CoverageAreaId>): void {
+    if (!areas.size) return;
+    for (const area of areas) session.coverage[area] = (session.coverage[area] ?? 0) + 1;
+    session.eventListener?.({ type: 'coverage', areas: coverageStates(session.coverage) });
+  }
+
+  private applyManner(sessionId: string, assessment: TurnAssessment, quote: string): void {
     const session = this.sessions.get(sessionId);
     if (!session) return;
     const before = session.state;
     session.state = applyAssessment(before, assessment);
+    for (const signal of assessment.signals) session.tally[signal] += 1;
+    if (cueFor(assessment.signals)) {
+      session.cueCount += 1;
+      session.eventListener?.({ type: 'cue', id: `cue-${session.cueCount}`, signals: sortCues(assessment.signals), quote: quote.trim(), tally: { ...session.tally } });
+    }
     if (assessment.signals.length > 0) {
       this.logger.log(`Assess (session ${sessionId}) [${assessment.signals.join(', ')}] trust ${before.trust}→${session.state.trust} mood ${before.mood}→${session.state.mood}`);
     }
@@ -207,6 +256,11 @@ export class EngineService {
     const decision = this.gate.decide(session.caseSheet, session.state, { text: utterance.text, scores });
     session.decisions.push({ question: utterance.text, decision });
     session.state = applyDecision(session.state, session.caseSheet, decision);
+    // Coverage normally comes from the router's early judgement; only count here when there was none.
+    if (!early) {
+      const categories = decision.facts.map((fact) => session.caseSheet.facts.find((item) => item.id === fact.factId)?.category);
+      this.markCoverage(session, new Set(categories.filter((category) => category !== undefined).map(areaForCategory)));
+    }
     session.routedTurns = [...session.routedTurns, { student, patientSaid: decision.facts.map((fact) => fact.lay).join(' ') }].slice(-4);
     const envelope = recallEnvelope(session.caseSheet, session.state, decision);
 

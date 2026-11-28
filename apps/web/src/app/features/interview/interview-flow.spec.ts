@@ -37,6 +37,13 @@ describe('interview flow', () => {
       status,
       remoteStream: signal(null),
       mood: signal(null),
+      coverage: signal({ complaint: 'notYet', symptoms: 'notYet', other: 'notYet', history: 'notYet', medication: 'notYet', lifestyle: 'notYet', family: 'notYet', worries: 'notYet' }),
+      tally: signal({ 'open-question': 0, empathy: 0, summary: 0, jargon: 0, judgemental: 0 }),
+      cues: signal<unknown[]>([]),
+      transcript: signal([
+        { type: 'transcript', id: 'a', speaker: 'student', text: 'What brings you in?', final: true },
+        { type: 'transcript', id: 'b', speaker: 'patient', text: 'I feel tired.', final: false },
+      ]),
       error: signal(null),
       muted: signal(false),
       start: vi.fn(() => status.set('connected')),
@@ -115,30 +122,50 @@ describe('interview flow', () => {
     expect(harness.routeNativeElement?.querySelector('.stage-loading')).toBeNull();
     await click('Start interview');
     expect(call.start).toHaveBeenCalledWith('Jane', 'test', 'anxious', undefined);
+    expect(harness.routeNativeElement!.querySelector('.captions')?.textContent).toContain('I feel tired.');
 
     const notes = harness.routeNativeElement!.querySelector('textarea')!;
     notes.value = 'Ask about daily activities.';
     notes.dispatchEvent(new Event('input'));
-    await click('Interview help');
-    const checkbox = harness.routeNativeElement!.querySelector<HTMLInputElement>('#topic-opening')!;
-    checkbox.click();
+    // Coverage and cues come from the server over the call's event stream.
+    call.coverage.set({ ...call.coverage(), complaint: 'followedUp', worries: 'asked' });
+    call.tally.set({ ...call.tally(), empathy: 2, jargon: 1 });
+    call.cues.set([
+      { type: 'cue', id: 'c1', signals: ['empathy'], quote: 'That must be hard.', tally: call.tally() },
+      { type: 'cue', id: 'c2', signals: ['jargon'], quote: 'Any dyspnoea?', tally: call.tally() },
+    ]);
     await settle();
+    const panel = harness.routeNativeElement!.querySelector('.help')!;
+    expect(panel.textContent).toContain('2 of 8 areas');
+    // Newest moment first, with the student's words, its chip and a tip.
+    expect(panel.querySelector('.moment.latest')?.textContent).toContain('“Any dyspnoea?”');
+    expect(panel.querySelector('.moment.latest')?.textContent).toContain('Use everyday words');
+    [...panel.querySelectorAll<HTMLButtonElement>('.chip')].find((chip) => chip.textContent?.includes('Empathy'))!.click();
+    await settle();
+    expect(panel.querySelectorAll('.moment')).toHaveLength(1);
+    expect(panel.querySelector('.area[data-state="followedUp"]')?.textContent).toContain('Main complaint');
 
     await click('End interview');
     expect(call.finish).toHaveBeenCalledExactlyOnceWith('Ask about daily activities.');
     expect(call.end).not.toHaveBeenCalled();
     expect(router.url).toBe('/feedback');
-    expect(harness.routeNativeElement!.querySelector('.covered-list')?.textContent).toContain('Opening and main concern');
+    expect(harness.routeNativeElement!.querySelector('.covered-list')?.textContent).toContain('Main complaint');
+    expect(harness.routeNativeElement!.querySelector('.communication')?.textContent).toContain('2 Empathy');
+    expect(harness.routeNativeElement!.querySelector('.moments-section')?.textContent).toContain('“Any dyspnoea?”');
     expect(harness.routeNativeElement!.querySelector('.saved-notes')?.textContent).toContain('Ask about daily activities.');
 
     const coverage = harness.routeNativeElement!.querySelector('.coverage');
     expect(coverage?.querySelector('.coverage-count')?.textContent).toContain('1 / 1');
     expect(coverage?.querySelector('.coverage-weight')?.textContent).toContain('50%');
     expect(coverage?.querySelector('.coverage-legend .partial dd')?.textContent).toBe('1');
-    const assessment = harness.routeNativeElement!.querySelector('.assessment');
-    expect(assessment?.textContent).toContain('Mixed precision');
-    expect(assessment?.textContent).toContain('Example diagnosis');
-    expect(assessment?.textContent).toContain('Deeper clue');
+    const scores = harness.routeNativeElement!.querySelector('.scores');
+    expect(scores?.textContent).toContain('Mixed precision');
+    expect(scores?.textContent).toContain('Example diagnosis');
+    // Facts open on "Missed"; the partly revealed one is under "Partly".
+    const facts = harness.routeNativeElement!.querySelector('.facts-box')!;
+    [...facts.querySelectorAll<HTMLButtonElement>('.filter')].find((button) => button.textContent?.includes('All'))!.click();
+    await settle();
+    expect(facts.textContent).toContain('Deeper clue');
     const retry = harness.routeNativeElement!.querySelector('a[href="/consultation/test"]');
     expect(retry?.textContent).toContain('Try again');
     await harness.navigateByUrl('/consultation/test');

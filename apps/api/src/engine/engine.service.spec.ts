@@ -206,6 +206,32 @@ describe('EngineService (engine + gate, fixture case)', () => {
       expect((await ask('How much do you smoke?')).you_can_say).toEqual(["Well… about a pack a day, if I'm honest."]);
     });
 
+    it('streams coverage from revealed facts and a cue with the running tally', async () => {
+      const { engine, ask } = await startPatient();
+      const events: { type: string }[] = [];
+      engine.onCallEvent('session-1', (event) => events.push(event));
+      await ask('Do you smoke?');
+      await ask('How much do you smoke?');
+      expect(events.filter((event) => event.type === 'coverage').at(-1)).toMatchObject({ areas: { lifestyle: 'followedUp', family: 'notYet' } });
+      engine.studentSaid('session-1', "I'm sorry, that must be hard.");
+      await settle();
+      expect(events.at(-1)).toMatchObject({ type: 'cue', signals: ['empathy'], quote: "I'm sorry, that must be hard.", tally: { empathy: 1 } });
+    });
+
+    it('counts talking over the patient once a real sentence follows, not a cough or "mhm"', async () => {
+      const { engine } = await startPatient();
+      const events: { type: string; signals?: string[] }[] = [];
+      engine.onCallEvent('session-1', (event) => events.push(event));
+      engine.studentInterrupted('session-1');
+      engine.studentSaid('session-1', 'mhm');
+      await settle();
+      expect(events.filter((event) => event.type === 'cue')).toEqual([]);
+      engine.studentInterrupted('session-1');
+      engine.studentSaid('session-1', 'Sorry, when did it start?');
+      await settle();
+      expect(events.at(-1)).toMatchObject({ type: 'cue', signals: ['interrupted'], tally: { interrupted: 1 } });
+    });
+
     it('reports no mood change for a plain question', async () => {
       const { engine } = await startPatient();
       const moods: unknown[] = [];

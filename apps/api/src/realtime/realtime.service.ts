@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { BadRequestException, Injectable, Logger, NotFoundException, type OnModuleDestroy } from '@nestjs/common';
 import { RealtimeAgent, RealtimeSession, type TransportEvent } from '@openai/agents-realtime';
-import type { AvatarName, InterviewFeedback, MoodEvent, PersonalityId, RealtimeCallAnswer } from '@ninti/shared';
-import { BehaviorSubject, type Observable } from 'rxjs';
+import type { AvatarName, CallEvent, CoverageEvent, CueEvent, InterviewFeedback, MoodEvent, PersonalityId, RealtimeCallAnswer, TranscriptEvent } from '@ninti/shared';
+import { BehaviorSubject, merge, type Observable, Subject } from 'rxjs';
 import { AppConfig } from '../config/app-config.js';
 import { EngineService, type MoodChange, type PatientAgentConfig } from '../engine/engine.service.js';
 import { FeedbackService } from '../feedback/feedback.service.js';
@@ -19,6 +19,7 @@ interface ActiveCall {
   session: RealtimeSession;
   patient: PatientAgentConfig;
   moods: BehaviorSubject<MoodEvent>;
+  transcripts: Subject<TranscriptEvent | CoverageEvent | CueEvent>;
 }
 
 const SIDEBAND_READY_TIMEOUT_MS = 10_000;
@@ -57,7 +58,8 @@ export class RealtimeService implements OnModuleDestroy {
       const session = this.createSession(sessionId, patient, voice);
       this.engine.onMoodChange(sessionId, (change) => this.changeMood(sessionId, change));
       const moods = new BehaviorSubject<MoodEvent>({ type: 'mood', mood: this.engine.mood(sessionId) ?? 'neutral' });
-      this.calls.set(sessionId, { callId, session, patient, moods });
+      this.calls.set(sessionId, { callId, session, patient, moods, transcripts: new Subject<TranscriptEvent | CoverageEvent | CueEvent>() });
+      this.engine.onCallEvent(sessionId, (event) => this.calls.get(sessionId)?.transcripts.next(event));
       await this.attachSideband(session, callId, patient.instructions);
       this.logger.log(
         `Call ${callId} ready (session ${sessionId}, ${encounter.caseId ?? this.config.patient.caseId}, ${patient.personalityId}, ${patient.avatar})`,
@@ -80,8 +82,9 @@ export class RealtimeService implements OnModuleDestroy {
   }
 
   /** The patient's mood for the avatar: the current one first, then every change. Ends with the call. */
-  moodEvents(sessionId: string): Observable<MoodEvent> {
-    return this.activeCall(sessionId).moods.asObservable();
+  callEvents(sessionId: string): Observable<CallEvent> {
+    const call = this.activeCall(sessionId);
+    return merge(call.moods.asObservable(), call.transcripts.asObservable());
   }
 
   async finishCall(sessionId: string, notes: string): Promise<InterviewFeedback> {
@@ -98,6 +101,7 @@ export class RealtimeService implements OnModuleDestroy {
     if (!call) return;
     this.calls.delete(sessionId);
     call.moods.complete();
+    call.transcripts.complete();
     this.engine.end(sessionId);
     call.session.close();
     try {
@@ -153,6 +157,28 @@ export class RealtimeService implements OnModuleDestroy {
       },
     });
 
+    // Captions for the interview view: the student's line once transcribed, the patient's as she speaks.
+    const patientLines = new Map<string, string>();
+    let patientPlaying = false;
+    session.on('transport_event', (event) => {
+      if (event.type === 'output_audio_buffer.started') patientPlaying = true;
+      else if (event.type === 'output_audio_buffer.stopped' || event.type === 'output_audio_buffer.cleared') patientPlaying = false;
+      else if (event.type === 'input_audio_buffer.speech_started' && patientPlaying) this.engine.studentInterrupted(sessionId);
+      const transcripts = this.calls.get(sessionId)?.transcripts;
+      if (!transcripts) return;
+      if (event.type === 'conversation.item.input_audio_transcription.completed' && typeof event.transcript === 'string' && event.transcript.trim()) {
+        transcripts.next({ type: 'transcript', id: String(event.item_id), speaker: 'student', text: event.transcript.trim(), final: true });
+      } else if (event.type === 'response.output_audio_transcript.delta' && typeof event.delta === 'string') {
+        const id = String(event.item_id);
+        const text = (patientLines.get(id) ?? '') + event.delta;
+        patientLines.set(id, text);
+        transcripts.next({ type: 'transcript', id, speaker: 'patient', text, final: false });
+      } else if (event.type === 'response.output_audio_transcript.done' && typeof event.transcript === 'string') {
+        const id = String(event.item_id);
+        patientLines.delete(id);
+        if (event.transcript.trim()) transcripts.next({ type: 'transcript', id, speaker: 'patient', text: event.transcript, final: true });
+      }
+    });
     session.on('transport_event', (event) => {
       if (event.type === 'conversation.item.input_audio_transcription.completed' && typeof event.transcript === 'string') {
         this.engine.studentSaid(sessionId, event.transcript);
@@ -223,6 +249,28 @@ export class RealtimeService implements OnModuleDestroy {
   private logEventTimeline(session: RealtimeSession, sessionId: string): void {
     const startedAt = performance.now();
     const loggedDeltaItems = new Set<string>();
+    // Captions for the interview view: the student's line once transcribed, the patient's as she speaks.
+    const patientLines = new Map<string, string>();
+    let patientPlaying = false;
+    session.on('transport_event', (event) => {
+      if (event.type === 'output_audio_buffer.started') patientPlaying = true;
+      else if (event.type === 'output_audio_buffer.stopped' || event.type === 'output_audio_buffer.cleared') patientPlaying = false;
+      else if (event.type === 'input_audio_buffer.speech_started' && patientPlaying) this.engine.studentInterrupted(sessionId);
+      const transcripts = this.calls.get(sessionId)?.transcripts;
+      if (!transcripts) return;
+      if (event.type === 'conversation.item.input_audio_transcription.completed' && typeof event.transcript === 'string' && event.transcript.trim()) {
+        transcripts.next({ type: 'transcript', id: String(event.item_id), speaker: 'student', text: event.transcript.trim(), final: true });
+      } else if (event.type === 'response.output_audio_transcript.delta' && typeof event.delta === 'string') {
+        const id = String(event.item_id);
+        const text = (patientLines.get(id) ?? '') + event.delta;
+        patientLines.set(id, text);
+        transcripts.next({ type: 'transcript', id, speaker: 'patient', text, final: false });
+      } else if (event.type === 'response.output_audio_transcript.done' && typeof event.transcript === 'string') {
+        const id = String(event.item_id);
+        patientLines.delete(id);
+        if (event.transcript.trim()) transcripts.next({ type: 'transcript', id, speaker: 'patient', text: event.transcript, final: true });
+      }
+    });
     session.on('transport_event', (event) => {
       if (!/^(input_audio_buffer|conversation\.item\.input_audio_transcription|response\.(created|done)|output_audio_buffer)/.test(event.type)) return;
       if (event.type.endsWith('transcription.delta')) {

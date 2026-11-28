@@ -1,13 +1,13 @@
 # Feedback Engine
 
-The Feedback Engine reviews an ended simulated interview. It combines deterministic coverage from the disclosure gate with a model assessment of question precision and diagnosis. The student's marked topics and notes remain visible as self-review.
+The Feedback Engine reviews an ended simulated interview. It combines deterministic coverage from the disclosure gate with a model assessment of question precision and diagnosis. Next to it the page shows what the live session tracked in the browser: history areas covered, the behaviour tally and the student's own lines to keep and to improve (see [Patient Engine](patient-engine.md#coverage-and-communication-cues)), and the notes.
 
 ## Data flow
 
-1. [RealtimeService](../../apps/api/src/realtime/realtime.service.ts) receives finalized student transcripts in `conversation.item.input_audio_transcription.completed` and patient transcripts in `response.output_audio_transcript.done`. [EngineService](../../apps/api/src/engine/engine.service.ts) stores nonblank transcript lines in event arrival order. It also records the question and result for each `gate.decide()` disclosure and the text and result of each completed manner assessment. This history is independent of the four-turn routing window.
+1. [RealtimeService](../../apps/api/src/realtime/realtime.service.ts) receives finalized student transcripts in `conversation.item.input_audio_transcription.completed` and patient transcripts in `response.output_audio_transcript.done`. [EngineService](../../apps/api/src/engine/engine.service.ts) stores nonblank transcript lines in event arrival order. It also records the question and result for each `gate.decide()` disclosure and the text and result of each completed manner assessment (router signals, plus `interrupted` when the student talked over the patient), so the precision judgement sees the student's behaviour too. This history is independent of the four-turn routing window.
 2. Clicking **End interview** finishes the browser attempt and opens `/feedback`. [RealtimeCall.finish](../../apps/web/src/app/core/realtime/realtime-call.ts) disables the microphone and submits the student's notes while the server session is still available.
 3. `POST /api/realtime/calls/:sessionId/finish` takes `{ "notes": "..." }`. The session ID is a UUID. Notes are required as a string, can be empty, and are limited to 20,000 characters. The endpoint snapshots the case and collected evidence, starts closing the call, and evaluates the snapshot in parallel. It returns HTTP 200 after both complete. An unknown or already ended session returns 404. The separate DELETE route ends the call without producing a review.
-4. The browser stores the [InterviewFeedback](../../packages/shared/src/interview-feedback.ts) response on the finished attempt. [Feedback](../../apps/web/src/app/features/feedback/feedback.ts) renders the coverage panel, fact details, diagnoses, transcript, and self-review. The page shows a loading state while the request is pending. A failed finish request leaves the self-review and notes available.
+4. The browser stores the [InterviewFeedback](../../packages/shared/src/interview-feedback.ts) response on the finished attempt. [Feedback](../../apps/web/src/app/features/feedback/feedback.ts) renders the coverage panel, fact details, diagnoses and transcript, followed by the live-session areas, behaviour and moments, and the notes. The page shows a loading state while the request is pending. A failed finish request leaves the self-review and notes available.
 
 The snapshot contains the case as used by the session, the transcript, disclosure decisions, and completed manner assessments. The case sheet and raw gate ledger stay on the server. The finished response exposes the expected diagnosis, a fact-by-fact review, and the transcript. It uses `Cache-Control: no-store`. The app keeps session evidence and the browser review in memory, so refreshing the browser loses the review. There is no saved report or retry endpoint.
 
@@ -45,6 +45,9 @@ The developer message defines the rubric. A separate user message carries the ex
 Blank or recognized placeholder diagnoses skip the diagnosis question and return `unavailable`. An interview with no student transcript and blank notes skips the model request entirely. Precision is `insufficient` and a defined diagnosis is `not-stated`. On an API error, timeout, missing answer, or unrecognized choice, the affected assessment stays `unavailable`. Coverage and the transcript still return.
 
 Precision and diagnosis are categorical model judgments. The engine currently gives no per-question grades, evidence quotes, or diagnosis confidence score.
+
+## Written summary
+In parallel with the Decisions assessment, `summarize()` asks a fast text model (`OPENAI_SUMMARY_MODEL`, default `gpt-5.4-mini`, Responses API with a strict JSON schema) for `summary { overview, strength, focus }`: 2–3 sentences on how the interview went, one strength (quoting the student where possible) and one concrete thing to change with an example question. Input: expected diagnosis, transcript, fact statuses, behaviour moments and notes; the prompt forbids inventing what was said. On failure `summary` is `null` and the page leaves the box out. Measured: about 3 s for the whole report.
 
 ## Where to change the logic
 

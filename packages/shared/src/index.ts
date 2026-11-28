@@ -16,3 +16,7 @@ export type * from './match-scores.js';
 export type * from './case-history.js';
 export type * from './case-plan.js';
 export type * from './interview-feedback.js';
+export type * from './transcript-event.js';
+export type * from './call-event.js';
+export type * from './coverage-event.js';
+export type * from './cue-event.js';

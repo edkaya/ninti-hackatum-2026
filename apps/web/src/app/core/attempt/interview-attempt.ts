@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
-import type { AvatarName, InterviewFeedback, PatientSummary, PersonalitySummary } from '@ninti/shared';
-import type { InterviewTopicId } from './interview-topics';
+import type { AvatarName, CoverageAreaId, CoverageState, CueEvent, InterviewFeedback, PatientSummary, PersonalitySummary, StudentSignal } from '@ninti/shared';
+import { noCoverage, noTally } from './coverage-areas';
 
 interface Attempt {
   patient: PatientSummary;
@@ -10,7 +10,9 @@ interface Attempt {
   /** Chosen on the door note; undefined uses the browser default. */
   microphoneId?: string;
   notes: string;
-  topics: readonly InterviewTopicId[];
+  coverage: Record<CoverageAreaId, CoverageState>;
+  communication: Record<StudentSignal, number>;
+  moments: CueEvent[];
   startedAt: number | null;
   finishedAt: number | null;
   feedback?: InterviewFeedback | null;
@@ -26,7 +28,7 @@ export class InterviewAttempt {
     caseId: string | null,
     choice: { avatar: AvatarName; personality: PersonalitySummary; microphoneId?: string },
   ): void {
-    this.current.set({ patient, caseId, ...choice, notes: '', topics: [], startedAt: null, finishedAt: null });
+    this.current.set({ patient, caseId, ...choice, notes: '', coverage: noCoverage, communication: noTally, moments: [], startedAt: null, finishedAt: null });
   }
 
   start(): void {
@@ -40,17 +42,10 @@ export class InterviewAttempt {
     if (current && current.finishedAt === null) this.current.set({ ...current, notes });
   }
 
-  markTopic(topic: InterviewTopicId, explored: boolean): void {
-    const current = this.current();
-    if (!current || current.finishedAt !== null || current.topics.includes(topic) === explored) return;
-    const topics = explored ? [...current.topics, topic] : current.topics.filter((item) => item !== topic);
-    this.current.set({ ...current, topics });
-  }
-
-  finish(): Attempt | undefined {
+  finish(result: { coverage: Record<CoverageAreaId, CoverageState>; communication: Record<StudentSignal, number>; moments: CueEvent[] }): Attempt | undefined {
     const current = this.current();
     if (!current || current.startedAt === null || current.finishedAt !== null) return;
-    const completed = { ...current, finishedAt: Date.now() };
+    const completed = { ...current, ...result, finishedAt: Date.now() };
     this.current.set(completed);
     return completed;
   }

@@ -37,7 +37,7 @@ Backend paths are relative to `apps/api/src/realtime/`.
 
 | Piece | Where |
 |---|---|
-| `POST /api/realtime/calls` (offer → answer), `POST …/:sessionId/greeting`, `GET …/:sessionId/events` (SSE mood stream), `DELETE …/:sessionId` | `realtime.controller.ts` |
+| `POST /api/realtime/calls` (offer → answer), `POST …/:sessionId/greeting`, `GET …/:sessionId/events` (SSE: mood and transcript captions), `DELETE …/:sessionId` | `realtime.controller.ts` |
 | Server-side SDP policy: exactly one active audio m-line | `sdp/sdp-policy.ts` |
 | Call creation and hangup with the API key | `clients/openai-calls.client.ts` |
 | Sideband transport: the SDK's WebSocket transport with its automatic interruption on `speech_started` switched off (it assumes it plays the audio itself) | `clients/sideband-transport.ts` |

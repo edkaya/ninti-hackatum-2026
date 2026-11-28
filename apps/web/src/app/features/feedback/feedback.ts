@@ -1,10 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { InterviewAttempt } from '../../core/attempt/interview-attempt';
-import { Personalities } from '../../core/patient/personalities';
-import { interviewTopics } from '../../core/attempt/interview-topics';
+import { coverageAreas, signalCopy, signalOrder } from '../../core/attempt/coverage-areas';
 import { avatarPortraitUrl } from '../../core/avatar/avatar-presets';
 
 @Component({
@@ -24,8 +23,19 @@ export class Feedback {
     return {
       attempt,
       duration: `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`,
-      covered: interviewTopics.filter(({ id }) => attempt.topics.includes(id)),
-      followUps: interviewTopics.filter(({ id }) => !attempt.topics.includes(id)).slice(0, 3),
+      covered: coverageAreas.filter(({ id }) => attempt.coverage[id] !== 'notYet').map((area) => ({ ...area, followedUp: attempt.coverage[area.id] === 'followedUp' })),
+      followUps: coverageAreas.filter(({ id }) => attempt.coverage[id] === 'notYet').slice(0, 3),
+      communication: signalOrder.map((signal) => ({
+        signal, count: attempt.communication[signal], label: signalCopy[signal].chip, watch: signalCopy[signal].watch,
+      })),
+      // Your own words: up to three moments to keep (empathy, summaries, open questions) and three to improve.
+      keep: attempt.moments.filter((m) => !m.signals.some((s) => signalCopy[s].watch) && m.signals.some((s) => s === 'empathy')).slice(0, 3)
+        .map((m) => { const shown = m.signals.filter((s) => s === 'empathy'); return { quote: m.quote, chips: shown.map((s) => signalCopy[s].chip), tip: signalCopy[shown[0]].tip }; }),
+      improve: attempt.moments.filter((m) => m.signals.some((s) => signalCopy[s].watch)).slice(0, 3)
+        .map((m) => {
+          const watched = m.signals.find((s) => signalCopy[s].watch)!;
+          return { quote: m.quote, chips: m.signals.filter((s) => signalCopy[s].watch).map((s) => signalCopy[s].chip), tip: signalCopy[watched].tip };
+        }),
     };
   });
 
@@ -49,14 +59,28 @@ export class Feedback {
     hidden: 'Stayed hidden',
   };
 
-  protected readonly total = interviewTopics.length;
-  protected readonly portraitUrl = avatarPortraitUrl;
-  /** Same case, different behaviour: the quickest way to see that personality changes the patient, not the facts. */
-  protected readonly otherPersonalities = computed(() => {
-    const played = this.attempts.attempt()?.personality.id;
-    return this.personalities().filter(({ id }) => id !== played);
+  protected readonly total = coverageAreas.length;
+  /** Missed first: that is what the student can act on next time. */
+  protected readonly factFilter = signal<'missed' | 'partial' | 'revealed' | 'all'>('missed');
+  private readonly facts = computed(() => this.attempts.attempt()?.feedback?.facts ?? []);
+  protected readonly factFilters = computed(() => {
+    const facts = this.facts();
+    const count = (status: string) => facts.filter((fact) => fact.status === status).length;
+    return [
+      { id: 'missed' as const, label: 'Missed', count: count('hidden') },
+      { id: 'partial' as const, label: 'Partly', count: count('partial') },
+      { id: 'revealed' as const, label: 'Revealed', count: count('revealed') },
+      { id: 'all' as const, label: 'All', count: facts.length },
+    ];
   });
-  private readonly personalities = inject(Personalities).list;
+  protected readonly visibleFacts = computed(() => {
+    const status = { missed: 'hidden', partial: 'partial', revealed: 'revealed', all: null }[this.factFilter()];
+    return this.facts()
+      .filter((fact) => !status || fact.status === status)
+      .sort((a, b) => Number(b.critical) - Number(a.critical));
+  });
+
+  protected readonly portraitUrl = avatarPortraitUrl;
 
   protected retryLink(caseId: string | null): string[] {
     return caseId === null ? ['/consultation'] : ['/consultation', caseId];

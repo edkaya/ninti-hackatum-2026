@@ -76,6 +76,10 @@ export class AppConfig {
     model: process.env.OPENAI_TEXT_MODEL || 'gpt-5.5',
     planCreatedCases: process.env.PLAN_CREATED_CASES !== 'false',
   };
+  // Post-interview written summary (a fast text model; the Decisions API only picks from choices).
+  readonly feedback = {
+    summaryModel: process.env.OPENAI_SUMMARY_MODEL || 'gpt-5.4-mini',
+  };
   // How the gate matches a question to facts: the Decisions API with conversation context (spike 002), falling back to
   // embeddings, then word overlap; or embeddings or words alone.
   readonly gate = {

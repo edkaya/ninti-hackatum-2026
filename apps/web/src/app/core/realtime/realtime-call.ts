@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
-import type { AvatarName, InterviewFeedback, Mood, MoodEvent, PersonalityId, RealtimeCallAnswer, RealtimeCallOffer } from '@ninti/shared';
+import type { AvatarName, CallEvent, CoverageAreaId, CoverageState, CueEvent, InterviewFeedback, Mood, PersonalityId, RealtimeCallAnswer, RealtimeCallOffer, StudentSignal, TranscriptEvent } from '@ninti/shared';
+import { noCoverage, noTally } from '../attempt/coverage-areas';
 import { firstValueFrom } from 'rxjs';
 
 export type CallStatus = 'idle' | 'connecting' | 'connected' | 'ended' | 'error';
@@ -22,6 +23,13 @@ export class RealtimeCall {
   readonly remoteStream = signal<MediaStream | null>(null);
   /** The patient's current mood, for the avatar's face. Null outside a call. */
   readonly mood = signal<Mood | null>(null);
+  /** The conversation so far, for captions: one entry per line, patient lines grow while she speaks. */
+  readonly transcript = signal<TranscriptEvent[]>([]);
+  /** Which history areas the patient has answered, from the server; never what is left. */
+  readonly coverage = signal<Record<CoverageAreaId, CoverageState>>(noCoverage);
+  /** Communication moments (the student's words and the signals heard), oldest first, and the running tally. */
+  readonly cues = signal<CueEvent[]>([]);
+  readonly tally = signal<Record<StudentSignal, number>>(noTally);
 
   async start(avatar?: AvatarName, caseId?: string, personalityId?: PersonalityId, microphoneId?: string): Promise<void> {
     if (this.status() === 'connecting' || this.status() === 'connected') return;
@@ -121,8 +129,19 @@ export class RealtimeCall {
     this.events = events;
     events.onmessage = ({ data }: MessageEvent<string>) => {
       if (attempt !== this.attempt) return;
-      const event = JSON.parse(data) as MoodEvent;
+      const event = JSON.parse(data) as CallEvent;
       if (event.type === 'mood') this.mood.set(event.mood);
+      else if (event.type === 'coverage') this.coverage.set(event.areas);
+      else if (event.type === 'cue') {
+        this.cues.update((cues) => [...cues, event]);
+        this.tally.set(event.tally);
+      }
+      else if (event.type === 'transcript') {
+        this.transcript.update((lines) => {
+          const index = lines.findIndex((line) => line.id === event.id);
+          return index === -1 ? [...lines, event] : lines.map((line, i) => (i === index ? event : line));
+        });
+      }
     };
     // The server ends the stream with the call; the mood is cosmetic, so never retry or fail the call over it.
     events.onerror = () => events.close();
@@ -172,6 +191,10 @@ export class RealtimeCall {
     this.events?.close();
     this.events = null;
     this.mood.set(null);
+    this.transcript.set([]);
+    this.coverage.set(noCoverage);
+    this.cues.set([]);
+    this.tally.set(noTally);
     for (const track of this.microphone?.getTracks() ?? []) track.stop();
     this.microphone = null;
     this.player.srcObject = null;

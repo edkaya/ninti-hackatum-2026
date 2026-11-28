@@ -1,0 +1,53 @@
+<section class="coverage" aria-labelledby="coverage-heading">
+  <div class="section-head">
+    <h2 id="coverage-heading"><ng-icon name="lucideListChecks" aria-hidden="true" /> Coverage</h2>
+    <span class="muted tabular small">{{ coveredCount() }} of {{ areas.length }} areas</span>
+  </div>
+  <ul class="areas">
+    @for (area of areas; track area.id) {
+      @let state = call.coverage()[area.id];
+      <li class="area" [attr.data-state]="state" [attr.title]="area.prompt">
+        <span class="area-dot" aria-hidden="true"></span>
+        <span class="area-text">
+          <span class="area-label">{{ area.label }}</span>
+          <span class="area-state">{{ stateLabel[state] }}</span>
+        </span>
+      </li>
+    }
+  </ul>
+</section>
+
+<section class="communication" aria-labelledby="communication-heading">
+  <div class="section-head">
+    <h2 id="communication-heading"><ng-icon name="lucideMessageCircle" aria-hidden="true" /> Behaviour</h2>
+    @if (filter()) {
+      <button type="button" class="clear-filter" (click)="filter.set(null)">Show all</button>
+    }
+  </div>
+  <div class="chips" role="group" aria-label="Filter moments">
+    @for (item of tallyItems(); track item.signal) {
+      <button type="button" class="chip" [class.watch]="item.watch" [class.active]="filter() === item.signal"
+              [attr.aria-pressed]="filter() === item.signal" [disabled]="!item.count"
+              (click)="filter.set(filter() === item.signal ? null : item.signal)">
+        {{ item.label }} <span class="tabular chip-count">{{ item.count }}</span>
+      </button>
+    }
+  </div>
+  <ol class="moments" aria-live="polite">
+    @for (moment of moments(); track moment.id; let first = $first) {
+      <li class="moment" [class.watch]="moment.watch" [class.latest]="first">
+        <p class="quote">“{{ moment.quote }}”</p>
+        <div class="moment-chips">
+          @for (signal of moment.signals; track signal) {
+            <span class="mini-chip" [class.watch]="copy[signal].watch">{{ copy[signal].chip }}</span>
+          }
+        </div>
+        @if (first) {
+          <p class="tip">{{ copy[moment.signals[0]].tip }}</p>
+        }
+      </li>
+    } @empty {
+      <li class="empty muted">As you talk, your empathy, jargon, judgement, interruptions and stacked questions show up here in your own words.</li>
+    }
+  </ol>
+</section>
