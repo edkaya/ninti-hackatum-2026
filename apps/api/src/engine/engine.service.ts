@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import type { AvatarName, CaseSheet, PatientSummary, Persona, SessionState } from '@ninti/shared';
 import { AppConfig } from '../config/app-config.js';
 import { GateService } from '../gate/gate.service.js';
-import { loadCaseFixture } from './fixtures/case-fixture-loader.js';
+import { CaseEngineService } from '../case-engine/case-engine.service.js';
 import { compileGreeting, compileInstructions } from './persona/persona-compiler.js';
 import { createPatientTools } from './recall/patient-tools.js';
 import { pickUtterance, type StudentTranscript } from './recall/pick-utterance.js';
@@ -37,16 +37,18 @@ export class EngineService {
   constructor(
     private readonly config: AppConfig,
     private readonly gate: GateService,
+    private readonly cases: CaseEngineService,
   ) {}
 
   /** Browser-safe: who the student is about to meet. */
   currentPatient(): PatientSummary {
-    const { caseSheet, persona } = this.configuredPatient();
-    return { caseId: caseSheet.id, personaId: persona.id, doorNote: caseSheet.doorNote, avatar: persona.avatar };
+    return this.cases.summary(this.config.patient.caseId, this.config.patient.personaId);
   }
 
-  start(sessionId: string): PatientAgentConfig {
-    const { caseSheet, persona } = this.configuredPatient();
+  start(sessionId: string, caseId?: string): PatientAgentConfig {
+    const { caseSheet, persona } = caseId === undefined
+      ? this.cases.getPatient(this.config.patient.caseId, this.config.patient.personaId)
+      : this.cases.getPatient(caseId);
 
     const state = createSessionState(sessionId, caseSheet, persona);
     this.sessions.set(sessionId, {
@@ -65,14 +67,6 @@ export class EngineService {
       voice: persona.voice,
       tools: createPatientTools((question) => this.recall(sessionId, question)),
     };
-  }
-
-  private configuredPatient(): { caseSheet: CaseSheet; persona: Persona } {
-    const { caseId, personaId } = this.config.patient;
-    const caseSheet = loadCaseFixture(caseId);
-    const persona = caseSheet.personas.find((candidate) => candidate.id === personaId);
-    if (!persona) throw new Error(`Case ${caseId} has no persona ${personaId}.`);
-    return { caseSheet, persona };
   }
 
   studentSaid(sessionId: string, text: string): void {

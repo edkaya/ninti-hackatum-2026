@@ -33,7 +33,7 @@ export class RealtimeService implements OnModuleDestroy {
     private readonly engine: EngineService,
   ) {}
 
-  async startCall(offerSdp: string, avatar?: AvatarName): Promise<RealtimeCallAnswer> {
+  async startCall(offerSdp: string, avatar?: AvatarName, caseId?: string): Promise<RealtimeCallAnswer> {
     try {
       assertAudioOnlySdp(offerSdp);
     } catch (error) {
@@ -42,7 +42,7 @@ export class RealtimeService implements OnModuleDestroy {
     }
 
     const sessionId = randomUUID();
-    const patient = this.engine.start(sessionId);
+    const patient = this.engine.start(sessionId, caseId);
     const voice = resolveVoice(avatar, patient);
     let callId: string | undefined;
     try {
@@ -51,7 +51,7 @@ export class RealtimeService implements OnModuleDestroy {
       const session = this.createSession(sessionId, patient, voice);
       this.calls.set(sessionId, { callId, session, patient });
       await this.attachSideband(session, callId, patient.instructions);
-      this.logger.log(`Call ${callId} ready (session ${sessionId}, ${this.config.patient.caseId}/${this.config.patient.personaId})`);
+      this.logger.log(`Call ${callId} ready (session ${sessionId}, ${caseId ?? this.config.patient.caseId})`);
       return { sessionId, answerSdp: call.answerSdp };
     } catch (error) {
       if (callId && this.calls.has(sessionId)) await this.endCall(sessionId);

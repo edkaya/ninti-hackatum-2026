@@ -1,10 +1,11 @@
 import { Module } from '@nestjs/common';
+import { CaseEngineModule } from '../case-engine/case-engine.module.js';
 import { GateModule } from '../gate/gate.module.js';
 import { EngineService } from './engine.service.js';
 import { PatientController } from './patient.controller.js';
 
 @Module({
-  imports: [GateModule],
+  imports: [CaseEngineModule, GateModule],
   controllers: [PatientController],
   providers: [EngineService],
   exports: [EngineService],

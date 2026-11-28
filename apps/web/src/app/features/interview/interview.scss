@@ -76,3 +76,12 @@ button.secondary {
     transition: none;
   }
 }
+
+.back {
+  justify-self: start;
+  color: var(--accent);
+}
+
+.door-note span {
+  display: block;
+}

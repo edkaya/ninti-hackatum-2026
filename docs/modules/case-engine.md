@@ -1,8 +1,16 @@
 # Case Engine
 
-**Owner:** Burak Ayaz · **Code:** `apps/api/src/case/` · **Status:** Planned. The draft `CaseSheet` types are in `packages/shared/src/case-sheet.ts`, and a first fixture case is in `data/cases/avelios-fatigue.json`, used by the Patient Engine tracer.
+**Owner:** Burak Ayaz · **Code:** `apps/api/src/case-engine/` · **Status:** Basic local importer and catalog implemented
 
 Owns patient cases: their data model, authoring, generation, validation and storage. It serves each case to the other engines. The full case never reaches the browser or the voice model. The browser only gets summaries and the door note, and the voice model only gets what the gate allows via `recall`.
+
+## Implemented
+
+The Case Engine validates the first ten pinned AgentClinic MedQA Extended records in `data/cases/` and combines them with authored, source-backed lay wording and question triggers to create draft `CaseSheet` values. The catalog at `/cases` opens `/consultation/:caseId`. The bare `/consultation` route uses the configured patient.
+
+The browser receives only `PatientSummary` projections from `/api/cases` and `/api/cases/:caseId/door-note`. The existing Patient Engine and gate own disclosure. The two pediatric cases are played by the patient's mother. The existing numeric door-note age is in years, with a fraction for the eight-month-old and zero for the newborn.
+
+The store reads local seed files while the database decision is pending. Full-record debug access and publication are outside this starter.
 
 ## Decision summary
 **Hybrid: hand-written seed cases plus LLM generation inside a fixed schema, with deterministic validators, an LLM critic and teacher approval.** No database alone gives us usable patient scripts, and an unconstrained LLM invents and contradicts. Details in [Alternatives](#alternatives).
@@ -201,8 +209,9 @@ Stage 1 answers a smoking question. Stage 2 needs a follow-up and some trust, wh
 
 ### Module layout (per the `nestjs` skill)
 ```
-apps/api/src/case/
-  case.module.ts · case.controller.ts (summaries, door note, builder) · case.service.ts · case.repository.ts
+apps/api/src/case-engine/
+  case-engine.module.ts · case-engine.controller.ts · case-engine.service.ts
+  import/         AgentClinic parser and authored draft profiles
   dto/            case-sheet.dto.ts (validates seeds and LLM output), generation-filters.dto.ts
   validation/     case-validators.ts (+ spec): one pure function per rule
   generation/     case-generator.ts (openai structured output), case-critic.ts

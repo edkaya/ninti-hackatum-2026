@@ -37,7 +37,7 @@ Env vars: copy `.env.example` to `.env`. All keys are **server only**; the brows
 
 ## Repo map
 ```
-apps/api/src/      realtime/ engine/ gate/ case/ coach/ feedback/ events/ session-log/
+apps/api/src/      realtime/ engine/ gate/ case-engine/ coach/ feedback/ events/ session-log/
 apps/web/src/app/  features/ (library, builder, door-note, interview, feedback), core/ (realtime, avatar, events)
 packages/shared/   contract types shared by api + web
 data/cases/        hand-written case sheets (JSON), seed data loaded into the database

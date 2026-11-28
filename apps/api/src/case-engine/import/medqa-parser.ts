@@ -1,0 +1,126 @@
+import type { CaseSheet, Fact } from '@ninti/shared';
+import { z } from 'zod';
+import { draftProfiles } from './medqa-draft-profiles.js';
+
+const record = z.object({
+  OSCE_Examination: z.object({
+    Correct_Diagnosis: z.string().trim().min(1),
+    Objective_for_Doctor: z.string().trim().min(1),
+    Patient_Actor: z.object({ Demographics: z.string().trim().min(1) }),
+  }),
+});
+
+const openingTriggers = [
+  'What brings you in today?',
+  'How can I help you today?',
+  'What is your main concern?',
+  'What is the reason for the visit?',
+];
+
+const revision = 'b6fbe22300e99a267a7ac94eaa465ab552eef741';
+const dataset = `https://github.com/SamuelSchmidgall/AgentClinic/blob/${revision}/agentclinic_medqa_extended.jsonl`;
+
+function demographics(
+  text: string,
+): Pick<CaseSheet['doorNote'], 'age' | 'sex'> {
+  const age = /\b(\d+)[ -]+(year|month)s?[ -]+old\b/i.exec(text);
+  const sex = /\b(female|woman|girl)\b/i.test(text)
+    ? 'female'
+    : /\b(male|man|boy)\b/i.test(text)
+      ? 'male'
+      : undefined;
+  if (!sex || (!age && !/\bnewborn\b/i.test(text)))
+    throw new Error('Unrecognized demographics');
+  const years = age
+    ? Number(age[1]) / (age[2].toLowerCase() === 'month' ? 12 : 1)
+    : 0;
+  return { age: years, sex };
+}
+
+export function parseMedqaCases(input: string): CaseSheet[] {
+  const rows = input.trim().split(/\r?\n/);
+  if (rows.length !== draftProfiles.length)
+    throw new Error(`Expected ${draftProfiles.length} MedQA rows`);
+
+  return rows.map((line, index) => {
+    const row = index + 1;
+    try {
+      const { OSCE_Examination: source } = record.parse(JSON.parse(line));
+      const profile = draftProfiles[index];
+      const id = `agentclinic-medqa-extended-${String(row).padStart(3, '0')}`;
+      const facts: Fact[] = [
+        {
+          id: 'opening.complaint',
+          category: 'opening',
+          clinical: profile.complaint,
+          lay: [profile.opening],
+          disclosure: 'opening',
+          present: true,
+          triggers: openingTriggers,
+          checklist: { weight: 1, critical: false },
+        },
+        ...profile.facts.map(
+          ([category, lay, triggers, present = true], factIndex): Fact => ({
+            id: `${category}.detail-${factIndex + 1}`,
+            category,
+            clinical: lay,
+            lay: [lay],
+            disclosure: 'onTopic',
+            present,
+            triggers,
+            checklist: { weight: 1, critical: false },
+          }),
+        ),
+      ];
+      return {
+        id,
+        version: 1,
+        status: 'draft',
+        source: {
+          kind: 'imported',
+          author: 'AgentClinic',
+          attribution: [`${dataset}#L${row}`],
+        },
+        meta: {
+          title: profile.complaint,
+          learnerLevel: 'clinical',
+          difficulty: 1,
+          system: profile.system,
+          diagnosis: source.Correct_Diagnosis,
+          differentials: [],
+          learningObjectives: [source.Objective_for_Doctor],
+        },
+        doorNote: {
+          ...demographics(source.Patient_Actor.Demographics),
+          name: profile.name,
+          setting: 'History-taking consultation',
+          reasonForVisit: profile.complaint,
+        },
+        personas: [
+          {
+            id: 'default',
+            personality: 'neutral',
+            speech: 'normal',
+            recall: 'clear',
+            affect: 'Speak calmly and plainly',
+            avatar: profile.avatar,
+            speaker: profile.mother ? 'mother' : undefined,
+            ice: {
+              ideas: 'you are unsure',
+              concerns: 'you are unsure',
+              expectations: 'help understanding what is happening',
+            },
+          },
+        ],
+        facts,
+        fallbacks: {
+          medicalNotInCase: 'unsure',
+          personalNotInCase: 'improviseConsistent',
+        },
+        communication: { iceToElicit: [], mustAskPatientQuestions: [] },
+      };
+    } catch (error) {
+      throw new Error(`Invalid MedQA record on row ${row}`, { cause: error });
+    }
+  });
+}

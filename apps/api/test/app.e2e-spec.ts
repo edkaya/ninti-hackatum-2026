@@ -26,6 +26,20 @@ describe('Realtime calls API (e2e)', () => {
     expect(JSON.stringify(response.body)).not.toMatch(/facts|pack a day|blood pressure/);
   });
 
+  it('serves ten safe case summaries and rejects unknown cases', async () => {
+    const http = request(app.getHttpServer());
+    await http.get('/api/cases').expect(200).expect(({ body }) => {
+      expect(body).toHaveLength(10);
+      expect(body[0]).toMatchObject({ caseId: 'agentclinic-medqa-extended-001', avatar: 'Nicole' });
+      expect(body[0]).not.toHaveProperty('facts');
+      expect(body[0]).not.toHaveProperty('meta');
+    });
+    await http.get('/api/cases/agentclinic-medqa-extended-010/door-note').expect(200);
+    await http.get('/api/cases/missing/door-note').expect(404);
+    const offerSdp = ['v=0', 's=-', 'm=audio 9 UDP/TLS/RTP/SAVPF 111'].join('\r\n');
+    await http.post('/api/realtime/calls').send({ offerSdp, caseId: 'missing' }).expect(404);
+  });
+
   it('rejects a call without an SDP offer', () => {
     return request(app.getHttpServer()).post('/api/realtime/calls').send({}).expect(400);
   });
