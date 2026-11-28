@@ -44,6 +44,7 @@ Cross-cutting choices and why. Agents: don't reverse one of these without the us
 | ORM / query layer | TBD |
 | What gets persisted besides cases (session logs, feedback?) | TBD |
 | Seeding mechanism (on startup vs. a seed command) | TBD |
+| Case authoring: hybrid (hand-written seeds + schema-constrained LLM generation + validators + critic + teacher review) | Proposed in [case-engine](modules/case-engine.md), pending Burak |
 | UI component library / styling approach | TBD |
 
 When one is decided, move it into the Decisions table and add any env vars (e.g. a connection URL) to `.env.example` and the env var list below.
@@ -55,7 +56,7 @@ When one is decided, move it into the Decisions table and add any env vars (e.g.
 | Patient Engine | Ege Dogu Kaya | `apps/api/src/engine/` | [patient-engine](modules/patient-engine.md) |
 | Gate Engine | Ege Dogu Kaya | `apps/api/src/gate/` | [gate-engine](modules/gate-engine.md) |
 | Live Coach (add-on) | Ege Dogu Kaya | `apps/api/src/coach/` | TBD |
-| Case Engine | Burak Ayaz | `apps/api/src/case/` | TBD |
+| Case Engine | Burak Ayaz | `apps/api/src/case/` | [case-engine](modules/case-engine.md) |
 | Realtime 3D Avatar | Burak Ayaz | `apps/web/src/app/core/avatar/`, `apps/web/public/avatars/` | [realtime-avatar](modules/realtime-avatar.md) |
 | Feedback Engine | Burak Ayaz | `apps/api/src/feedback/` | TBD |
 | Angular screens / app shell | TBD | `apps/web/src/app/features/` | TBD |

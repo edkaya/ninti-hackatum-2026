@@ -3,6 +3,10 @@
 Append-only log of non-obvious things we learned the hard way. Newest at the top.
 Format: **date · area** then the problem, the fix or workaround, and a link or file if useful. Keep each entry to 2–4 lines.
 
+### 2026-11-28 · Case sources, licences and LLM-patient risks (research)
+- **Licences:** usable: AgentClinic MedQA cases (MIT), ACI-Bench conversations (CC BY 4.0), Synthea (Apache 2.0, but its sample zips have no licence), RxNav (public, no key). Not usable: MIMIC-IV (credentialed access) and NEJM case records (copyright). ASPE's case template is free for education with attribution; the SEGUE checklist is all rights reserved. Details in `docs/modules/case-engine.md`.
+- **Risks:** a GPT simulated patient invented answers for 56% of questions its script didn't cover. Give it explicit fallbacks ("anything medical not in the script is a negative"). Physicians judged only 68% of LLM-generated cases accurate; validate them and fix demographics through filters rather than letting the model choose.
+
 ### 2026-11-28 · Tool preambles break character
 gpt-realtime models speak a "preamble" before tool calls by default, styled to "describe the action". Our patient said "let's check my notes" before `recall`. For a character that answers from memory, say in the prompt not to speak before the (instant) tool call and never to mention notes, records or looking things up. The guide itself says to skip preambles when "the tool call is lightweight". [developers.openai.com/api/docs/guides/realtime-models-prompting, "Use preambles intentionally"]
 
