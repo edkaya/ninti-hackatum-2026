@@ -22,6 +22,7 @@ import { AvatarViewer } from '../avatar-viewer';
 })
 export class RealtimeAvatar {
   readonly stream = input<MediaStream | null>(null);
+  readonly allowSelection = input(true);
   readonly inCall = input(false);
   /** The case's avatar: selected once when the viewer is ready; the picker can still override it. */
   readonly preferred = input<AvatarName | undefined>(undefined);
@@ -34,7 +35,7 @@ export class RealtimeAvatar {
   private readonly container = viewChild.required<ElementRef<HTMLDivElement>>('container');
 
   constructor() {
-    afterNextRender(() => void this.viewer.initialize(this.container().nativeElement));
+    afterNextRender(() => void this.viewer.initialize(this.container().nativeElement, this.preferred()));
     effect(() => {
       const stream = this.stream();
       const ready = this.viewer.canSelect() && !this.viewer.loading();

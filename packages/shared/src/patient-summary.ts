@@ -7,4 +7,5 @@ export interface PatientSummary {
   personaId: string;
   doorNote: DoorNote;
   avatar?: AvatarName;
+  speaker?: 'mother';
 }

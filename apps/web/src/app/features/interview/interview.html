@@ -1,28 +1,40 @@
 <main class="room">
+  <a class="back" routerLink="/cases">Back to cases</a>
   <h1>Consultation room</h1>
-  @if (patient(); as patient) {
-    <p class="door-note">
-      <strong>{{ patient.doorNote.name }}</strong>, {{ patient.doorNote.age }}: {{ patient.doorNote.reasonForVisit }}
-    </p>
-  }
-  <p class="status" role="status" aria-live="polite" [attr.data-status]="call.status()">
-    {{ statusLabel() }}
-  </p>
-  @if (call.error(); as error) {
-    <p class="error" role="alert">{{ error }}</p>
-  }
-  <app-realtime-avatar
-    #avatar
-    [stream]="call.remoteStream()"
-    [inCall]="inCall()"
-    [preferred]="patient()?.avatar"
-  />
-  @if (inCall()) {
-    <button type="button" class="secondary" (click)="call.end()">End consultation</button>
+  @if (patient(); as selected) {
+    @for (entry of [selected]; track entry.caseId) {
+      <p class="door-note">
+        <strong>{{ entry.doorNote.name }}</strong>, {{ ageLabel(entry.doorNote.age) }}.
+        {{ entry.doorNote.reasonForVisit }}
+        @if (entry.speaker === 'mother') {
+          <span>History from the patient’s mother.</span>
+        }
+      </p>
+      <p class="status" role="status" aria-live="polite" [attr.data-status]="call.status()">
+        {{ statusLabel() }}
+      </p>
+      @if (call.error(); as error) {
+        <p class="error" role="alert">{{ error }}</p>
+      }
+      <app-realtime-avatar
+        #avatar
+        [stream]="call.remoteStream()"
+        [inCall]="inCall()"
+        [preferred]="entry.avatar"
+        [allowSelection]="false"
+      />
+      @if (inCall()) {
+        <button type="button" class="secondary" (click)="call.end()">End consultation</button>
+      } @else {
+        <button type="button" [disabled]="avatar.switchingAvatar()" (click)="start(avatar)">
+          Knock and enter
+        </button>
+      }
+      <p class="hint">Use Chrome and a headset for the best experience.</p>
+    }
+  } @else if (failed()) {
+    <p class="error" role="alert">This case could not be loaded.</p>
   } @else {
-    <button type="button" [disabled]="avatar.switchingAvatar()" (click)="start(avatar)">
-      Knock and enter
-    </button>
+    <p role="status">Loading case…</p>
   }
-  <p class="hint">Use Chrome and a headset for the best experience.</p>
 </main>

@@ -33,6 +33,7 @@ export interface Persona {
   affect: string;
   /** The 3D avatar shown for this patient; its voice is used unless `voice` is set. */
   avatar?: AvatarName;
+  speaker?: 'mother';
   /** Explicit OpenAI voice; otherwise derived from the avatar's gender and age. */
   voice?: string;
   ice: { ideas: string; concerns: string; expectations: string };
@@ -57,7 +58,7 @@ export interface CaseSheet {
   id: string;
   version: number;
   status: 'draft' | 'validated' | 'published';
-  source: { kind: 'handwritten' | 'generated'; author: string; attribution?: string[] };
+  source: { kind: 'handwritten' | 'generated' | 'imported'; author: string; attribution?: string[] };
   meta: {
     title: string;
     learnerLevel: 'preclinical' | 'clinical';

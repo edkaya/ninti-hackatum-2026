@@ -49,6 +49,8 @@ The core of Ninti. For each call it holds the session state (case, persona, trus
   - Source: `@openai/agents-realtime` 0.22.0 `guardrail.ts`, `openaiRealtimeBase.ts`.
 - **Avatar:** TalkingHead's `setMood()` accepts only `neutral, happy, angry, sad, fear, disgust, love, sleep` and **throws** on anything else. Its mood speech-rate and pitch deltas only affect its own TTS, not our realtime audio, so vocal emotion has to come from the model's instructions ([talkinghead.mjs](https://raw.githubusercontent.com/met4citizen/TalkingHead/main/modules/talkinghead.mjs)).
 
+The Case Engine resolves the selected case ID before the session starts. Calls without a case ID use the configured case and persona.
+
 ## Responsibilities
 1. **Start a session** for a `caseId`: load the `CaseSheet` (Case Engine), create `SessionState` from the persona's baseline, pick the voice, and compile the instructions.
 2. **Persona compiler:** `Persona` → fact-free session instructions in the prompting guide's labelled sections (Role, Personality & Tone, Verbosity, Staying in Character, Preambles, Staying Quiet, Current Mood). This is today's `test-persona.ts`, generated from the case instead of hand-written.
@@ -146,14 +148,13 @@ apps/api/src/engine/
                 trust.ts, mood.ts                                       planned (tasks 2–3)
   persona/      persona-compiler.ts (+ spec)                            built: Persona → fact-free instructions, greeting
   recall/       patient-tools.ts, pick-utterance.ts, recall-envelope.ts (+ specs)   built
-  fixtures/     case-fixture-loader.ts                                  built: reads data/cases until the Case Engine serves cases
   signals/      behaviour-signals.ts                                    planned (task 2)
   verifier/     verifier.ts                                             planned (task 5)
 ```
 Realtime keeps transport only (`clients/`, `sdp/`, `turns/`) and calls `EngineService` for the agent config and transcripts.
 
 ## Integration contracts
-- **Browser:** `GET /api/patient` (`engine/patient.controller.ts`) returns a `PatientSummary`: case and persona ids, door note, avatar. Never facts; an e2e test checks it.
+- **Browser:** `GET /api/patient` (`engine/patient.controller.ts`) returns a `PatientSummary`: configured case and persona IDs, door note, and avatar. The Case Engine serves selectable-case summaries. Never facts; an e2e test checks it.
 - **Case Engine:**
   - `getCaseSheet(caseId)`: server only.
   - Uses `persona`, `facts` (ids, `lay` stages, `disclosure`, `minTrust`), `fallbacks` and `communication.mustAskPatientQuestions`. The engine may have her ask "Is it my heart?" when `worry` is set.

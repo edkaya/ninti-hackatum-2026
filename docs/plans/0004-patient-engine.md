@@ -46,7 +46,7 @@ Design and research: [docs/modules/patient-engine.md](../modules/patient-engine.
    - **Action:** P0 rules on `response.output_audio_transcript.done` (unreleased fact text, diagnosis terms, jargon), plus a silent correction item.
    - **Verify:** tests; live, a forced off-script answer gets flagged in the log.
    - **Next:** a P1 text-model verifier.
-6. **Case from the web app.** *Partly done:* the browser loads `GET /api/patient` (door note + avatar) and preselects the case avatar; the case itself is still chosen by `PATIENT_CASE_ID`.
+6. **Case from the web app.** *Done:* selected cases supply a door note and avatar, and their ID travels with the call offer. `PATIENT_CASE_ID` remains the default. See plan 0005.
    - **Action:** `caseId` in `RealtimeCallOffer`; the library and door-note screens pick it. Depends on Case Engine P1 (summaries, door note).
 
 ## Out of scope

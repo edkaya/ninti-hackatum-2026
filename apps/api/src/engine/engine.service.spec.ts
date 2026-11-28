@@ -1,5 +1,6 @@
 import type { FunctionTool } from '@openai/agents-realtime';
 import { Test } from '@nestjs/testing';
+import { CaseEngineService } from '../case-engine/case-engine.service.js';
 import { AppConfig } from '../config/app-config.js';
 import { GateService } from '../gate/gate.service.js';
 import { EngineService } from './engine.service.js';
@@ -9,6 +10,7 @@ async function startPatient() {
     providers: [
       EngineService,
       GateService,
+      CaseEngineService,
       { provide: AppConfig, useValue: { patient: { caseId: 'avelios-fatigue', personaId: 'downplaying' } } },
     ],
   }).compile();
@@ -59,6 +61,23 @@ describe('EngineService (engine + gate, fixture case)', () => {
     const summary = engine.currentPatient();
     expect(summary).toMatchObject({ caseId: 'avelios-fatigue', avatar: 'Harold', doorNote: { name: 'Alex Weber', age: 71 } });
     expect(JSON.stringify(summary)).not.toContain('pack a day');
+  });
+
+  it('recalls only the selected imported case’s facts', async () => {
+    const { engine } = await startPatient();
+    const patient = engine.start('imported', 'agentclinic-medqa-extended-001');
+    expect(patient.avatar).toBe('Nicole');
+    expect(patient.instructions).not.toContain('seeing double');
+    const recall = patient.tools.find((tool) => tool.name === 'recall') as FunctionTool;
+    const question = 'What brings you in today?';
+    engine.studentSaid('imported', question);
+    const envelope = JSON.parse(
+      (await recall.invoke(undefined as never, JSON.stringify({ question }))) as string,
+    );
+    expect(envelope.you_can_say).toContain('I’ve been seeing double.');
+    expect(JSON.stringify(envelope)).not.toContain('Myasthenia');
+    const infant = engine.start('infant', 'agentclinic-medqa-extended-008');
+    expect(infant.instructions).toContain('the mother of Iris Lane');
   });
 
   it('gives the voice model instructions without case facts', async () => {
