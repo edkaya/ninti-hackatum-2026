@@ -1,0 +1,34 @@
+:host {
+  display: block;
+}
+
+a {
+  display: grid;
+  gap: 0.25rem;
+  width: 100%;
+  min-height: 5rem;
+  padding: 0.8rem 1rem;
+  text-align: left;
+  text-decoration: none;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--surface-strong);
+  border-radius: 0.75rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+a:hover {
+  border-color: var(--accent);
+  background: var(--surface-strong);
+}
+
+a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+span {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}

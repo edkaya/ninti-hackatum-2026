@@ -9,6 +9,7 @@ import {
   input,
   viewChild,
 } from '@angular/core';
+import type { AvatarName } from '@ninti/shared';
 import { avatarOptions } from '../avatar-presets';
 import { AvatarViewer } from '../avatar-viewer';
 
@@ -21,6 +22,7 @@ import { AvatarViewer } from '../avatar-viewer';
 })
 export class RealtimeAvatar {
   readonly stream = input<MediaStream | null>(null);
+  readonly fixedAvatar = input<AvatarName>();
   readonly inCall = input(false);
 
   protected readonly viewer = inject(AvatarViewer);
@@ -30,7 +32,9 @@ export class RealtimeAvatar {
   private readonly container = viewChild.required<ElementRef<HTMLDivElement>>('container');
 
   constructor() {
-    afterNextRender(() => void this.viewer.initialize(this.container().nativeElement));
+    afterNextRender(
+      () => void this.viewer.initialize(this.container().nativeElement, this.fixedAvatar()),
+    );
     effect(() => {
       const stream = this.stream();
       const ready = this.viewer.canSelect() && !this.viewer.loading();

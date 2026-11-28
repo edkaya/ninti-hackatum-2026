@@ -44,6 +44,7 @@ function numberBetween(name: string, min: number, max: number, fallback: number)
 
 @Injectable()
 export class AppConfig {
+  readonly caseDebugEnabled = process.env.NODE_ENV !== 'production' && process.env.CASE_DEBUG_ENABLED === 'true';
   readonly port = Number(process.env.PORT ?? 3000);
   readonly openaiApiKey = required('OPENAI_API_KEY');
   readonly realtime = {

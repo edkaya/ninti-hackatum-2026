@@ -14,6 +14,8 @@ Connects the browser to OpenAI GPT Realtime over WebRTC. The backend creates eac
 7. **Repeat** steps 3–6. If the student interrupts, the patient stops mid-sentence and the loop restarts at step 3.
 8. **End.** The student ends the consultation, the connection closes, and the session log goes to the Feedback Engine.
 
+Calls with a case ID use the case’s avatar and voice and run in gated mode. Their reply prompts contain only matched lay answers from the case preview. Calls without a case ID continue to use the configured turn mode.
+
 ## Session config
 | Setting | Value |
 |---|---|

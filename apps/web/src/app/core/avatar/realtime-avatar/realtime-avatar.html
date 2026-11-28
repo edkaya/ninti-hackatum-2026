@@ -1,15 +1,17 @@
-<label class="picker">
-  Patient avatar
-  <select
-    #picker
-    [disabled]="!viewer.canSelect() || viewer.loading() || inCall()"
-    (change)="viewer.select(picker.value)"
-  >
-    @for (name of options; track name) {
-      <option [value]="name" [selected]="name === viewer.selected()">{{ name }}</option>
-    }
-  </select>
-</label>
+@if (!fixedAvatar()) {
+  <label class="picker">
+    Patient avatar
+    <select
+      #picker
+      [disabled]="!viewer.canSelect() || viewer.loading() || inCall()"
+      (change)="viewer.select(picker.value)"
+    >
+      @for (name of options; track name) {
+        <option [value]="name" [selected]="name === viewer.selected()">{{ name }}</option>
+      }
+    </select>
+  </label>
+}
 
 <div
   #container

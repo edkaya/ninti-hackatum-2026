@@ -56,11 +56,13 @@ When one is decided, move it into the Decisions table and add any env vars (e.g.
 | Patient Engine | Ege Dogu Kaya | `apps/api/src/engine/` | [patient-engine](modules/patient-engine.md) |
 | Gate Engine | Ege Dogu Kaya | `apps/api/src/gate/` | [gate-engine](modules/gate-engine.md) |
 | Live Coach (add-on) | Ege Dogu Kaya | `apps/api/src/coach/` | TBD |
-| Case Engine | Burak Ayaz | `apps/api/src/case/` | [case-engine](modules/case-engine.md) |
+| Case Engine | Burak Ayaz | `apps/api/src/case-engine/` | [case-engine](modules/case-engine.md) |
 | Realtime 3D Avatar | Burak Ayaz | `apps/web/src/app/core/avatar/`, `apps/web/public/avatars/` | [realtime-avatar](modules/realtime-avatar.md) |
 | Feedback Engine | Burak Ayaz | `apps/api/src/feedback/` | TBD |
 | Angular screens / app shell | TBD | `apps/web/src/app/features/` | TBD |
 | Evaluation + Inspector view | TBD | `data/evals/` | TBD |
+
+The Case Engine starter reads ten AgentClinic drafts from a local snapshot and serves summary and door-note previews. Selecting a case starts a gated draft consultation. The development debug endpoint is opt-in through `CASE_DEBUG_ENABLED` and disabled in production mode. Database-backed reads apply once the store is implemented.
 
 ## Data flow per turn
 1. The student speaks. GPT Realtime runs semantic VAD and transcribes the turn.

@@ -1,8 +1,24 @@
 # Case Engine
 
-**Owner:** Burak Ayaz · **Code:** `apps/api/src/case/` · **Status:** Planned (design below; nothing built yet)
+**Owner:** Burak Ayaz · **Code:** `apps/api/src/case-engine/` · **Status:** Draft importer, preview API and draft consultations implemented
 
-Owns patient cases: their data model, authoring, generation, validation and storage. It serves each case to the other engines. The full case never reaches the browser or the voice model. The browser only gets summaries and the door note, and the voice model only gets what the gate allows via `recall`.
+Owns patient cases: their data model, authoring, generation, validation and storage. It serves each case to the other engines. The voice model receives only the lay answers selected for a reply. Ordinary browser reads are limited to previews. Local debug mode can expose the full case for inspection. The browser only gets summaries and the door note, and the voice model only gets what the gate allows via `recall`.
+
+## Implemented starter
+
+The Case Engine loads the first ten AgentClinic MedQA Extended records from a pinned snapshot in `data/cases/`. The parser validates each JSONL record, records its source revision and row, parses demographics, and deduplicates symptom candidates. Narrative history, examinations and test results stay in server-only source evidence. Candidate facts still need reviewed lay wording, triggers, disclosure and scoring rules.
+
+- `GET /api/cases` lists the ten draft previews.
+- `GET /api/cases/:id/door-note` returns the curated complaint, demographics and speaker. Unknown IDs return 404.
+- Server modules can use `CaseEngineService.getCase(id)` for the full draft `Case`. The two pediatric cases use Jane as the caregiver avatar. Adult cases use presets matched to the patient’s age group and sex.
+
+To run the parser from the repository root, use `node scripts/import-medqa.mjs <dataset.jsonl> <git-commit>`. It writes draft JSON to stdout. The case previews use the local snapshot while database decisions are pending.
+
+## Consultation room
+
+The case catalog at `/cases` lists the ten draft cards. Each card opens `/consultation/:caseId`, which loads its door note directly. Leaving the consultation ends the call. The call offer carries the selected case ID. The API resolves its avatar and voice, then uses gated mode to match the student's transcript against a small set of curated question patterns. Each response receives up to two matching lay answers. Unknown questions receive an unsure response. This preview uses curated answers from the source while the full Gate Engine is pending.
+
+For local debugging, set `CASE_DEBUG_ENABLED=true` in the API environment and restart the API. Select a case and open **Patient information** to view the record in a dedicated modal. The debug endpoint is disabled by default and in production mode. It returns the full selected record with `Cache-Control: no-store`. Use it only on a trusted local API because the project currently has no authentication.
 
 ## Decision summary
 **Hybrid: hand-written seed cases plus LLM generation inside a fixed schema, with deterministic validators, an LLM critic and teacher approval.** No database alone gives us usable patient scripts, and an unconstrained LLM invents and contradicts. Details in [Alternatives](#alternatives).
@@ -180,7 +196,7 @@ Stage 1 answers a smoking question. Stage 2 needs a follow-up and some trust, wh
 
 ### Connections
 ```
-                         ┌───────────── Case Engine (case/) ──────────────┐
+                         ┌───────────── Case Engine (case-engine/) ──────────────┐
  web: library, door note │ listSummaries(), getDoorNote(id)   ← browser-safe │
  web: builder (teacher)  │ generateDraft(filters), validate(), publish()     │
                          │ getCaseSheet(id)                   ← server only  │
@@ -200,8 +216,8 @@ Stage 1 answers a smoking question. Stage 2 needs a follow-up and some trust, wh
 
 ### Module layout (per the `nestjs` skill)
 ```
-apps/api/src/case/
-  case.module.ts · case.controller.ts (summaries, door note, builder) · case.service.ts · case.repository.ts
+apps/api/src/case-engine/
+  case-engine.module.ts · case-engine.controller.ts · case-engine.service.ts · case-engine.repository.ts (planned)
   dto/            case-sheet.dto.ts (validates seeds and LLM output), generation-filters.dto.ts
   validation/     case-validators.ts (+ spec): one pure function per rule
   generation/     case-generator.ts (openai structured output), case-critic.ts

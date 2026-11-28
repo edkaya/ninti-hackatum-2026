@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { BadRequestException, Injectable, Logger, NotFoundException, type OnModuleDestroy } from '@nestjs/common';
 import { RealtimeAgent, RealtimeSession, type TransportEvent } from '@openai/agents-realtime';
 import type { AvatarName, RealtimeCallAnswer } from '@ninti/shared';
-import { AppConfig } from '../config/app-config.js';
+import { AppConfig, type TurnMode } from '../config/app-config.js';
+import { CaseEngineService } from '../case-engine/case-engine.service.js';
 import { OpenAiCallsClient } from './clients/openai-calls.client.js';
 import { SidebandTransport } from './clients/sideband-transport.js';
 import { isBackchannel } from './turns/backchannel.js';
@@ -23,6 +24,8 @@ import { attachTurnLoop, type TurnTimings } from './turns/turn-loop.js';
 interface ActiveCall {
   callId: string;
   session: RealtimeSession;
+  turnMode: TurnMode;
+  greeting: string;
 }
 
 const SIDEBAND_READY_TIMEOUT_MS = 10_000;
@@ -35,9 +38,10 @@ export class RealtimeService implements OnModuleDestroy {
   constructor(
     private readonly config: AppConfig,
     private readonly openaiCalls: OpenAiCallsClient,
+    private readonly cases: CaseEngineService,
   ) {}
 
-  async startCall(offerSdp: string, avatar?: AvatarName): Promise<RealtimeCallAnswer> {
+  async startCall(offerSdp: string, avatar?: AvatarName, caseId?: string): Promise<RealtimeCallAnswer> {
     try {
       assertAudioOnlySdp(offerSdp);
     } catch (error) {
@@ -45,31 +49,39 @@ export class RealtimeService implements OnModuleDestroy {
       throw error;
     }
 
-    const voice = avatar === undefined ? this.config.realtime.voice : avatarVoice(avatar);
+    const consultation = caseId === undefined ? undefined : this.cases.getConsultation(caseId);
+    const selectedAvatar = consultation?.avatar ?? avatar;
+    const voice = selectedAvatar === undefined ? this.config.realtime.voice : avatarVoice(selectedAvatar);
+    const turnMode = consultation ? 'gated' : this.config.realtime.turnMode;
+    const instructions = consultation?.instructions ?? this.sessionInstructions();
+    const greeting = consultation
+      ? `${instructions}\nSay a brief hello. Wait for the first question before sharing any details.`
+      : testPersonaGreeting();
     const { callId, answerSdp } = await this.openaiCalls.create(offerSdp, voice);
     const sessionId = randomUUID();
-    const session = this.createSession(sessionId, voice);
-    this.calls.set(sessionId, { callId, session });
+    const session = this.createSession(sessionId, voice, turnMode, instructions, consultation?.replyFor ?? testPersonaTurn);
+    this.calls.set(sessionId, { callId, session, turnMode, greeting });
     try {
-      await this.attachSideband(session, callId, this.sessionInstructions());
+      await this.attachSideband(session, callId, instructions, turnMode);
     } catch (error) {
       await this.endCall(sessionId);
       throw error;
     }
-    this.logger.log(`Call ${callId} ready (session ${sessionId}, ${this.config.realtime.turnMode} mode)`);
+    this.logger.log(`Call ${callId} ready (session ${sessionId}, ${turnMode} mode)`);
     return { sessionId, answerSdp };
   }
 
   greet(sessionId: string): void {
-    speakGreeting(this.activeCall(sessionId).session, {
-      instructions: testPersonaGreeting(),
-      turnDetection: this.turnDetection(),
+    const call = this.activeCall(sessionId);
+    speakGreeting(call.session, {
+      instructions: call.greeting,
+      turnDetection: this.turnDetection(call.turnMode),
       onRestored: () => this.logger.log(`Greeting done, listening (session ${sessionId})`),
     });
   }
 
-  private turnDetection(): Record<string, unknown> {
-    const { turnDetection, vadThreshold, vadSilenceMs, turnEagerness, turnMode, bargeIn } = this.config.realtime;
+  private turnDetection(turnMode: TurnMode): Record<string, unknown> {
+    const { turnDetection, vadThreshold, vadSilenceMs, turnEagerness, bargeIn } = this.config.realtime;
     return turnDetectionConfig({
       type: turnDetection,
       threshold: vadThreshold,
@@ -107,20 +119,20 @@ export class RealtimeService implements OnModuleDestroy {
     return this.config.realtime.turnMode === 'supervisor' ? testPersonaSupervisorInstructions : testPersonaSessionInstructions;
   }
 
-  private createAgent(sessionId: string): RealtimeAgent {
-    if (this.config.realtime.turnMode === 'gated') {
-      return new RealtimeAgent({ name: 'patient', instructions: testPersonaSessionInstructions });
+  private createAgent(sessionId: string, turnMode: TurnMode, instructions: string): RealtimeAgent {
+    if (turnMode === 'gated') {
+      return new RealtimeAgent({ name: 'patient', instructions });
     }
     const tools = createPatientTools((question, { facts }) =>
       this.logger.log(`Recall (session ${sessionId}) "${question}" → [${facts.map((fact) => fact.topic).join(', ')}]`),
     );
-    return new RealtimeAgent({ name: 'patient', instructions: testPersonaSupervisorInstructions, tools });
+    return new RealtimeAgent({ name: 'patient', instructions, tools });
   }
 
-  private createSession(sessionId: string, voice: string): RealtimeSession {
-    const { model, transcriptionModel, transcriptionDelay, reasoningEffort, noiseReduction, logEvents, turnMode, bargeIn } =
+  private createSession(sessionId: string, voice: string, turnMode: TurnMode, instructions: string, instructionsFor: (question: string) => string): RealtimeSession {
+    const { model, transcriptionModel, transcriptionDelay, reasoningEffort, noiseReduction, logEvents, bargeIn } =
       this.config.realtime;
-    const session = new RealtimeSession(this.createAgent(sessionId), {
+    const session = new RealtimeSession(this.createAgent(sessionId, turnMode, instructions), {
       transport: new SidebandTransport(),
       model,
       config: {
@@ -132,7 +144,7 @@ export class RealtimeService implements OnModuleDestroy {
                 ? { model: transcriptionModel, delay: transcriptionDelay }
                 : { model: transcriptionModel },
             noiseReduction: noiseReduction === 'off' ? null : { type: noiseReduction },
-            turnDetection: this.turnDetection(),
+            turnDetection: this.turnDetection(turnMode),
           },
           output: { voice },
         },
@@ -151,7 +163,7 @@ export class RealtimeService implements OnModuleDestroy {
       });
     } else {
       attachTurnLoop(session, {
-        instructionsFor: testPersonaTurn,
+        instructionsFor,
         shouldReply: (transcript) => !isBackchannel(transcript),
         shouldInterrupt: (partial) => bargeIn === 'words' && !isBackchannel(partial),
         onInterrupted,
@@ -167,8 +179,8 @@ export class RealtimeService implements OnModuleDestroy {
     return session;
   }
 
-  private async attachSideband(session: RealtimeSession, callId: string, instructions: string): Promise<void> {
-    const expectAutoResponse = this.config.realtime.turnMode === 'supervisor';
+  private async attachSideband(session: RealtimeSession, callId: string, instructions: string, turnMode: TurnMode): Promise<void> {
+    const expectAutoResponse = turnMode === 'supervisor';
     const expectedTools = expectAutoResponse ? ['recall', 'wait_for_user'] : [];
     let onEvent: (event: TransportEvent) => void = () => {};
     const ready = new Promise<void>((resolve, reject) => {

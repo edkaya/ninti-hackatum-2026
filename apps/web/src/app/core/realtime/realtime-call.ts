@@ -9,6 +9,7 @@ export type CallStatus = 'idle' | 'connecting' | 'connected' | 'ended' | 'error'
 export class RealtimeCall {
   private readonly http = inject(HttpClient);
   private readonly player = new Audio();
+  private attempt = 0;
   private peer: RTCPeerConnection | null = null;
   private microphone: MediaStream | null = null;
   private sessionId: string | null = null;
@@ -18,28 +19,49 @@ export class RealtimeCall {
   /** The patient's voice. The avatar's lip sync will consume this stream. */
   readonly remoteStream = signal<MediaStream | null>(null);
 
-  async start(avatar: AvatarName): Promise<void> {
+  async start(avatar: AvatarName, caseId?: string): Promise<void> {
     if (this.status() === 'connecting' || this.status() === 'connected') return;
+    const attempt = ++this.attempt;
     this.status.set('connecting');
     this.error.set(null);
     try {
-      this.microphone = await navigator.mediaDevices.getUserMedia({
+      const microphone = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
         video: false,
       });
+      if (attempt !== this.attempt) {
+        for (const track of microphone.getTracks()) track.stop();
+        return;
+      }
+      this.microphone = microphone;
       const peer = new RTCPeerConnection();
       this.peer = peer;
-      peer.ontrack = ({ streams: [stream] }) => stream && this.play(stream);
-      peer.onconnectionstatechange = () => this.onConnectionState(peer.connectionState);
+      peer.ontrack = ({ streams: [stream] }) => {
+        if (stream && attempt === this.attempt) this.play(stream, attempt);
+      };
+      peer.onconnectionstatechange = () => {
+        if (attempt === this.attempt) this.onConnectionState(peer.connectionState, attempt);
+      };
       for (const track of this.microphone.getAudioTracks()) peer.addTrack(track, this.microphone);
 
       await peer.setLocalDescription(await peer.createOffer());
-      const offer: RealtimeCallOffer = { offerSdp: peer.localDescription?.sdp ?? '', avatar };
-      const answer = await firstValueFrom(this.http.post<RealtimeCallAnswer>('/api/realtime/calls', offer));
+      if (attempt !== this.attempt) return;
+      const offer: RealtimeCallOffer = {
+        offerSdp: peer.localDescription?.sdp ?? '',
+        avatar,
+        caseId,
+      };
+      const answer = await firstValueFrom(
+        this.http.post<RealtimeCallAnswer>('/api/realtime/calls', offer),
+      );
+      if (attempt !== this.attempt) {
+        await this.release(answer.sessionId);
+        return;
+      }
       this.sessionId = answer.sessionId;
       await peer.setRemoteDescription({ type: 'answer', sdp: answer.answerSdp });
     } catch (error) {
-      await this.fail(error);
+      await this.fail(error, attempt);
     }
   }
 
@@ -50,27 +72,28 @@ export class RealtimeCall {
     if (sessionId) await this.release(sessionId);
   }
 
-  private play(stream: MediaStream): void {
+  private play(stream: MediaStream, attempt: number): void {
     this.remoteStream.set(stream);
     this.player.srcObject = stream;
-    this.player.play().catch((error: unknown) => this.fail(error));
+    this.player.play().catch((error: unknown) => this.fail(error, attempt));
   }
 
-  private onConnectionState(state: RTCPeerConnectionState): void {
+  private onConnectionState(state: RTCPeerConnectionState, attempt: number): void {
     if (state === 'connected' && this.status() === 'connecting') {
       this.status.set('connected');
       // Greet only once media flows; an earlier greeting would be spoken into a half-open connection.
       if (this.sessionId) {
-        firstValueFrom(this.http.post(`/api/realtime/calls/${this.sessionId}/greeting`, null)).catch((error: unknown) =>
-          this.fail(error),
-        );
+        firstValueFrom(
+          this.http.post(`/api/realtime/calls/${this.sessionId}/greeting`, null),
+        ).catch((error: unknown) => this.fail(error, attempt));
       }
     } else if (state === 'failed') {
-      void this.fail(new Error('The audio connection failed.'));
+      void this.fail(new Error('The audio connection failed.'), attempt);
     }
   }
 
-  private async fail(error: unknown): Promise<void> {
+  private async fail(error: unknown, attempt: number): Promise<void> {
+    if (attempt !== this.attempt) return;
     const sessionId = this.sessionId;
     this.teardown();
     this.error.set(error instanceof Error ? error.message : 'The call could not be connected.');
@@ -79,10 +102,13 @@ export class RealtimeCall {
   }
 
   private async release(sessionId: string): Promise<void> {
-    await firstValueFrom(this.http.delete(`/api/realtime/calls/${sessionId}`)).catch(() => undefined);
+    await firstValueFrom(this.http.delete(`/api/realtime/calls/${sessionId}`)).catch(
+      () => undefined,
+    );
   }
 
   private teardown(): void {
+    this.attempt++;
     this.peer?.close();
     this.peer = null;
     for (const track of this.microphone?.getTracks() ?? []) track.stop();

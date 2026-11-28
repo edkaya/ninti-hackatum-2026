@@ -11,7 +11,7 @@ Built for the Avelios challenge at HackaTUM 2026: [docs/challenge.md](docs/chall
 - The gate is a **pure, deterministic function**: no I/O, no side effects. Keep it that way.
 - The prompt composer is **plain code, no LLM**.
 - The verifier runs **off the critical path**.
-- Case sheets stay server-side. Never send a `CaseSheet` to the browser.
+- Case sheets stay server-side during ordinary consultation flows. The explicit local debug endpoint can expose the imported draft when `CASE_DEBUG_ENABLED=true` outside production.
 
 Read [docs/architecture.md](docs/architecture.md) (especially **Decisions**) before changing anything in `realtime/`, `engine/` or `gate/`.
 
@@ -37,7 +37,7 @@ Env vars: copy `.env.example` to `.env`. All keys are **server only**; the brows
 
 ## Repo map
 ```
-apps/api/src/      realtime/ engine/ gate/ case/ coach/ feedback/ events/ session-log/
+apps/api/src/      realtime/ engine/ gate/ case-engine/ coach/ feedback/ events/ session-log/
 apps/web/src/app/  features/ (library, builder, door-note, interview, feedback), core/ (realtime, avatar, events)
 packages/shared/   contract types shared by api + web
 data/cases/        hand-written case sheets (JSON), seed data loaded into the database

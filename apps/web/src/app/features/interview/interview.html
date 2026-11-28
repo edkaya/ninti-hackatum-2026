@@ -1,18 +1,89 @@
 <main class="room">
+  <a class="back" routerLink="/cases">Back to cases</a>
   <h1>Consultation room</h1>
-  <p class="status" role="status" aria-live="polite" [attr.data-status]="call.status()">
-    {{ statusLabel() }}
-  </p>
-  @if (call.error(); as error) {
-    <p class="error" role="alert">{{ error }}</p>
-  }
-  <app-realtime-avatar #avatar [stream]="call.remoteStream()" [inCall]="inCall()" />
-  @if (inCall()) {
-    <button type="button" class="secondary" (click)="call.end()">End consultation</button>
+
+  @if (doorNote(); as active) {
+    @for (note of [active]; track note.id) {
+      <section
+        class="consultation"
+        [attr.aria-label]="note.reasonForVisit ?? 'Patient consultation'"
+      >
+        <h2>{{ note.reasonForVisit ?? 'Patient consultation' }}</h2>
+        <p class="hint">
+          @if (note.age) {
+            {{ note.age.value }} {{ note.age.unit }}
+          }
+          @if (note.sex) {
+            · {{ note.sex }}
+          }
+          @if (note.speaker === 'caregiver') {
+            · Speaking with the patient’s mother
+          }
+        </p>
+        @if (note.avatar; as assignedAvatar) {
+          <app-realtime-avatar
+            #avatar
+            [fixedAvatar]="assignedAvatar"
+            [stream]="call.remoteStream()"
+            [inCall]="inCall()"
+          />
+          <p class="status" role="status" [attr.data-status]="call.status()">{{ statusLabel() }}</p>
+          @if (call.error(); as error) {
+            <p class="error" role="alert">{{ error }}</p>
+          }
+          @if (inCall()) {
+            <button type="button" class="secondary" (click)="call.end()">End consultation</button>
+          } @else {
+            <button type="button" (click)="start(note, avatar)">Start consultation</button>
+          }
+        } @else {
+          <p class="hint">This case needs an avatar before a consultation can start.</p>
+        }
+        <button type="button" class="secondary" (click)="openPatientInfo(patientInfo)">
+          Patient information
+        </button>
+      </section>
+
+      <dialog
+        #patientInfo
+        class="patient-info"
+        aria-labelledby="patient-info-title"
+        (close)="debugEnabled.set(false)"
+      >
+        <header>
+          <div>
+            <h2 id="patient-info-title">Patient information</h2>
+            <p class="hint">{{ note.reasonForVisit ?? 'Patient consultation' }}</p>
+          </div>
+          <button type="button" class="secondary" (click)="patientInfo.close()" autofocus>
+            Close
+          </button>
+        </header>
+        @if (debugAvailable()) {
+          @if (debugError()) {
+            <p class="error" role="alert">Patient information could not be loaded.</p>
+          } @else if (debugData()) {
+            @for (section of debugSections(); track section.key) {
+              <section class="patient-info-section">
+                <h3>{{ section.label }}</h3>
+                <pre>{{ section.value | json }}</pre>
+              </section>
+            }
+          } @else {
+            <p role="status">Loading patient information…</p>
+          }
+        } @else {
+          <p>Full patient information is available in development debug mode.</p>
+          <p>
+            Set <code>CASE_DEBUG_ENABLED=true</code> in the repository’s <code>.env</code> and
+            restart the API.
+          </p>
+        }
+      </dialog>
+    }
+  } @else if (doorNoteError()) {
+    <p class="error" role="alert">This case could not be loaded.</p>
   } @else {
-    <button type="button" [disabled]="avatar.switchingAvatar()" (click)="start(avatar)">
-      Knock and enter
-    </button>
+    <p role="status">Loading case…</p>
   }
-  <p class="hint">Use Chrome and a headset for the best experience.</p>
 </main>

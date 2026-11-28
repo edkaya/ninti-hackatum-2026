@@ -1,0 +1,35 @@
+:host {
+  display: grid;
+  justify-items: center;
+  padding: clamp(1rem, 5vw, 4rem);
+}
+
+.catalog {
+  width: min(100%, 55rem);
+}
+
+h1 {
+  margin: 0 0 1.5rem;
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
+.case-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.75rem;
+}
+
+.error {
+  color: var(--danger);
+}
+
+button {
+  padding: 0.6rem 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  color: var(--on-accent);
+  background: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}

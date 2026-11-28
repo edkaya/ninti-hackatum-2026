@@ -27,7 +27,7 @@ export class AvatarViewer {
     });
   }
 
-  async initialize(container: HTMLElement): Promise<void> {
+  async initialize(container: HTMLElement, initialAvatar = defaultAvatar): Promise<void> {
     try {
       const [{ TalkingHead }, { HeadAudio }] = await Promise.all([
         import('@met4citizen/talkinghead'),
@@ -41,7 +41,8 @@ export class AvatarViewer {
         lipsyncModules: [],
       });
       this.head = head;
-      await this.showAvatar(defaultAvatar);
+      this.selected.set(initialAvatar);
+      await this.showAvatar(initialAvatar);
       if (this.destroyRef.destroyed) return;
 
       const assets = new URL('headaudio/', this.document.baseURI);
