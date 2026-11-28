@@ -1,5 +1,5 @@
 import type { Mood, SessionState } from '@ninti/shared';
-import { assess } from './assess.js';
+import { assess, assessSignals } from './assess.js';
 
 const state = (mood: Mood = 'neutral') => ({ trust: 2, mood }) as SessionState;
 
@@ -27,4 +27,10 @@ describe('gate assess', () => {
   it('leaves a plain question alone', () => {
     expect(assess(state('sad'), { text: 'Do you smoke?' })).toEqual({ signals: [], trustDelta: 0, mood: 'sad', reasons: [] });
   });
+
+  it('applies the same trust and mood rules to signals the router model judged', () => {
+    expect(assessSignals(state('anxious'), ['empathy'])).toMatchObject({ trustDelta: 1, mood: 'relieved' });
+    expect(assessSignals(state(), ['judgemental', 'empathy'])).toMatchObject({ trustDelta: -1, mood: 'irritated' });
+  });
 });
+

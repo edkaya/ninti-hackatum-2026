@@ -53,6 +53,7 @@ export class RealtimeService implements OnModuleDestroy {
       const call = await this.openaiCalls.create(offerSdp, voice);
       callId = call.callId;
       const session = this.createSession(sessionId, patient, voice);
+      this.engine.onMoodChange(sessionId, (change) => this.changeMood(sessionId, change));
       const moods = new BehaviorSubject<MoodEvent>({ type: 'mood', mood: this.engine.mood(sessionId) ?? 'neutral' });
       this.calls.set(sessionId, { callId, session, patient, moods });
       await this.attachSideband(session, callId, patient.instructions);
@@ -129,9 +130,10 @@ export class RealtimeService implements OnModuleDestroy {
         audio: {
           input: {
             transcription:
+              // Pinned to English: unpinned, a mumbled phrase was transcribed as Swedish ("Jag är inte sorry").
               transcriptionModel === 'gpt-realtime-whisper'
-                ? { model: transcriptionModel, delay: transcriptionDelay }
-                : { model: transcriptionModel },
+                ? { model: transcriptionModel, delay: transcriptionDelay, language: 'en' }
+                : { model: transcriptionModel, language: 'en' },
             noiseReduction: noiseReduction === 'off' ? null : { type: noiseReduction },
             turnDetection: this.turnDetection(),
           },
@@ -142,8 +144,7 @@ export class RealtimeService implements OnModuleDestroy {
 
     session.on('transport_event', (event) => {
       if (event.type === 'conversation.item.input_audio_transcription.completed' && typeof event.transcript === 'string') {
-        const change = this.engine.studentSaid(sessionId, event.transcript);
-        if (change) this.changeMood(sessionId, change);
+        this.engine.studentSaid(sessionId, event.transcript);
       }
     });
     attachInterruptionGuard(session, {

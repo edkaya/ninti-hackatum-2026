@@ -7,7 +7,7 @@ import {
   Param,
   Post,
 } from '@nestjs/common';
-import type { PatientSummary } from '@ninti/shared';
+import type { CasePlan, PatientSummary } from '@ninti/shared';
 import { CreateCaseDto } from './dto/create-case.dto.js';
 import { CaseEngineService } from './case-engine.service.js';
 
@@ -21,7 +21,7 @@ export class CaseEngineController {
   }
 
   @Post()
-  create(@Body() input: CreateCaseDto): PatientSummary {
+  create(@Body() input: CreateCaseDto): Promise<PatientSummary> {
     return this.cases.create(input);
   }
 
@@ -29,6 +29,12 @@ export class CaseEngineController {
   @HttpCode(204)
   delete(@Param('caseId') caseId: string): void {
     this.cases.delete(caseId);
+  }
+
+  /** Teacher view behind "Reveal the case": the planned facts, never the diagnosis. Not used by the interview flow. */
+  @Get(':caseId/plan')
+  plan(@Param('caseId') caseId: string): CasePlan {
+    return this.cases.plan(caseId);
   }
 
   @Get(':caseId/door-note')

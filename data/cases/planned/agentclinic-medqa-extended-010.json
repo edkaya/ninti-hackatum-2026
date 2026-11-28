@@ -1,0 +1,753 @@
+{
+  "id": "agentclinic-medqa-extended-010",
+  "version": 2,
+  "status": "draft",
+  "source": {
+    "kind": "imported",
+    "author": "AgentClinic",
+    "attribution": [
+      "https://github.com/SamuelSchmidgall/AgentClinic/blob/b6fbe22300e99a267a7ac94eaa465ab552eef741/agentclinic_medqa_extended.jsonl#L10"
+    ]
+  },
+  "meta": {
+    "title": "Lower abdominal tenderness after delivery",
+    "learnerLevel": "clinical",
+    "difficulty": 1,
+    "system": "obstetrics",
+    "diagnosis": "Endometritis",
+    "differentials": [],
+    "learningObjectives": [
+      "Evaluate and manage a patient presenting with postpartum fever and abdominal tenderness."
+    ],
+    "notes": "Interview sheet planned by gpt-5.5."
+  },
+  "doorNote": {
+    "age": 24,
+    "sex": "female",
+    "name": "Ruby Kent",
+    "setting": "History-taking consultation",
+    "reasonForVisit": "Lower abdominal tenderness after delivery"
+  },
+  "patient": {
+    "ice": {
+      "ideas": "not sure what it is",
+      "concerns": "something may be wrong after the delivery",
+      "expectations": "to be checked and helped with the tenderness"
+    }
+  },
+  "defaults": {
+    "personalityId": "neutral",
+    "avatar": "Jane"
+  },
+  "facts": [
+    {
+      "id": "opening.lower-abdominal-tenderness-after-delivery",
+      "category": "opening",
+      "subcategory": "lower abdominal tenderness after delivery",
+      "clinical": "Lower abdominal tenderness after delivery",
+      "lay": [
+        "I've got tenderness low down in my belly after giving birth."
+      ],
+      "disclosure": "opening",
+      "present": true,
+      "triggers": [
+        "What brought you in today?",
+        "How can I help you this time?",
+        "What problem are you here about?",
+        "Tell me what has been troubling you since the delivery.",
+        "What is the main thing you want checked today?",
+        "Where are you feeling sore?",
+        "Can you describe the pain or tenderness you've noticed?",
+        "Have you had any belly tenderness after giving birth?",
+        "Is there pain low down in your abdomen?",
+        "What symptoms started after the birth?",
+        "What made you seek medical help now?",
+        "Can you tell me about the lower abdominal tenderness mentioned today?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.recent-delivery",
+      "category": "hpi",
+      "subcategory": "recent delivery",
+      "clinical": "The patient is in the postpartum period after delivering an 11 pound boy vaginally at 40 weeks gestation.",
+      "lay": [
+        "I've recently had my baby."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Have you given birth recently?",
+        "When did this start in relation to having your baby?",
+        "Are you currently in the period after childbirth?",
+        "Can you tell me about your recent birth?",
+        "Did the tenderness begin after you delivered?",
+        "Have you just had a baby?",
+        "What happened before these symptoms came on?",
+        "Were you pregnant recently?",
+        "Is this happening soon after your delivery?",
+        "Can you talk me through the timing around the birth?",
+        "Did these problems come on in the days after childbirth?",
+        "What was the recent pregnancy outcome?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.vaginal-delivery",
+      "category": "hpi",
+      "subcategory": "mode of delivery",
+      "clinical": "vaginally",
+      "lay": [
+        "I delivered vaginally."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Was the birth vaginal or by caesarean?",
+        "How was your baby delivered?",
+        "Did you have a vaginal delivery?",
+        "Was there an operation for the delivery?",
+        "Can you describe the type of birth you had?",
+        "Did the baby come normally through the birth canal?",
+        "Were you taken to theatre for a C-section?",
+        "What method of delivery did you have?",
+        "Was it a surgical delivery or not?",
+        "Did you give birth without a caesarean?",
+        "How did the labour end?",
+        "Was your delivery through the vagina?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.baby-weight-eleven-pounds",
+      "category": "hpi",
+      "subcategory": "baby's size",
+      "clinical": "11 pound boy",
+      "lay": [
+        "He was a boy.",
+        "He weighed 11 pounds."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "triggers": [
+        "How big was your baby?",
+        "What did your baby weigh at birth?",
+        "Was your baby a large baby?",
+        "Do you know the birth weight?",
+        "Can you tell me the baby's size when he was born?",
+        "Was the baby heavier than expected?",
+        "How much did he weigh?",
+        "Was your newborn small, average, or big?",
+        "Did anyone mention your baby's weight?",
+        "What was his weight after delivery?",
+        "Was there anything notable about the baby's size?",
+        "Did you deliver a particularly big baby?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.gestation-forty-weeks",
+      "category": "hpi",
+      "subcategory": "gestation at delivery",
+      "clinical": "at 40 weeks gestation",
+      "lay": [
+        "I was 40 weeks along when I delivered."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "triggers": [
+        "How many weeks pregnant were you when you delivered?",
+        "Were you full term at the birth?",
+        "At what gestation did you have the baby?",
+        "How far along were you when labour happened?",
+        "Did you deliver before your due date?",
+        "Was the baby born around 40 weeks?",
+        "What week of pregnancy were you in at delivery?",
+        "Was it a term delivery?",
+        "Do you remember your gestational age when he was born?",
+        "How close to your due date did you give birth?",
+        "Was the pregnancy carried to full term?",
+        "Did labour happen at 40 weeks?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "hpi.prolonged-labor",
+      "category": "hpi",
+      "subcategory": "prolonged labor",
+      "clinical": "She experienced a prolonged course during labor.",
+      "lay": [
+        "The labour went on for a long time."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "How was your labour?",
+        "Was the labour long?",
+        "Did the delivery take a prolonged time?",
+        "Can you describe the course of labour?",
+        "Were you in labour for longer than expected?",
+        "Did things drag on during labour?",
+        "Was there anything difficult about the labour itself?",
+        "Did anyone say the labour was prolonged?",
+        "How long did the labour feel to you?",
+        "Was the birth process drawn out?",
+        "Did labour progress slowly?",
+        "Were there delays during labour?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.increased-urination-frequency",
+      "category": "hpi",
+      "subcategory": "increased frequency of urination",
+      "clinical": "She reports increased frequency of urination",
+      "lay": [
+        "I'm needing to pee more often than usual."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Have you been passing urine more often?",
+        "Any change in how frequently you pee?",
+        "Are you needing to go to the toilet a lot?",
+        "Have you noticed increased urinary frequency?",
+        "Do you feel you are urinating more than usual?",
+        "How often are you going for a wee?",
+        "Has your bladder been making you go more often?",
+        "Are you making more trips to the bathroom?",
+        "Any urinary symptoms like going frequently?",
+        "Since delivery, have you needed to pee more?",
+        "Do you keep needing to pass water?",
+        "Has the frequency of urination increased?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.fever",
+      "category": "hpi",
+      "subcategory": "fever",
+      "clinical": "Fever",
+      "lay": [
+        "I've had a fever."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Have you had a fever?",
+        "Have you felt hot or feverish?",
+        "Any high temperature?",
+        "Have you been running a temperature?",
+        "Have you had chills or felt hot?",
+        "Did you notice a fever after giving birth?",
+        "Have you felt unwell with temperature?",
+        "Any episodes of feeling very warm?",
+        "Has anyone checked your temperature?",
+        "Do you feel feverish along with the tenderness?",
+        "Have you had signs of a temperature?",
+        "Has there been any fever since the delivery?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "pmh.uncomplicated-pregnancy",
+      "category": "pmh",
+      "subcategory": "pregnancy course",
+      "clinical": "Uncomplicated pregnancy leading up to a vaginal delivery.",
+      "lay": [
+        "The pregnancy itself was uncomplicated up until the delivery."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "How was the pregnancy before labour?",
+        "Were there any problems during pregnancy?",
+        "Did you have complications while pregnant?",
+        "Was the pregnancy straightforward before delivery?",
+        "Any issues leading up to the birth?",
+        "Did anything go wrong during the pregnancy itself?",
+        "How had things been antenatally?",
+        "Were there concerns before you went into labour?",
+        "Was it an uncomplicated pregnancy?",
+        "Did you need extra treatment during pregnancy?",
+        "Can you summarize how the pregnancy went?",
+        "Were there pregnancy complications before the vaginal delivery?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "pmh.no-significant-medical-history",
+      "category": "pmh",
+      "subcategory": "significant past medical history",
+      "clinical": "No significant past medical or surgical history.",
+      "lay": [
+        "I don't have any significant medical history."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Do you have any medical conditions?",
+        "Any important illnesses in the past?",
+        "Have you been diagnosed with anything long term?",
+        "Do you have significant past medical problems?",
+        "Are you usually healthy?",
+        "Have you had any major health issues before this?",
+        "What medical history do you have?",
+        "Any chronic conditions I should know about?",
+        "Have you ever been treated for a serious illness?",
+        "Is there anything in your past health history?",
+        "Do you normally see doctors for any ongoing disease?",
+        "Before pregnancy, did you have medical problems?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "pmh.no-significant-surgical-history",
+      "category": "pmh",
+      "subcategory": "significant past surgical history",
+      "clinical": "No significant past medical or surgical history.",
+      "lay": [
+        "I haven't had any significant surgery."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Have you ever had surgery?",
+        "Any operations in the past?",
+        "Have you had any abdominal operations?",
+        "Is there any surgical history?",
+        "Have you ever been under the knife?",
+        "Did you have any procedures before this delivery?",
+        "What operations have you had previously?",
+        "Have you had surgery on your tummy or pelvis?",
+        "Any previous theatre admissions?",
+        "Have you ever needed an operation before?",
+        "Do you have past surgical problems I should know about?",
+        "Have you had significant surgical treatment in the past?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "social.no-smoking",
+      "category": "social",
+      "subcategory": "smoking",
+      "clinical": "Does not smoke, drink alcohol, or use illicit drugs.",
+      "lay": [
+        "I don't smoke."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Do you smoke?",
+        "Have you ever used cigarettes?",
+        "Are you a smoker?",
+        "Do you use tobacco?",
+        "Any smoking at the moment?",
+        "Do you vape or smoke cigarettes?",
+        "How many cigarettes do you smoke?",
+        "Have you smoked recently?",
+        "Is tobacco part of your routine?",
+        "Do you use nicotine in any form?",
+        "Would you say you are a non-smoker?",
+        "Any current cigarette use?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "social.no-alcohol",
+      "category": "social",
+      "subcategory": "alcohol use",
+      "clinical": "Does not smoke, drink alcohol, or use illicit drugs.",
+      "lay": [
+        "I don't drink alcohol."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Do you drink alcohol?",
+        "How much alcohol do you have?",
+        "Any drinking at the moment?",
+        "Do you use beer, wine, or spirits?",
+        "What is your alcohol intake like?",
+        "Have you had alcohol recently?",
+        "Do you ever drink?",
+        "How many units of alcohol do you have?",
+        "Is alcohol something you use?",
+        "Can I ask about your drinking habits?",
+        "Do you avoid alcohol?",
+        "Any regular alcoholic drinks?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "social.no-illicit-drug-use",
+      "category": "social",
+      "subcategory": "illicit drug use",
+      "clinical": "Does not smoke, drink alcohol, or use illicit drugs.",
+      "lay": [
+        "I don't use illicit drugs."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Do you use any recreational drugs?",
+        "Have you taken any illicit drugs?",
+        "Any street drug use?",
+        "Do you use substances not prescribed to you?",
+        "Have you used drugs recently?",
+        "Can I ask about non-medical drug use?",
+        "Do you take cocaine, cannabis, or anything similar?",
+        "Any history of illegal drug use?",
+        "Are recreational substances part of your life?",
+        "Do you use drugs to relax or cope?",
+        "Have you ever injected drugs?",
+        "Any current illicit substance use?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "social.lives-with-partner",
+      "category": "social",
+      "subcategory": "living situation",
+      "clinical": "Lives with her partner.",
+      "lay": [
+        "I live with my partner."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Who do you live with?",
+        "What is your home situation?",
+        "Do you live alone or with someone?",
+        "Is there anyone at home with you?",
+        "Can you tell me about who is in the household?",
+        "Are you living with your partner?",
+        "Who is around to support you at home?",
+        "Do you have someone staying with you?",
+        "What's your living arrangement?",
+        "Are you at home with family or a partner?",
+        "Who shares your home currently?",
+        "Is your partner living with you?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "ros.minor-breathing-difficulty",
+      "category": "ros",
+      "subcategory": "minor difficulty in breathing",
+      "clinical": "Complains of minor difficulty in breathing",
+      "lay": [
+        "I've had a little bit of trouble breathing."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Have you had any trouble breathing?",
+        "Any shortness of breath?",
+        "Do you feel breathless at all?",
+        "Have you noticed difficulty breathing?",
+        "Is your breathing normal?",
+        "Any minor breathing problems?",
+        "Do you get out of breath more than usual?",
+        "Have you felt like you can't catch your breath?",
+        "Any chest or breathing symptoms?",
+        "Since delivery, has breathing felt harder?",
+        "Are you comfortable with your breathing?",
+        "Have you complained of any breathing difficulty?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "ros.no-urinary-pain",
+      "category": "ros",
+      "subcategory": "urinary pain",
+      "clinical": "denies any urinary pain",
+      "lay": [
+        "It doesn't hurt when I pee."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Does it hurt when you pass urine?",
+        "Any pain when you pee?",
+        "Do you have burning with urination?",
+        "Is there stinging when you go to the toilet?",
+        "Have you had painful urination?",
+        "Any discomfort passing water?",
+        "Do you feel pain in your bladder when urinating?",
+        "Is peeing sore at all?",
+        "Any urinary burning along with the frequency?",
+        "When you pass water, is it painful?",
+        "Have you noticed pain on weeing?",
+        "Do you deny urinary pain?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "ros.no-headache",
+      "category": "ros",
+      "subcategory": "headache",
+      "clinical": "denies any urinary pain, headache, vomiting, or diarrhea.",
+      "lay": [
+        "I don't have a headache."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Have you had a headache?",
+        "Any head pain?",
+        "Is your head hurting?",
+        "Have you noticed headaches since delivery?",
+        "Do you have any pressure or pain in your head?",
+        "Any new headache with the fever?",
+        "Have you been troubled by headaches?",
+        "Is headache one of your symptoms?",
+        "Have you had pounding in your head?",
+        "Any severe head discomfort?",
+        "Are you headache-free?",
+        "Do you deny headache?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "ros.no-vomiting",
+      "category": "ros",
+      "subcategory": "vomiting",
+      "clinical": "denies any urinary pain, headache, vomiting, or diarrhea.",
+      "lay": [
+        "I haven't been vomiting."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Have you vomited?",
+        "Any vomiting?",
+        "Have you been sick?",
+        "Are you throwing up at all?",
+        "Any nausea leading to vomiting?",
+        "Have you brought anything up?",
+        "Since this started, have you been vomiting?",
+        "Is sickness part of the problem?",
+        "Have you had episodes of being sick?",
+        "Any gastrointestinal upset with vomiting?",
+        "Are you able to keep things down?",
+        "Do you deny vomiting?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "ros.no-diarrhea",
+      "category": "ros",
+      "subcategory": "diarrhea",
+      "clinical": "denies any urinary pain, headache, vomiting, or diarrhea.",
+      "lay": [
+        "I haven't had diarrhea."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Have you had diarrhea?",
+        "Any loose stools?",
+        "Have your bowels been runny?",
+        "Are you opening your bowels more loosely than usual?",
+        "Any watery bowel motions?",
+        "Have you had diarrhoea with the belly tenderness?",
+        "Is there any upset stomach with loose poo?",
+        "Have you been rushing to the toilet for bowel movements?",
+        "Any change to looser stools?",
+        "Are your stools normal rather than diarrheal?",
+        "Have you had frequent watery stools?",
+        "Do you deny diarrhea?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "normal.allergies",
+      "category": "allergy",
+      "subcategory": "allergies",
+      "clinical": "Not in the case; safe normal answer about allergies.",
+      "lay": [
+        "I don't have any allergies that I know of."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Do you have any allergies?",
+        "Are you allergic to any medicines?",
+        "Any food allergies?",
+        "Do you react badly to anything?",
+        "Have you ever had an allergic reaction?",
+        "Any known drug allergies?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.family-history",
+      "category": "family",
+      "subcategory": "family history",
+      "clinical": "Not in the case; safe normal answer about family history.",
+      "lay": [
+        "There isn't anything major in my family that I know of."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Any illnesses that run in your family?",
+        "What is your family medical history?",
+        "Do your parents have major health problems?",
+        "Any inherited conditions in the family?",
+        "Is there a family history I should know about?",
+        "Any significant diseases among close relatives?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.skin-rash",
+      "category": "ros",
+      "subcategory": "skin rash",
+      "clinical": "Not in the case; safe normal answer about skin rash.",
+      "lay": [
+        "I haven't noticed any rashes."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Have you had any rashes?",
+        "Any changes on your skin?",
+        "Have you noticed itching or a rash?",
+        "Any new spots or skin problems?",
+        "Is your skin okay?",
+        "Have you seen any redness or rash anywhere?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.vision",
+      "category": "ros",
+      "subcategory": "vision",
+      "clinical": "Not in the case; safe normal answer about vision.",
+      "lay": [
+        "My vision has been normal."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Any changes in your vision?",
+        "Can you see normally?",
+        "Have you had blurred vision?",
+        "Any problems with your eyesight?",
+        "Have you noticed visual changes?",
+        "Is your sight the same as usual?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.joint-pain",
+      "category": "ros",
+      "subcategory": "joint pain",
+      "clinical": "Not in the case; safe normal answer about joint pain.",
+      "lay": [
+        "My joints feel fine."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Any joint pains?",
+        "Do your joints ache?",
+        "Have you had swollen joints?",
+        "Any pain in your knees, wrists, or ankles?",
+        "Are your joints moving normally?",
+        "Any new stiffness in your joints?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    }
+  ],
+  "fallbacks": {
+    "medicalNotInCase": "unsure",
+    "personalNotInCase": "improviseConsistent"
+  },
+  "communication": {
+    "iceToElicit": [],
+    "mustAskPatientQuestions": []
+  }
+}

@@ -1,0 +1,871 @@
+{
+  "id": "agentclinic-medqa-extended-005",
+  "version": 2,
+  "status": "draft",
+  "source": {
+    "kind": "imported",
+    "author": "AgentClinic",
+    "attribution": [
+      "https://github.com/SamuelSchmidgall/AgentClinic/blob/b6fbe22300e99a267a7ac94eaa465ab552eef741/agentclinic_medqa_extended.jsonl#L5"
+    ]
+  },
+  "meta": {
+    "title": "Fever and side pain",
+    "learnerLevel": "clinical",
+    "difficulty": 1,
+    "system": "renal",
+    "diagnosis": "Acute interstitial nephritis",
+    "differentials": [],
+    "learningObjectives": [
+      "Assess and diagnose the patient presenting with fatigue, flank pain, and fever after recent antibiotic treatment for acute sinusitis."
+    ],
+    "notes": "Interview sheet planned by gpt-5.5."
+  },
+  "doorNote": {
+    "age": 62,
+    "sex": "female",
+    "name": "Helen Ford",
+    "setting": "History-taking consultation",
+    "reasonForVisit": "Fever and side pain"
+  },
+  "patient": {
+    "ice": {
+      "ideas": "not sure what it is",
+      "concerns": "that the fever and side pain are not going away",
+      "expectations": "to find out what is causing this and get help with it"
+    }
+  },
+  "defaults": {
+    "personalityId": "neutral",
+    "avatar": "Angela"
+  },
+  "facts": [
+    {
+      "id": "opening.main-complaint",
+      "category": "opening",
+      "subcategory": "main complaint",
+      "clinical": "The patient presents with complaints of fatigue, flank pain, and a persistent fever.",
+      "lay": [
+        "I've been feeling really tired, with pain in my side and a fever that won't go away."
+      ],
+      "disclosure": "opening",
+      "present": true,
+      "triggers": [
+        "What brought you in today?",
+        "How can I help you today?",
+        "Tell me what has been going on.",
+        "What made you decide to seek help now?",
+        "What symptoms are troubling you most?",
+        "Can you describe the main problem?",
+        "What would you like to talk about today?",
+        "What has been bothering you lately?",
+        "Why have you come to the clinic?",
+        "Start from the beginning—what has happened?",
+        "What is the reason for your visit?",
+        "What are your main concerns today?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.fatigue",
+      "category": "hpi",
+      "subcategory": "fatigue",
+      "clinical": "The patient presents with complaints of fatigue, flank pain, and a persistent fever.",
+      "lay": [
+        "I've been feeling very tired."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Have you been feeling tired or run down?",
+        "Do you have any fatigue?",
+        "How has your energy been?",
+        "Have you felt more exhausted than usual?",
+        "Are you feeling weak or drained?",
+        "Has tiredness been part of this illness?",
+        "Would you say your energy level has changed?",
+        "Have you been unusually worn out?",
+        "Are you able to keep up with your usual day?",
+        "Do you feel generally fatigued?",
+        "Any lack of energy with this?",
+        "Have you noticed feeling washed out?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "hpi.flank-pain",
+      "category": "hpi",
+      "subcategory": "flank pain",
+      "clinical": "The patient presents with complaints of fatigue, flank pain, and a persistent fever.",
+      "lay": [
+        "I have pain in my side, around the flank area."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Where is the pain?",
+        "Are you having any pain in your side?",
+        "Do you have flank pain?",
+        "Can you point to where it hurts?",
+        "Is the discomfort in your back or side?",
+        "Have you noticed pain near your waist on either side?",
+        "Tell me more about the side pain.",
+        "Is there any pain around your kidney area?",
+        "Does anything hurt around your flank?",
+        "Are you sore in your side or lower back?",
+        "What kind of pain are you having with the fever?",
+        "Is the pain located more in the front, back, or side?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.persistent-fever",
+      "category": "hpi",
+      "subcategory": "fever",
+      "clinical": "The patient presents with complaints of fatigue, flank pain, and a persistent fever.",
+      "lay": [
+        "I've had a fever that has kept going."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Have you had a fever?",
+        "Are you running a temperature?",
+        "Have you felt feverish?",
+        "Has the fever gone away or stayed around?",
+        "Do you keep getting high temperatures?",
+        "Any persistent fever with these symptoms?",
+        "Have you been hot or chilled with this illness?",
+        "Is the temperature still present?",
+        "Have you checked for a fever?",
+        "Are you still having fevers now?",
+        "Has fever been one of the main issues?",
+        "Have you had ongoing temperatures since this started?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.symptoms-persisted-after-sinusitis",
+      "category": "hpi",
+      "subcategory": "symptoms after sinusitis",
+      "clinical": "She reports that these symptoms have continued despite the resolution of her sinusitis symptoms.",
+      "lay": [
+        "The tiredness, side pain, and fever kept going even after my sinus symptoms cleared up."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Did these symptoms continue after your sinus problem improved?",
+        "What happened to the fever and pain once the sinus symptoms settled?",
+        "Are the current symptoms separate from the sinus infection?",
+        "Did you feel better overall after the sinusitis went away?",
+        "Have the tiredness and fever persisted even though the sinus symptoms resolved?",
+        "Did anything remain after the sinus infection cleared?",
+        "When your sinus symptoms improved, did the rest of this improve too?",
+        "Were you still unwell after the sinusitis was over?",
+        "Did the side pain start or continue despite the sinus symptoms clearing?",
+        "How did your current symptoms change after treatment for sinusitis?",
+        "Did you recover fully from the sinus infection?",
+        "What symptoms were left after the sinus symptoms resolved?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.sinusitis-resolved",
+      "category": "hpi",
+      "subcategory": "sinusitis symptoms resolved",
+      "clinical": "despite the resolution of her sinusitis symptoms",
+      "lay": [
+        "My sinus symptoms have cleared up."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "How are your sinus symptoms now?",
+        "Did the sinus infection clear up?",
+        "Are you still having sinus trouble?",
+        "Has the sinusitis resolved?",
+        "Do you still have the sinus symptoms you had before?",
+        "What happened to the sinus congestion or sinus symptoms?",
+        "Did the original sinus problem get better?",
+        "Are the sinus complaints gone now?",
+        "Did treatment help your sinus symptoms?",
+        "Have the symptoms from the sinus infection settled?",
+        "Is the sinus issue still active?",
+        "Did your sinus symptoms go away?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "hpi.amoxicillin-for-sinusitis",
+      "category": "hpi",
+      "subcategory": "amoxicillin course",
+      "clinical": "She was initially treated with amoxicillin for acute sinusitis for 12 days",
+      "lay": [
+        "I was first put on amoxicillin for the sinus infection.",
+        "I took it for 12 days."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "triggers": [
+        "Were you given any antibiotics for the sinus infection?",
+        "What was the first medicine used for the sinusitis?",
+        "Did you take amoxicillin recently?",
+        "How was the acute sinusitis treated at first?",
+        "Can you name the antibiotic you started with?",
+        "What infection medicine were you prescribed initially?",
+        "How long were you on amoxicillin?",
+        "Was amoxicillin part of the recent treatment?",
+        "Did a doctor start you on an antibiotic before the current symptoms?",
+        "For how many days did you take the first antibiotic?",
+        "What did you take during the sinus infection?",
+        "Tell me about the antibiotic course you had for sinusitis."
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.rash-during-amoxicillin",
+      "category": "hpi",
+      "subcategory": "rash during antibiotic treatment",
+      "clinical": "during which she developed a rash",
+      "lay": [
+        "While I was taking the amoxicillin, I developed a rash."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Did you get a rash while on the antibiotic?",
+        "Any skin changes during the amoxicillin course?",
+        "Did anything happen to your skin while you were taking the first antibiotic?",
+        "Were there any reactions while you were on amoxicillin?",
+        "Did you notice a rash during treatment?",
+        "Did your skin break out when you were taking the sinus medicine?",
+        "Was there any rash with the recent antibiotic?",
+        "Did you develop any new skin problem during the 12-day course?",
+        "Any hives or rash while on the initial medication?",
+        "What happened while you were taking amoxicillin?",
+        "Did the antibiotic cause any noticeable skin issue?",
+        "Was the rash present during the first antibiotic?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.cephalexin-additional-week",
+      "category": "hpi",
+      "subcategory": "cephalexin course",
+      "clinical": "The antibiotic was then changed to cephalexin for an additional week",
+      "lay": [
+        "They changed the antibiotic to cephalexin.",
+        "I took that for another week."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "triggers": [
+        "Was your antibiotic changed after the rash?",
+        "What did they switch you to after amoxicillin?",
+        "Did you take cephalexin recently?",
+        "What was the second antibiotic?",
+        "How long were you on cephalexin?",
+        "After the first antibiotic, what treatment did you receive?",
+        "Were you prescribed another week of antibiotics?",
+        "Can you tell me what medicine replaced the amoxicillin?",
+        "Did you have a course of cephalexin as well?",
+        "What happened with the antibiotic once the rash appeared?",
+        "Was there an additional antibiotic after the initial one?",
+        "For how many days did you take the replacement antibiotic?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.rash-resolved",
+      "category": "hpi",
+      "subcategory": "rash resolved",
+      "clinical": "and the rash resolved.",
+      "lay": [
+        "The rash has gone away now."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Is the rash still there?",
+        "Did the rash go away?",
+        "What happened to the rash after the antibiotic was changed?",
+        "Has your skin cleared up?",
+        "Are you still having the skin rash now?",
+        "Did the rash resolve?",
+        "Was the rash temporary or ongoing?",
+        "How is the rash today?",
+        "Did the skin problem settle after the change in medicine?",
+        "Is there any rash currently?",
+        "Has the earlier rash disappeared?",
+        "Did the rash persist after the cephalexin?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "pmh.essential-hypertension",
+      "category": "pmh",
+      "subcategory": "essential hypertension",
+      "clinical": "Essential hypertension, hyperlipidemia, gastric reflux",
+      "lay": [
+        "I have high blood pressure."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "triggers": [
+        "Do you have high blood pressure?",
+        "What long-term medical conditions do you have?",
+        "Have you been diagnosed with hypertension?",
+        "Any history of raised blood pressure?",
+        "Are you treated for blood pressure problems?",
+        "Do you have any cardiovascular medical history?",
+        "Has a doctor ever told you your blood pressure is high?",
+        "What ongoing illnesses are you known to have?",
+        "Is hypertension on your medical record?",
+        "Do you take anything because of blood pressure?",
+        "Do you have any chronic health problems such as high blood pressure?",
+        "Tell me about your background medical conditions."
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "pmh.hyperlipidemia",
+      "category": "pmh",
+      "subcategory": "hyperlipidemia",
+      "clinical": "Essential hypertension, hyperlipidemia, gastric reflux",
+      "lay": [
+        "I have high cholesterol."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "triggers": [
+        "Do you have high cholesterol?",
+        "Have you been told your lipids are raised?",
+        "Any history of hyperlipidemia?",
+        "Are you treated for cholesterol?",
+        "Do you have problems with blood fats or cholesterol?",
+        "Is high cholesterol one of your conditions?",
+        "Have you ever needed medicine for cholesterol levels?",
+        "What metabolic conditions have you been diagnosed with?",
+        "Do you know if your cholesterol is high?",
+        "Any long-term cholesterol problem?",
+        "Has your doctor mentioned elevated lipids?",
+        "Apart from blood pressure, any cholesterol issues?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "pmh.gastric-reflux",
+      "category": "pmh",
+      "subcategory": "gastric reflux",
+      "clinical": "Essential hypertension, hyperlipidemia, gastric reflux",
+      "lay": [
+        "I have reflux."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "triggers": [
+        "Do you have reflux?",
+        "Any history of heartburn or acid reflux?",
+        "Have you been diagnosed with gastric reflux?",
+        "Do you get stomach acid coming up?",
+        "Is reflux one of your medical problems?",
+        "Any long-standing indigestion or reflux condition?",
+        "Do you take medicine for acid reflux?",
+        "Have you had problems with heartburn?",
+        "What stomach or acid-related conditions do you have?",
+        "Do you have GERD or reflux disease?",
+        "Any chronic upper stomach acid symptoms?",
+        "Has a doctor treated you for reflux?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "med.stable-regular-medications",
+      "category": "medication",
+      "subcategory": "stable regular medication regimen",
+      "clinical": "has been on a stable regimen of lisinopril, simvastatin, and omeprazole.",
+      "lay": [
+        "My regular medicines have been stable.",
+        "They are lisinopril, simvastatin, and omeprazole."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "triggers": [
+        "What regular medicines are you on?",
+        "Have there been any recent changes to your usual medications?",
+        "Can you list your daily tablets?",
+        "Are your long-term medications stable?",
+        "What prescriptions do you take all the time?",
+        "Do you take any regular medication at home?",
+        "Which medicines are part of your usual regimen?",
+        "Before the antibiotics, what medications were you already taking?",
+        "Are you on a stable set of medications?",
+        "What do you normally take for your medical conditions?",
+        "Could you go through your current medication list?",
+        "Have your routine medicines changed lately?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "med.lisinopril",
+      "category": "medication",
+      "subcategory": "lisinopril",
+      "clinical": "lisinopril, simvastatin, and omeprazole",
+      "lay": [
+        "I take lisinopril."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "triggers": [
+        "Do you take lisinopril?",
+        "What do you take for blood pressure?",
+        "Is lisinopril one of your usual tablets?",
+        "Are you on an ACE inhibitor such as lisinopril?",
+        "Which blood pressure medicine are you prescribed?",
+        "Can you name your antihypertensive medication?",
+        "For your high blood pressure, what medication do you use?",
+        "Is your blood pressure treated with lisinopril?",
+        "Do any of your daily tablets include lisinopril?",
+        "What medication is linked to your hypertension?",
+        "Are you taking any medicine ending in -pril?",
+        "Please identify the tablet you use for raised blood pressure."
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "med.simvastatin",
+      "category": "medication",
+      "subcategory": "simvastatin",
+      "clinical": "lisinopril, simvastatin, and omeprazole",
+      "lay": [
+        "I take simvastatin."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "triggers": [
+        "Do you take simvastatin?",
+        "What do you take for cholesterol?",
+        "Is a statin part of your medication list?",
+        "Which cholesterol tablet are you on?",
+        "Are you prescribed simvastatin regularly?",
+        "Do you use any lipid-lowering medicine?",
+        "Can you name the medication for your high cholesterol?",
+        "Is simvastatin one of your daily medicines?",
+        "What tablet do you take for raised lipids?",
+        "Are you taking a cholesterol medicine such as simvastatin?",
+        "Does your usual regimen include a statin?",
+        "For hyperlipidemia, what medication has been prescribed?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "med.omeprazole",
+      "category": "medication",
+      "subcategory": "omeprazole",
+      "clinical": "lisinopril, simvastatin, and omeprazole",
+      "lay": [
+        "I take omeprazole."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "triggers": [
+        "Do you take omeprazole?",
+        "What do you take for reflux?",
+        "Are you on a stomach acid medicine?",
+        "Is omeprazole one of your usual medications?",
+        "Which medication do you use for gastric reflux?",
+        "Do you take a proton pump inhibitor like omeprazole?",
+        "Can you name the tablet you take for heartburn?",
+        "Is there an acid-suppressing medicine in your regular list?",
+        "For reflux, what medicine has been prescribed?",
+        "Do you take anything to reduce stomach acid?",
+        "Does your daily regimen include omeprazole?",
+        "What medication helps your gastric reflux?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "social.non-smoker",
+      "category": "social",
+      "subcategory": "smoking",
+      "clinical": "Non-smoker, drinks alcohol socially, retired school teacher.",
+      "lay": [
+        "I don't smoke."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Do you smoke?",
+        "Have you ever been a smoker?",
+        "Are you a current smoker?",
+        "Do you use cigarettes?",
+        "Any tobacco use?",
+        "Do you smoke or vape?",
+        "Have you used tobacco products?",
+        "Would you describe yourself as a smoker?",
+        "Do you have a smoking history?",
+        "Any current cigarette use?",
+        "Is tobacco part of your lifestyle?",
+        "Do you smoke at all?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "social.alcohol-socially",
+      "category": "social",
+      "subcategory": "alcohol",
+      "clinical": "Non-smoker, drinks alcohol socially, retired school teacher.",
+      "lay": [
+        "I drink alcohol socially."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "triggers": [
+        "Do you drink alcohol?",
+        "How much alcohol do you drink?",
+        "Any alcohol use?",
+        "Do you drink socially?",
+        "Can you tell me about your drinking habits?",
+        "Do you have alcoholic drinks?",
+        "What is your alcohol intake like?",
+        "Do you drink beer, wine, or spirits?",
+        "Would you say you drink regularly or socially?",
+        "How often do you have alcohol?",
+        "Is alcohol part of your routine?",
+        "Do you ever drink alcoholic beverages?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "social.retired-school-teacher",
+      "category": "social",
+      "subcategory": "occupation",
+      "clinical": "Non-smoker, drinks alcohol socially, retired school teacher.",
+      "lay": [
+        "I'm a retired school teacher."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "triggers": [
+        "What do you do for work?",
+        "Are you working at the moment?",
+        "What was your occupation?",
+        "Are you retired?",
+        "What kind of work did you used to do?",
+        "Can you tell me about your job background?",
+        "What is your employment status?",
+        "Did you have a career before retiring?",
+        "What line of work were you in?",
+        "Are you currently employed or retired?",
+        "What did you do professionally?",
+        "Could you tell me your work history?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "ros.nausea-denied",
+      "category": "ros",
+      "subcategory": "nausea",
+      "clinical": "Denies nausea, vomiting, dysuria, or recent changes in urine color.",
+      "lay": [
+        "I haven't felt nauseous."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Have you felt nauseous?",
+        "Any nausea with this?",
+        "Have you felt sick to your stomach?",
+        "Do you feel like you might throw up?",
+        "Has nausea been a symptom?",
+        "Are you queasy at all?",
+        "Have you had stomach upset with the fever?",
+        "Do you feel sick?",
+        "Any feeling of wanting to vomit?",
+        "Has your stomach felt unsettled?",
+        "Are you experiencing nausea currently?",
+        "Did nausea come on with the side pain?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "ros.vomiting-denied",
+      "category": "ros",
+      "subcategory": "vomiting",
+      "clinical": "Denies nausea, vomiting, dysuria, or recent changes in urine color.",
+      "lay": [
+        "I haven't been vomiting."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Have you vomited?",
+        "Any vomiting?",
+        "Have you thrown up at all?",
+        "Did you bring anything up?",
+        "Have you been sick since this started?",
+        "Has vomiting occurred with the fever?",
+        "Are you able to keep things down?",
+        "Any episodes of throwing up?",
+        "Have you had emesis?",
+        "Did the side pain make you vomit?",
+        "Have you been retching or vomiting?",
+        "Has there been any actual vomiting?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "ros.dysuria-denied",
+      "category": "ros",
+      "subcategory": "dysuria",
+      "clinical": "Denies nausea, vomiting, dysuria, or recent changes in urine color.",
+      "lay": [
+        "It doesn't burn when I pass urine."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Does it burn when you pass urine?",
+        "Any pain when you pee?",
+        "Have you had dysuria?",
+        "Is urination uncomfortable?",
+        "Do you get stinging when you urinate?",
+        "Any burning with passing water?",
+        "Does peeing hurt?",
+        "Have you noticed pain while urinating?",
+        "Any urinary discomfort?",
+        "Do you have symptoms of a water infection like burning?",
+        "Is there any soreness when you go to the toilet?",
+        "Have you had painful urination with the side pain?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "ros.urine-color-unchanged",
+      "category": "ros",
+      "subcategory": "recent urine color changes",
+      "clinical": "Denies nausea, vomiting, dysuria, or recent changes in urine color.",
+      "lay": [
+        "I haven't noticed any recent change in the color of my urine."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Has your urine changed color recently?",
+        "Have you noticed dark urine?",
+        "Any blood or discoloration in your urine?",
+        "Does your pee look different than usual?",
+        "Have there been recent changes in urine color?",
+        "Is your urine darker or redder?",
+        "Any change in the appearance of your urine?",
+        "Have you seen tea-colored urine?",
+        "Does your urine look normal to you?",
+        "Have you noticed anything unusual about the color when you pass urine?",
+        "Has your pee become cloudy or discolored?",
+        "Any visible change in urine since this began?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "normal.family-history",
+      "category": "family",
+      "subcategory": "family history",
+      "clinical": "Not in the case; safe normal answer about family history.",
+      "lay": [
+        "There isn't any important family history that I know of."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Do any illnesses run in your family?",
+        "Any family history I should know about?",
+        "What medical problems do your parents or siblings have?",
+        "Is there a family history of serious disease?",
+        "Do close relatives have major health conditions?",
+        "Anything inherited in the family?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.home-situation",
+      "category": "social",
+      "subcategory": "home situation",
+      "clinical": "Not in the case; safe normal answer about home situation.",
+      "lay": [
+        "My home situation is fine."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Who do you live with?",
+        "How are things at home?",
+        "Do you have support at home?",
+        "Is your living situation stable?",
+        "Any concerns about managing at home?",
+        "Tell me about your home circumstances."
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.mobility",
+      "category": "social",
+      "subcategory": "mobility",
+      "clinical": "Not in the case; safe normal answer about mobility.",
+      "lay": [
+        "I get around normally."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "How is your mobility?",
+        "Can you walk around okay?",
+        "Do you need any walking aids?",
+        "Are you independent getting about?",
+        "Any falls recently?",
+        "Do you manage stairs and walking as usual?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.hearing",
+      "category": "ros",
+      "subcategory": "hearing",
+      "clinical": "Not in the case; safe normal answer about hearing.",
+      "lay": [
+        "My hearing is fine."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Any problems with your hearing?",
+        "Has your hearing changed?",
+        "Do you use hearing aids?",
+        "Can you hear conversations normally?",
+        "Any ringing or hearing loss?",
+        "Are your ears causing any hearing trouble?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.vision",
+      "category": "ros",
+      "subcategory": "vision",
+      "clinical": "Not in the case; safe normal answer about vision.",
+      "lay": [
+        "My vision is fine."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Any problems with your vision?",
+        "Has your eyesight changed?",
+        "Do you have blurred vision?",
+        "Any new trouble seeing?",
+        "Do you wear glasses or have vision issues?",
+        "Any recent eyesight concerns?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    }
+  ],
+  "fallbacks": {
+    "medicalNotInCase": "unsure",
+    "personalNotInCase": "improviseConsistent"
+  },
+  "communication": {
+    "iceToElicit": [],
+    "mustAskPatientQuestions": []
+  }
+}

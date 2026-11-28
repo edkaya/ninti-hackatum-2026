@@ -88,6 +88,9 @@ describe('interview flow', () => {
     await settle();
     expect(harness.routeNativeElement?.querySelector('img')?.getAttribute('src')).toBe('avatars/portraits/Jane-transparent.png');
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Test patient');
+    // The case stays veiled: placeholder rows only, and no request for the plan until "Reveal the case".
+    expect(harness.routeNativeElement?.querySelector('.plan-veil .placeholder')).toBeTruthy();
+    http.expectNone('/api/cases/test/plan');
     const [personalitySelect] = harness.routeNativeElement!.querySelectorAll('select');
     personalitySelect.value = 'anxious';
     personalitySelect.dispatchEvent(new Event('change'));

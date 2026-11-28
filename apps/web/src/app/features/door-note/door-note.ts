@@ -1,7 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import type { PatientSummary, PersonalityId } from '@ninti/shared';
+import type { CasePlan, PatientSummary, PersonalityId } from '@ninti/shared';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+import { HlmBadge } from '@spartan-ng/helm/badge';
 import { NgIcon } from '@ng-icons/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { BehaviorSubject, catchError, combineLatest, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
@@ -18,7 +21,7 @@ type DoorNoteState =
 
 @Component({
   selector: 'app-door-note',
-  imports: [HlmButton, MicrophoneCheck, NgIcon, RouterLink],
+  imports: [HlmBadge, HlmButton, MicrophoneCheck, NgIcon, RouterLink],
   templateUrl: './door-note.html',
   styleUrl: './door-note.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -64,6 +67,28 @@ export class DoorNote {
     const list = Object.entries(vitals ?? {}).map(([name, value]) => ({ name, value }));
     return list.length ? list : null;
   });
+
+  private readonly http = inject(HttpClient);
+  protected readonly placeholderRows = [72, 55, 84, 46, 66, 58];
+  /** Hidden again whenever the case changes. */
+  protected readonly casePlan = linkedSignal<PatientSummary | null, { status: 'hidden' | 'loading' | 'error' } | { status: 'ready'; plan: CasePlan }>({
+    source: () => this.ready(),
+    computation: () => ({ status: 'hidden' }),
+  });
+
+  protected async revealPlan(caseId: string): Promise<void> {
+    this.casePlan.set({ status: 'loading' });
+    try {
+      const plan = await firstValueFrom(this.http.get<CasePlan>(`/api/cases/${encodeURIComponent(caseId)}/plan`));
+      this.casePlan.set({ status: 'ready', plan });
+    } catch {
+      this.casePlan.set({ status: 'error' });
+    }
+  }
+
+  protected hidePlan(): void {
+    this.casePlan.set({ status: 'hidden' });
+  }
 
   protected reload(): void {
     this.refresh.next();

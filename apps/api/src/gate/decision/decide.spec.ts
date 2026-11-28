@@ -57,7 +57,7 @@ describe('gate decide (tracer matcher)', () => {
 
   it('uses the case fallback when nothing matches', () => {
     const decision = decide(caseSheet, state(), { text: 'Any allergies?' });
-    expect(decision).toMatchObject({ facts: [], fallback: "You are not sure and haven't noticed anything like that." });
+    expect(decision).toMatchObject({ facts: [], fallback: "Not that you've noticed; nothing like that comes to mind." });
   });
 
   it('does not mutate the session state', () => {
@@ -94,6 +94,74 @@ describe('gate decide (tracer matcher)', () => {
         withheld: ['social.smoking'],
         fallback: expect.stringContaining('comfortable'),
       });
+    });
+  });
+
+  describe('matching by meaning', () => {
+    const scores = (facts: Record<string, number>, notInCase = 0) => ({ kind: 'similarity' as const, facts, notInCase });
+
+    it('releases both halves of a compound question when the probability splits', () => {
+      const split = { kind: 'probability' as const, facts: { 'pc.tiredness': 0.46, 'social.smoking': 0.44 }, notInCase: 0.1 };
+      expect(decide(caseSheet, state(), { text: 'x', scores: split }).facts).toHaveLength(2);
+      const none = { kind: 'probability' as const, facts: { 'pc.tiredness': 0.3 }, notInCase: 0.7 };
+      expect(decide(caseSheet, state(), { text: 'x', scores: none }).facts).toEqual([]);
+    });
+
+    it('takes the best fact by similarity, ignoring word overlap', () => {
+      const decision = decide(caseSheet, state(), { text: 'How is your get-up-and-go?', scores: scores({ 'pc.tiredness': 0.82, 'social.smoking': 0.4 }) });
+      expect(decision.facts.map((fact) => fact.factId)).toEqual(['pc.tiredness']);
+    });
+
+    it('reveals two facts only when both are close to the best', () => {
+      const both = decide(caseSheet, state(), { text: 'x', scores: scores({ 'pc.tiredness': 0.8, 'social.smoking': 0.78 }) });
+      expect(both.facts).toHaveLength(2);
+      const one = decide(caseSheet, state(), { text: 'x', scores: scores({ 'pc.tiredness': 0.8, 'social.smoking': 0.7 }) });
+      expect(one.facts).toHaveLength(1);
+    });
+
+    it('falls back when a topic outside the case is closer than any fact', () => {
+      const decision = decide(caseSheet, state(), { text: 'Do you drink?', scores: scores({ 'social.smoking': 0.61 }, 0.9) });
+      expect(decision).toMatchObject({ facts: [], fallback: "Not that you've noticed; nothing like that comes to mind." });
+    });
+
+    it('points the patient to her own view when the student asks for it', () => {
+      const decision = decide(caseSheet, state(), { text: 'x', scores: { kind: 'probability', facts: { 'pc.tiredness': 0.1 }, notInCase: 0.1, ownView: 0.8 } });
+      expect(decision).toMatchObject({ facts: [], fallback: expect.stringContaining('Your Own View') });
+    });
+
+    it('falls back below the similarity threshold', () => {
+      expect(decide(caseSheet, state(), { text: 'x', scores: scores({ 'pc.tiredness': 0.5 }) }).facts).toEqual([]);
+    });
+
+    it('still holds trust-gated stages back', () => {
+      const low = { ...state({ 'social.smoking': 1 }), trust: 1 };
+      expect(decide(caseSheet, low, { text: 'x', scores: scores({ 'social.smoking': 0.9 }) }).withheld).toEqual(['social.smoking']);
+    });
+  });
+
+  describe('router judgements', () => {
+    const routed = (extra: object) => ({ kind: 'probability' as const, facts: { 'social.smoking': 0.1 }, notInCase: 0.1, ...extra });
+
+    it('answers an everyday topic normally', () => {
+      expect(decide(caseSheet, state(), { text: 'How do you sleep?', scores: routed({ normal: 0.9 }) })).toMatchObject({
+        facts: [],
+        fallback: expect.stringContaining('answer normally'),
+      });
+    });
+
+    it('reveals everything at once for a well-aimed question, but still respects trust', () => {
+      const all = routed({ facts: { 'social.smoking': 0.95 }, depth: 'all' });
+      expect(decide(caseSheet, state(), { text: 'x', scores: all }).facts).toMatchObject([{ factId: 'social.smoking', stage: 3 }]);
+      expect(decide(caseSheet, { ...state(), trust: 1 }, { text: 'x', scores: all })).toMatchObject({
+        facts: [{ stage: 1 }],
+        withheld: ['social.smoking'],
+      });
+    });
+
+    it('keeps a surface-first personality to one step even when the router says all', () => {
+      const all = routed({ facts: { 'social.smoking': 0.95 }, depth: 'all' });
+      const downplaying = { ...state(), disclosure: { surfaceFirst: true } };
+      expect(decide(caseSheet, downplaying, { text: 'x', scores: all }).facts).toMatchObject([{ stage: 1 }]);
     });
   });
 });

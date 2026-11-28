@@ -1,9 +1,7 @@
 import type { AvatarName, CreateCaseRequest, PersonalityId } from '@ninti/shared';
 import { Type } from 'class-transformer';
 import {
-  ArrayMaxSize,
-  ArrayMinSize,
-  IsArray,
+  IsDefined,
   IsIn,
   IsInt,
   IsOptional,
@@ -14,7 +12,7 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import { CreateCaseSymptomDto } from './create-case-symptom.dto.js';
+import { CaseHistoryDto } from './case-history.dto.js';
 
 const avatars = [
   'Angela',
@@ -60,10 +58,8 @@ export class CreateCaseDto implements CreateCaseRequest {
   @Matches(/^[a-z0-9-]+$/)
   personalityId?: PersonalityId;
 
-  @IsArray()
-  @ArrayMinSize(1)
-  @ArrayMaxSize(20)
-  @ValidateNested({ each: true })
-  @Type(() => CreateCaseSymptomDto)
-  symptoms!: CreateCaseSymptomDto[];
+  @IsDefined()
+  @ValidateNested()
+  @Type(() => CaseHistoryDto)
+  history!: CaseHistoryDto;
 }

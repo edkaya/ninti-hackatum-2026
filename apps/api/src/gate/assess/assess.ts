@@ -22,7 +22,11 @@ function nextMood(mood: Mood, signals: StudentSignal[]): Mood {
 
 /** Pure: how one student turn moves the patient's trust and mood. Runs on every transcript, not only on `recall`. */
 export function assess(state: SessionState, utterance: { text: string }): TurnAssessment {
-  const signals = detectSignals(utterance.text);
+  return assessSignals(state, detectSignals(utterance.text));
+}
+
+/** Pure: trust and mood from signals the router model judged (empathy, judgement, jargon…). */
+export function assessSignals(state: SessionState, signals: StudentSignal[]): TurnAssessment {
   const delta = trustDelta(signals);
   const mood = nextMood(state.mood, signals);
   const reasons = signals.map((signal) => `heard ${signal}`);

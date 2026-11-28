@@ -71,4 +71,16 @@ export class AppConfig {
     noiseReduction: oneOf<NoiseReduction>('OPENAI_NOISE_REDUCTION', ['near_field', 'far_field', 'off'], 'far_field'),
     logEvents: process.env.REALTIME_LOG_EVENTS === 'true',
   };
+  // Interview-sheet planner (spike 001): a reasoning model, run once per case, never during an interview.
+  readonly planner = {
+    model: process.env.OPENAI_TEXT_MODEL || 'gpt-5.5',
+    planCreatedCases: process.env.PLAN_CREATED_CASES !== 'false',
+  };
+  // How the gate matches a question to facts: the Decisions API with conversation context (spike 002), falling back to
+  // embeddings, then word overlap; or embeddings or words alone.
+  readonly gate = {
+    matching: oneOf<'decisions' | 'embeddings' | 'words'>('GATE_MATCHING', ['decisions', 'embeddings', 'words'], 'decisions'),
+    decisionsModel: process.env.GATE_DECISIONS_MODEL || 'gpt-6-luna',
+    embeddingModel: process.env.OPENAI_EMBEDDING_MODEL || 'text-embedding-3-small',
+  };
 }

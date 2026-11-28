@@ -16,6 +16,9 @@ describe('Realtime calls API (e2e)', () => {
 
   beforeEach(async () => {
     process.env.OPENAI_API_KEY ??= 'test-key';
+    // Never call OpenAI from tests: word-overlap matching, no background planning.
+    process.env.GATE_MATCHING = 'words';
+    process.env.PLAN_CREATED_CASES = 'false';
     const localCases = new Map<string, CaseSheet>();
     const deleted = new Set<string>();
     const personalities = new Map<string, StoredPersonality>();
@@ -64,14 +67,23 @@ describe('Realtime calls API (e2e)', () => {
     await http.post('/api/realtime/calls').send({ offerSdp, caseId: 'missing' }).expect(404);
   });
 
+  it('reveals a case plan for the door note, without the diagnosis', async () => {
+    const http = request(app.getHttpServer());
+    const { body } = await http.get('/api/cases/agentclinic-medqa-extended-001/plan').expect(200);
+    expect(body.facts.length).toBeGreaterThan(5);
+    expect(Object.keys(body.facts[0]).sort()).toEqual(['category', 'id', 'key', 'needsTrust', 'normal', 'present', 'stages', 'topic']);
+    expect(JSON.stringify(body)).not.toMatch(/myasthenia/i);
+    await http.get('/api/cases/missing/plan').expect(404);
+  });
+
   it('validates and creates a practice case that can be found again', async () => {
     const http = request(app.getHttpServer());
     const input = {
       name: 'Example Patient', age: 59, sex: 'female', reasonForVisit: 'Cough',
       diagnosis: 'Private diagnosis', avatar: 'Angela',
-      symptoms: [{ answer: 'It’s worse at night.', triggers: ['When is it worse?'] }],
+      history: { presentingComplaint: 'It’s worse at night.' },
     };
-    await http.post('/api/cases').send({ ...input, symptoms: [{ answer: ' ', triggers: [] }] }).expect(400);
+    await http.post('/api/cases').send({ ...input, history: { presentingComplaint: ' ' } }).expect(400);
     await http.post('/api/cases').send({ ...input, avatar: 'Unknown' }).expect(400);
     const created = await http.post('/api/cases').send(input).expect(201);
     expect(created.body).toMatchObject({ doorNote: { name: input.name }, defaults: { avatar: 'Angela' } });
@@ -82,10 +94,10 @@ describe('Realtime calls API (e2e)', () => {
     const patient = engine.start(sessionId, { caseId: created.body.caseId });
     expect(patient.instructions).not.toContain('Private diagnosis');
     const recall = patient.tools.find((tool) => tool.name === 'recall') as unknown as FunctionTool;
-    const question = input.symptoms[0].triggers[0];
+    const question = 'What makes it better or worse?';
     engine.studentSaid(sessionId, question);
     const response = await recall.invoke(undefined as never, JSON.stringify({ question }));
-    expect(JSON.parse(response as string).you_can_say).toEqual([input.symptoms[0].answer]);
+    expect(JSON.parse(response as string).you_can_say).toEqual([input.history.presentingComplaint]);
     engine.end(sessionId);
     await http.get('/api/cases').expect(200).expect(({ body }) => {
       expect(body).toHaveLength(11);

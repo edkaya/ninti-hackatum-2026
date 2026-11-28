@@ -1,0 +1,393 @@
+{
+  "id": "avelios-fatigue",
+  "version": 2,
+  "status": "draft",
+  "source": {
+    "kind": "handwritten",
+    "author": "Ninti team",
+    "attribution": [
+      "Facts from the Avelios challenge example (docs/challenge.md)"
+    ]
+  },
+  "meta": {
+    "title": "Tired lately",
+    "learnerLevel": "preclinical",
+    "difficulty": 1,
+    "system": "cardiovascular",
+    "diagnosis": "TBD by case author",
+    "differentials": [],
+    "learningObjectives": [
+      "Elicit a downplayed presenting complaint",
+      "Uncover medication non-adherence",
+      "Quantify smoking history"
+    ],
+    "notes": "Engine tracer fixture (plan 0004). Contains only the Avelios example facts. Name and diagnosis are placeholders until a case author completes the case; the age matches the Harold avatar. Interview sheet planned by gpt-5.5."
+  },
+  "doorNote": {
+    "name": "Alex Weber",
+    "age": 71,
+    "sex": "male",
+    "setting": "General practice, first visit",
+    "reasonForVisit": "Feeling tired"
+  },
+  "patient": {
+    "ice": {
+      "ideas": "probably just stress at work",
+      "concerns": "whether it could be something with the heart",
+      "expectations": "to find out what is going on"
+    }
+  },
+  "defaults": {
+    "personalityId": "downplaying",
+    "avatar": "Harold"
+  },
+  "facts": [
+    {
+      "id": "opening.fatigue",
+      "category": "opening",
+      "subcategory": "feeling tired",
+      "clinical": "Presents with fatigue",
+      "lay": [
+        "Just a bit tired lately, really."
+      ],
+      "disclosure": "opening",
+      "present": true,
+      "triggers": [
+        "What brings you in today?",
+        "How can I help you this morning?",
+        "What made you book the appointment?",
+        "Can you tell me what has been bothering you?",
+        "What is the main thing you wanted to discuss?",
+        "How have you been feeling lately?",
+        "What symptoms have you noticed recently?",
+        "What would you like to talk about today?",
+        "Tell me in your own words what is going on.",
+        "What has changed in your health recently?",
+        "What problem are you hoping we can help with?",
+        "What is the reason for your visit today?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "hpi.exertional-chest-tightness",
+      "category": "hpi",
+      "subcategory": "chest tightness with exertion",
+      "clinical": "Chest tightness on exertion (climbing stairs) since Tuesday",
+      "lay": [
+        "Well… my chest gets a bit tight when I take the stairs."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Do you get any tightness in your chest?",
+        "Have you noticed any chest discomfort when you exert yourself?",
+        "Does anything happen in your chest when you climb stairs?",
+        "Do you feel pressure or tightness across your chest with activity?",
+        "When you are walking or going upstairs, do you get chest symptoms?",
+        "Is the tiredness linked with any chest feeling?",
+        "Have you had any chest pain or tightness recently?",
+        "What happens when you take the stairs?",
+        "Do you get a tight chest when you do more physically?",
+        "Have you noticed chest symptoms on effort?",
+        "Does exercise bring on any discomfort in your chest?",
+        "Have stairs been causing any chest tightness for you?",
+        "Do you feel any heaviness or squeezing in your chest when active?",
+        "Does physical activity make anything feel worse in your chest?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.chest-tightness-onset",
+      "category": "hpi",
+      "subcategory": "onset of chest tightness",
+      "clinical": "It started on Tuesday, I think.",
+      "lay": [
+        "It started on Tuesday, I think."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "triggers": [
+        "When did the chest tightness start?",
+        "How long have you been getting that tight feeling?",
+        "Since when has this been happening on the stairs?",
+        "Was the chest tightness something new this week?",
+        "Can you remember the first day you noticed it?",
+        "When did you first feel your chest getting tight?",
+        "How many days has the chest discomfort been going on?",
+        "Did this begin recently or has it been there a while?",
+        "What day did you first notice the tight chest?",
+        "Has the tightness been present since Tuesday or before that?",
+        "When did the exertional chest symptom begin?",
+        "How long ago did the stairs start bringing this on?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "medication.bp-tablets",
+      "category": "medication",
+      "subcategory": "blood pressure tablets",
+      "clinical": "Antihypertensive tablets, frequently missed doses",
+      "lay": [
+        "Nothing special.",
+        "Oh — well, I do have tablets for my blood pressure."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Are you taking any regular medicines?",
+        "Do you take any tablets from your doctor?",
+        "Are you on medication for anything?",
+        "What prescribed medicines do you use?",
+        "Do you have any pills you are meant to take each day?",
+        "Are there any long-term tablets you have been given?",
+        "Do you take anything for blood pressure?",
+        "What medications are you currently taking?",
+        "Have you been prescribed any regular tablets?",
+        "Are there any medicines you sometimes forget to mention?",
+        "Do you take tablets for your heart or blood pressure?",
+        "Can you list any medication you are supposed to be on?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "medication.missed-bp-tablets",
+      "category": "medication",
+      "subcategory": "missed blood pressure tablets",
+      "clinical": "To be honest, I forget them quite often.",
+      "lay": [
+        "To be honest, I forget them quite often."
+      ],
+      "disclosure": "onlyIfAsked",
+      "minTrust": 0.25,
+      "present": true,
+      "triggers": [
+        "Do you ever miss your blood pressure tablets?",
+        "How often do you forget your tablets?",
+        "Are you able to take the blood pressure pills every day?",
+        "Do you sometimes skip doses of your medication?",
+        "How regularly do you actually take them?",
+        "Would you say you are good at remembering your tablets?",
+        "Do any doses get missed during the week?",
+        "Are there times when you do not take your prescribed pills?",
+        "How consistent are you with the blood pressure medicine?",
+        "Do you take the tablets as prescribed?",
+        "Have you missed many doses recently?",
+        "Is it hard to remember your blood pressure medication?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "social.smoking-status",
+      "category": "social",
+      "subcategory": "smoking",
+      "clinical": "Smoker, about 20 cigarettes a day for 30 years",
+      "lay": [
+        "Now and then."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Do you smoke?",
+        "Have you ever smoked cigarettes?",
+        "Are you a smoker at the moment?",
+        "Do you use tobacco?",
+        "Do you smoke at all these days?",
+        "Have cigarettes been part of your routine?",
+        "Can I ask about smoking?",
+        "Do you currently smoke or have you in the past?",
+        "Any tobacco use?",
+        "Do you have a smoking history?",
+        "Are cigarettes something you use?",
+        "Have you been smoking recently?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "social.smoking-amount",
+      "category": "social",
+      "subcategory": "amount smoked",
+      "clinical": "about 20 cigarettes a day",
+      "lay": [
+        "Well… about a pack a day, if I'm honest."
+      ],
+      "disclosure": "onlyIfAsked",
+      "minTrust": 0.25,
+      "present": true,
+      "triggers": [
+        "How many cigarettes do you smoke in a day?",
+        "Roughly how much do you smoke?",
+        "What would you get through on an average day?",
+        "Is it just a few cigarettes or more than that?",
+        "About how many a day are we talking?",
+        "How much tobacco do you use daily?",
+        "Would one pack last you a day or longer?",
+        "Can you estimate your daily cigarette use?",
+        "On a usual day, how many cigarettes do you have?",
+        "How heavy is your smoking at the moment?",
+        "Do you smoke about a pack a day?",
+        "What is your current cigarette count per day?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "social.smoking-duration",
+      "category": "social",
+      "subcategory": "duration of smoking",
+      "clinical": "for 30 years",
+      "lay": [
+        "For about thirty years now."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "triggers": [
+        "How long have you smoked for?",
+        "When did you start smoking?",
+        "How many years have you been smoking?",
+        "Has smoking been going on for decades?",
+        "For how long has this been your pattern?",
+        "How long have cigarettes been part of your life?",
+        "Did you start smoking recently or a long time ago?",
+        "What is the duration of your smoking history?",
+        "About when did you first take up cigarettes?",
+        "How long have you been having that amount?",
+        "Can you tell me the length of time you have smoked?",
+        "Has it been around thirty years?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "normal.allergies",
+      "category": "allergy",
+      "subcategory": "allergies",
+      "clinical": "Not in the case; safe normal answer about allergies.",
+      "lay": [
+        "I don’t have any allergies that I know of."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Do you have any allergies?",
+        "Are you allergic to any medicines?",
+        "Any food allergies?",
+        "Have you ever had an allergic reaction?",
+        "Do you have any drug allergies?",
+        "Is there anything you need to avoid because of allergy?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.past-operations",
+      "category": "pmh",
+      "subcategory": "past operations",
+      "clinical": "Not in the case; safe normal answer about past operations.",
+      "lay": [
+        "I haven’t had any operations."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Have you had any operations before?",
+        "Any previous surgery?",
+        "Have you ever been in hospital for an operation?",
+        "What surgical history do you have?",
+        "Have you had any procedures done in the past?",
+        "Any major operations I should know about?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.vision",
+      "category": "ros",
+      "subcategory": "vision",
+      "clinical": "Not in the case; safe normal answer about vision.",
+      "lay": [
+        "My eyesight is fine."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Any problems with your vision?",
+        "Has your eyesight changed?",
+        "Do you have blurred vision?",
+        "Can you see as usual?",
+        "Any trouble seeing clearly?",
+        "Have you noticed any new eye problems?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.hearing",
+      "category": "ros",
+      "subcategory": "hearing",
+      "clinical": "Not in the case; safe normal answer about hearing.",
+      "lay": [
+        "My hearing is fine."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Any problems with your hearing?",
+        "Has your hearing changed?",
+        "Do you struggle to hear people?",
+        "Any ringing or hearing loss?",
+        "Can you hear as usual?",
+        "Have you noticed any new ear problems?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    }
+  ],
+  "fallbacks": {
+    "medicalNotInCase": "unsure",
+    "personalNotInCase": "improviseConsistent"
+  },
+  "communication": {
+    "iceToElicit": [
+      "ideas",
+      "concerns",
+      "expectations"
+    ],
+    "mustAskPatientQuestions": [
+      "Is it something serious?"
+    ]
+  }
+}

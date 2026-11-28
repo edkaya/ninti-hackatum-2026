@@ -56,6 +56,32 @@ dd { margin: 0; }
   .door-note { grid-template-columns: minmax(0, 1fr); }
 }
 
+.case-plan { position: relative; max-width: 1120px; margin: 16px auto 0; padding: 20px 24px; }
+.plan-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.plan-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.plan-fact { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--background); }
+.fact-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.stages { display: grid; gap: 4px; margin: 0; padding-left: 20px; font-size: 13px; }
+.hide-plan { margin-top: 12px; }
+
+.plan-veil { position: relative; min-height: 220px; }
+.placeholder { filter: blur(6px); pointer-events: none; user-select: none; }
+.bar { display: block; height: 10px; border-radius: 2px; background: var(--muted-foreground); opacity: 0.35; }
+.bar.short { width: 30%; }
+.bar.tag { width: 18%; background: var(--primary); }
+.veil-action {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+}
+.error { color: var(--destructive); font-size: 13px; }
+
 @media (max-width: 640px) {
   .patient-card { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .portrait-frame { height: 260px; border-right: 0; border-bottom: 1px solid var(--border); }

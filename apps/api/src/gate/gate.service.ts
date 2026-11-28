@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { CaseSheet, GateDecision, SessionState, TurnAssessment } from '@ninti/shared';
-import { assess } from './assess/assess.js';
+import type { CaseSheet, GateDecision, MatchScores, SessionState, StudentSignal, TurnAssessment } from '@ninti/shared';
+import { assess, assessSignals } from './assess/assess.js';
 import { decide } from './decision/decide.js';
 
 @Injectable()
@@ -9,7 +9,11 @@ export class GateService {
     return assess(state, utterance);
   }
 
-  decide(caseSheet: CaseSheet, state: SessionState, utterance: { text: string }): GateDecision {
+  assessSignals(state: SessionState, signals: StudentSignal[]): TurnAssessment {
+    return assessSignals(state, signals);
+  }
+
+  decide(caseSheet: CaseSheet, state: SessionState, utterance: { text: string; scores?: MatchScores }): GateDecision {
     return decide(caseSheet, state, utterance);
   }
 }

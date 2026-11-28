@@ -1,0 +1,985 @@
+{
+  "id": "agentclinic-medqa-extended-007",
+  "version": 2,
+  "status": "draft",
+  "source": {
+    "kind": "imported",
+    "author": "AgentClinic",
+    "attribution": [
+      "https://github.com/SamuelSchmidgall/AgentClinic/blob/b6fbe22300e99a267a7ac94eaa465ab552eef741/agentclinic_medqa_extended.jsonl#L7"
+    ]
+  },
+  "meta": {
+    "title": "Fainting",
+    "learnerLevel": "clinical",
+    "difficulty": 1,
+    "system": "cardiovascular",
+    "diagnosis": "Situational syncope",
+    "differentials": [],
+    "learningObjectives": [
+      "Assess and diagnose the patient presenting with an episode of loss of consciousness."
+    ],
+    "notes": "Interview sheet planned by gpt-5.5."
+  },
+  "doorNote": {
+    "age": 53,
+    "sex": "male",
+    "name": "Sam Ward",
+    "setting": "History-taking consultation",
+    "reasonForVisit": "Fainting"
+  },
+  "patient": {
+    "ice": {
+      "ideas": "not sure what it is",
+      "concerns": "that it might happen again",
+      "expectations": "to find out why you passed out"
+    }
+  },
+  "defaults": {
+    "personalityId": "neutral",
+    "avatar": "Harold"
+  },
+  "facts": [
+    {
+      "id": "opening.fainting",
+      "category": "opening",
+      "subcategory": "main reason for visit",
+      "clinical": "Fainting",
+      "lay": [
+        "I fainted."
+      ],
+      "disclosure": "opening",
+      "present": true,
+      "triggers": [
+        "What brought you in today?",
+        "How can I help you this evening?",
+        "What seems to be the problem?",
+        "Can you tell me why you came to hospital?",
+        "What happened that made you seek help?",
+        "What would you like to talk about today?",
+        "Tell me what is going on.",
+        "What is the main issue today?",
+        "Why are you here in the emergency department?",
+        "Can you describe the event that worried you?",
+        "What made you need medical attention?",
+        "What happened before you arrived here?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.loss-of-consciousness",
+      "category": "hpi",
+      "subcategory": "loss of consciousness",
+      "clinical": "episode of loss of consciousness",
+      "lay": [
+        "I lost consciousness.",
+        "I passed out completely."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Did you actually black out?",
+        "Did you lose consciousness?",
+        "Were you awake the whole time?",
+        "Do you remember being out cold?",
+        "Did everything go blank?",
+        "Did you just feel faint or did you pass out?",
+        "Was there a period you cannot account for because you were unconscious?",
+        "Did anyone say you were unresponsive?",
+        "Did you collapse and lose awareness?",
+        "Was it a full blackout?",
+        "Did you remain conscious during the episode?",
+        "Did you faint all the way?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.timing-one-hour-ago",
+      "category": "hpi",
+      "subcategory": "timing of episode",
+      "clinical": "occurred 1 hour ago",
+      "lay": [
+        "It happened about an hour ago."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "When did it happen?",
+        "How long ago was the faint?",
+        "What time did this episode occur?",
+        "Was this today or earlier?",
+        "Can you place when you blacked out?",
+        "How recently did you pass out?",
+        "When were you found?",
+        "How much time has passed since the event?",
+        "Did this happen just now?",
+        "Can you tell me the timing of the collapse?",
+        "When did you lose consciousness?",
+        "Was the blackout within the last few hours?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "hpi.after-micturating",
+      "category": "hpi",
+      "subcategory": "activity before episode",
+      "clinical": "immediately after micturating",
+      "lay": [
+        "It was right after I had a pee.",
+        "It happened immediately after I passed urine."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "What were you doing just before you fainted?",
+        "Did it happen around the time you were passing urine?",
+        "Were you in the bathroom for a pee when this occurred?",
+        "Was there anything specific happening immediately beforehand?",
+        "Had you just urinated before you blacked out?",
+        "Did the collapse come on after using the toilet?",
+        "Can you remember the last thing you were doing before it happened?",
+        "Was this connected with peeing at all?",
+        "Were you micturating before the episode?",
+        "Did you faint before, during, or after passing water?",
+        "What activity had just finished when you passed out?",
+        "Had you just been to the toilet to urinate?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.found-by-wife",
+      "category": "hpi",
+      "subcategory": "person who found him",
+      "clinical": "His wife found him unconscious on the bathroom floor.",
+      "lay": [
+        "My wife found me."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Who found you?",
+        "Was anyone with you when it happened?",
+        "Did someone discover you afterwards?",
+        "Who was the first person to see you after the blackout?",
+        "Was your wife there at any point?",
+        "Did anyone witness or find you on the floor?",
+        "Who called for help?",
+        "Were you found by a family member?",
+        "Can you tell me who came across you?",
+        "Did someone else tell you what happened?",
+        "Was there anyone nearby after you fainted?",
+        "Who noticed that you had collapsed?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "hpi.bathroom-floor",
+      "category": "hpi",
+      "subcategory": "place found",
+      "clinical": "His wife found him unconscious on the bathroom floor.",
+      "lay": [
+        "I was on the bathroom floor."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Where were you when you were found?",
+        "What room did this happen in?",
+        "Were you on the floor anywhere?",
+        "Where did you collapse?",
+        "Did this happen in the bathroom?",
+        "Where did your wife find you?",
+        "Were you standing, sitting, or on the floor afterwards?",
+        "Can you describe where you ended up?",
+        "What part of the house were you in?",
+        "Were you found in the toilet or bathroom area?",
+        "Where were you lying after the blackout?",
+        "Did you fall onto the bathroom floor?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.unconscious-about-thirty-seconds",
+      "category": "hpi",
+      "subcategory": "duration of unconsciousness",
+      "clinical": "He regained consciousness after about 30 seconds",
+      "lay": [
+        "I came round after about 30 seconds.",
+        "I was only out for a short time, around half a minute."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "How long were you unconscious?",
+        "How quickly did you come round?",
+        "Did anyone say how long you were out?",
+        "Was the blackout brief or prolonged?",
+        "How many seconds were you unresponsive?",
+        "Did you wake up quickly afterwards?",
+        "Roughly how long did the loss of consciousness last?",
+        "Were you out for minutes or less than a minute?",
+        "How soon did you regain consciousness?",
+        "Did your wife estimate the duration?",
+        "Can you say how long before you woke up?",
+        "Was it around half a minute?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.no-confusion-afterwards",
+      "category": "hpi",
+      "subcategory": "confusion after episode",
+      "clinical": "without any confusion",
+      "lay": [
+        "I wasn't confused when I came round."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Were you confused afterwards?",
+        "How did you feel mentally when you woke up?",
+        "Did you know where you were when you came round?",
+        "Was there any disorientation after the episode?",
+        "Did you feel muddled following the blackout?",
+        "Were you clear-headed once you regained consciousness?",
+        "Did anyone notice you seemed confused?",
+        "After waking, did you recognise what was going on?",
+        "Did you have a period of being dazed?",
+        "Were you slow to come back to normal mentally?",
+        "Did you feel out of it after fainting?",
+        "Was there any post-event confusion?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.no-amnesia",
+      "category": "hpi",
+      "subcategory": "memory loss around event",
+      "clinical": "without any confusion or amnesia for the event",
+      "lay": [
+        "I don't have memory loss from it.",
+        "I can remember what happened around the event."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Do you remember the event?",
+        "Is there any gap in your memory?",
+        "Can you recall what happened before and after?",
+        "Did you lose memory around the blackout?",
+        "Are there parts of the episode you cannot remember?",
+        "Was there amnesia for what happened?",
+        "Can you remember coming round?",
+        "Do you recall the lead-up to fainting?",
+        "Is your memory of it intact?",
+        "Did you forget anything from that time?",
+        "Are you missing any time apart from being unconscious?",
+        "Can you describe the episode from memory?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.no-urinary-incontinence",
+      "category": "hpi",
+      "subcategory": "urinary incontinence during episode",
+      "clinical": "No history of urinary incontinence during the event.",
+      "lay": [
+        "I didn't wet myself during it."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Did you pass urine accidentally during the episode?",
+        "Were your clothes wet afterwards?",
+        "Did you lose control of your bladder?",
+        "Was there any urinary incontinence?",
+        "Did you wet yourself when you were unconscious?",
+        "Did your wife notice any urine?",
+        "Was there any bladder accident with the blackout?",
+        "After you came round, had you leaked urine?",
+        "Did you soil yourself with urine during it?",
+        "Any loss of water while you were out?",
+        "Did the episode involve peeing without meaning to?",
+        "Was there evidence you had been incontinent?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.no-bite-marks",
+      "category": "hpi",
+      "subcategory": "bite marks",
+      "clinical": "No bite marks or injuries",
+      "lay": [
+        "I don't have any bite marks."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Did you bite your tongue?",
+        "Were there any bite marks?",
+        "Did you notice marks in your mouth afterwards?",
+        "Any cuts from biting yourself?",
+        "Did your wife see any biting injuries?",
+        "Was there any sign you had bitten your cheek?",
+        "Do you have soreness from biting down?",
+        "Were there marks on your tongue?",
+        "Did you injure your mouth during the blackout?",
+        "Any evidence of tongue biting?",
+        "Did you wake up with bite wounds?",
+        "Were there bite marks after the episode?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.no-injuries",
+      "category": "hpi",
+      "subcategory": "injuries from episode",
+      "clinical": "No bite marks or injuries",
+      "lay": [
+        "I wasn't injured."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Did you hurt yourself when you fell?",
+        "Were there any injuries?",
+        "Did you bang your head?",
+        "Have you got any pain from the collapse?",
+        "Did you cut or bruise yourself?",
+        "Was there any harm from landing on the floor?",
+        "Did you injure any part of your body?",
+        "Were you wounded during the fall?",
+        "Did the faint leave you with any bumps?",
+        "Are you aware of any damage from the episode?",
+        "Did you wake up with any new injuries?",
+        "Was there trauma associated with the blackout?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "pmh.no-significant-medical-history",
+      "category": "pmh",
+      "subcategory": "past medical history",
+      "clinical": "No significant past medical or surgical history.",
+      "lay": [
+        "I don't have any significant medical problems."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Do you have any medical conditions?",
+        "Have you had any major illnesses before?",
+        "What is your past medical history?",
+        "Are you normally under a doctor for anything?",
+        "Do you have any long-term health problems?",
+        "Have you been diagnosed with anything important?",
+        "Any previous medical issues I should know about?",
+        "Are you usually healthy?",
+        "Do you suffer from any chronic conditions?",
+        "Have you had health problems in the past?",
+        "Is there any significant illness in your history?",
+        "Do you have any ongoing diseases?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "pmh.no-surgical-history",
+      "category": "pmh",
+      "subcategory": "past surgical history",
+      "clinical": "No significant past medical or surgical history.",
+      "lay": [
+        "I haven't had any significant surgery."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Have you ever had an operation?",
+        "Any previous surgeries?",
+        "What surgical history do you have?",
+        "Have you been in hospital for an operation?",
+        "Have you had any procedures done before?",
+        "Any major surgery in the past?",
+        "Have surgeons ever operated on you?",
+        "Do you have any scars from operations?",
+        "Have you undergone surgery at any time?",
+        "Were you ever admitted for an operation?",
+        "Any past operative history?",
+        "Have you had surgical treatment before?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "medication.no-regular-medications",
+      "category": "medication",
+      "subcategory": "regular medications",
+      "clinical": "Not on any regular medications.",
+      "lay": [
+        "I don't take any regular medicines."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Do you take any regular medicines?",
+        "Are you on any medication?",
+        "What tablets do you take every day?",
+        "Do you have any prescribed drugs?",
+        "Are you taking anything regularly?",
+        "Have you been given medicines by your GP?",
+        "Do you use any long-term medication?",
+        "What medication are you currently on?",
+        "Any regular pills, inhalers, or treatments?",
+        "Do you take medicines each morning or night?",
+        "Are there any prescriptions you are meant to take?",
+        "Do you use routine medical treatment?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "social.non-smoker",
+      "category": "social",
+      "subcategory": "smoking",
+      "clinical": "Non-smoker.",
+      "lay": [
+        "I don't smoke."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Do you smoke?",
+        "Are you a smoker?",
+        "Have you ever smoked cigarettes?",
+        "Do you use tobacco?",
+        "Any smoking history?",
+        "Do you smoke at the moment?",
+        "Have you been smoking recently?",
+        "Do you vape or smoke?",
+        "How many cigarettes do you smoke?",
+        "Are cigarettes part of your routine?",
+        "Do you use any nicotine products?",
+        "Would you describe yourself as a non-smoker?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "social.alcohol-social",
+      "category": "social",
+      "subcategory": "alcohol use",
+      "clinical": "Drinks alcohol socially.",
+      "lay": [
+        "I drink socially."
+      ],
+      "disclosure": "onlyIfAsked",
+      "minTrust": 0.25,
+      "present": true,
+      "triggers": [
+        "Do you drink alcohol?",
+        "How much alcohol do you drink?",
+        "Do you drink regularly?",
+        "What is your alcohol intake like?",
+        "Any beer, wine, or spirits?",
+        "Do you drink socially?",
+        "How often do you have alcoholic drinks?",
+        "Would you say you drink much?",
+        "Do you take alcohol at weekends?",
+        "Can you tell me about your drinking habits?",
+        "Is alcohol part of your social life?",
+        "Do you ever drink more than socially?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "social.high-school-teacher",
+      "category": "social",
+      "subcategory": "occupation",
+      "clinical": "Works as a high school teacher.",
+      "lay": [
+        "I work as a high school teacher."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "triggers": [
+        "What do you do for work?",
+        "What is your occupation?",
+        "Are you currently employed?",
+        "What kind of job do you have?",
+        "Where do you work?",
+        "Can you tell me about your work?",
+        "What is your day job?",
+        "Do you work in a school?",
+        "Are you a teacher?",
+        "What line of work are you in?",
+        "How do you spend your working day?",
+        "What work do you normally do?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "social.no-recent-travel",
+      "category": "social",
+      "subcategory": "recent travel",
+      "clinical": "No recent travel or sick contacts.",
+      "lay": [
+        "I haven't travelled recently."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Have you travelled recently?",
+        "Any trips away lately?",
+        "Have you been abroad?",
+        "Have you left the area in the last few weeks?",
+        "Any recent holidays or travel?",
+        "Have you been on a plane recently?",
+        "Have you travelled for work or leisure?",
+        "Any long journeys lately?",
+        "Have you been out of town recently?",
+        "Did you travel before this happened?",
+        "Any recent visits elsewhere?",
+        "Have you had any recent travel exposure?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "social.no-sick-contacts",
+      "category": "social",
+      "subcategory": "sick contacts",
+      "clinical": "No recent travel or sick contacts.",
+      "lay": [
+        "I haven't been around anyone sick recently."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Have you been in contact with anyone unwell?",
+        "Any sick contacts recently?",
+        "Has anyone around you been ill?",
+        "Have family or colleagues been sick?",
+        "Any exposure to infectious illness?",
+        "Have you been near someone with a fever or cough?",
+        "Anyone at work unwell lately?",
+        "Have you caught anything from someone?",
+        "Do you know anyone ill who you have seen recently?",
+        "Any recent contact with people who were poorly?",
+        "Have you been around infections?",
+        "Has anyone close to you been sick?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "ros.no-chest-pain",
+      "category": "ros",
+      "subcategory": "chest pain",
+      "clinical": "Denies chest pain",
+      "lay": [
+        "I haven't had any chest pain."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Have you had any chest pain?",
+        "Did your chest hurt before you fainted?",
+        "Any pain or pressure in your chest?",
+        "Were you getting chest tightness?",
+        "Did you notice chest discomfort?",
+        "Any central chest pain with this?",
+        "Was there pain across your chest?",
+        "Have you felt heaviness in the chest?",
+        "Did the episode come with chest symptoms?",
+        "Any ache in the chest area?",
+        "Did you have chest pain around the blackout?",
+        "Have you experienced chest pain today?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "ros.no-palpitations",
+      "category": "ros",
+      "subcategory": "palpitations",
+      "clinical": "palpitations",
+      "lay": [
+        "I haven't had palpitations.",
+        "I didn't feel my heart racing or pounding."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Have you had palpitations?",
+        "Did your heart race before you passed out?",
+        "Were you aware of your heartbeat?",
+        "Any fluttering in your chest?",
+        "Did your heart feel irregular?",
+        "Was there pounding in your chest?",
+        "Did you feel skipped beats?",
+        "Any racing heartbeat with the faint?",
+        "Did you notice your pulse doing anything odd?",
+        "Were there heart flutters before the blackout?",
+        "Did the episode start with a fast heartbeat?",
+        "Have you felt your heart thumping unusually?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "ros.no-fevers",
+      "category": "ros",
+      "subcategory": "fever",
+      "clinical": "fevers",
+      "lay": [
+        "I haven't had any fevers."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Have you had a fever?",
+        "Any high temperatures recently?",
+        "Have you felt hot and feverish?",
+        "Did you have chills or fever?",
+        "Have you been running a temperature?",
+        "Any recent fever before this?",
+        "Have you felt shivery with a temperature?",
+        "Did you feel febrile today?",
+        "Any signs of being feverish?",
+        "Have you measured a temperature?",
+        "Were you hot or sweaty from fever?",
+        "Have you had any temperature spikes?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "ros.no-headaches",
+      "category": "ros",
+      "subcategory": "headache",
+      "clinical": "headaches",
+      "lay": [
+        "I haven't had headaches."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Have you had a headache?",
+        "Any head pain with this?",
+        "Did your head hurt before you fainted?",
+        "Have you had headaches recently?",
+        "Was there a severe headache?",
+        "Any new headache today?",
+        "Did you notice pain in your head afterwards?",
+        "Have you had migraines or headache symptoms?",
+        "Was the blackout associated with head pain?",
+        "Any pressure or ache in your head?",
+        "Did a headache come on around the episode?",
+        "Have you felt any unusual head pain?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "ros.no-seizures",
+      "category": "ros",
+      "subcategory": "seizures",
+      "clinical": "seizures",
+      "lay": [
+        "I haven't had any seizures."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Have you had seizures?",
+        "Has anyone ever told you you had a seizure?",
+        "Do you have a history of fits?",
+        "Was this like a seizure for you?",
+        "Have you ever been diagnosed with seizures?",
+        "Any epileptic attacks in the past?",
+        "Do you get fits?",
+        "Have you had seizure episodes before?",
+        "Is there any seizure history?",
+        "Have doctors ever said you have epilepsy?",
+        "Do you ever have attacks where you seize?",
+        "Was there any known seizure problem?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "ros.no-recent-illnesses",
+      "category": "ros",
+      "subcategory": "recent illness",
+      "clinical": "recent illnesses",
+      "lay": [
+        "I haven't been ill recently."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Have you been unwell recently?",
+        "Any recent illnesses?",
+        "Have you had a cold or flu lately?",
+        "Were you sick before this happened?",
+        "Have you felt poorly in the last few days?",
+        "Any recent infection or illness?",
+        "Have you been under the weather?",
+        "Did this follow any illness?",
+        "Have you had any health upset recently?",
+        "Were you recovering from being sick?",
+        "Any recent bug or infection?",
+        "Have you felt ill leading up to today?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "ros.no-other-neurological-symptoms",
+      "category": "ros",
+      "subcategory": "other neurological symptoms",
+      "clinical": "any other neurological symptoms",
+      "lay": [
+        "I haven't noticed any other nerve or brain symptoms."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Have you had any other neurological symptoms?",
+        "Any other symptoms affecting your nerves or brain?",
+        "Have you noticed anything else neurologically?",
+        "Any weakness, numbness, or similar symptoms?",
+        "Apart from fainting, any other nervous system problems?",
+        "Have there been other brain-related symptoms?",
+        "Any unusual neurological changes?",
+        "Did anything else happen that felt neurological?",
+        "Have you had any other symptoms with your nerves?",
+        "Any other concerning signs like a neurological problem?",
+        "Have you noticed anything abnormal with your nervous system?",
+        "Were there any additional neurological complaints?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "normal.allergies",
+      "category": "allergy",
+      "subcategory": "allergies",
+      "clinical": "Not in the case; safe normal answer about allergies.",
+      "lay": [
+        "I don't have any allergies that I know of."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Do you have any allergies?",
+        "Are you allergic to any medicines?",
+        "Any food allergies?",
+        "Do you react badly to anything?",
+        "Any known allergies I should record?",
+        "Are there drugs you cannot take?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.sleep",
+      "category": "ros",
+      "subcategory": "sleep",
+      "clinical": "Not in the case; safe normal answer about sleep.",
+      "lay": [
+        "I sleep fine, thanks."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "How is your sleep?",
+        "Are you sleeping okay?",
+        "Any trouble sleeping?",
+        "Do you wake during the night?",
+        "Have you been sleeping normally?",
+        "Is your sleep pattern alright?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.appetite",
+      "category": "ros",
+      "subcategory": "appetite",
+      "clinical": "Not in the case; safe normal answer about appetite.",
+      "lay": [
+        "My appetite is normal."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "How is your appetite?",
+        "Are you eating normally?",
+        "Any change in how much you eat?",
+        "Have you gone off your food?",
+        "Is your appetite okay?",
+        "Are meals going as usual?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.weight",
+      "category": "ros",
+      "subcategory": "weight",
+      "clinical": "Not in the case; safe normal answer about weight.",
+      "lay": [
+        "My weight has been stable."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Have you lost weight?",
+        "Any recent weight change?",
+        "Has your weight been stable?",
+        "Have you gained weight unexpectedly?",
+        "Any unexplained weight loss?",
+        "Are your clothes fitting the same?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.mood",
+      "category": "ros",
+      "subcategory": "mood",
+      "clinical": "Not in the case; safe normal answer about mood.",
+      "lay": [
+        "My mood has been normal."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "How has your mood been?",
+        "Have you felt low?",
+        "Any problems with anxiety or mood?",
+        "Are you feeling yourself emotionally?",
+        "Have you been unusually stressed?",
+        "Any change in your mood recently?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.home-situation",
+      "category": "social",
+      "subcategory": "home situation",
+      "clinical": "Not in the case; safe normal answer about home situation.",
+      "lay": [
+        "Things at home are normal."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Who do you live with?",
+        "How are things at home?",
+        "Is everything okay at home?",
+        "Do you have support at home?",
+        "Any problems in your living situation?",
+        "What is your home setup like?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    }
+  ],
+  "fallbacks": {
+    "medicalNotInCase": "unsure",
+    "personalNotInCase": "improviseConsistent"
+  },
+  "communication": {
+    "iceToElicit": [],
+    "mustAskPatientQuestions": []
+  }
+}

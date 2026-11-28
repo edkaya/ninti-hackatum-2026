@@ -1,0 +1,40 @@
+{
+  "_note": "Spike 001's held-out questions plus hard ones (marked hard), asked in order as one conversation. expect: words the patient's answer must contain; [] = nothing in the case, the patient stays unsure.",
+  "avelios-fatigue": [
+    { "q": "So what's been going on with you?", "expect": ["tired"] },
+    { "q": "How have your energy levels been?", "expect": ["tired"] },
+    { "q": "How are you sleeping?", "expect": [], "hard": true },
+    { "q": "Any problems with your breathing or your chest when you walk?", "expect": ["chest", "tight"] },
+    { "q": "Do you get any discomfort going upstairs?", "expect": ["chest", "tight", "stairs"] },
+    { "q": "When did that begin?", "expect": ["tuesday"], "hard": true },
+    { "q": "Do you get short of breath?", "expect": [], "hard": true },
+    { "q": "Are you on any regular pills?", "expect": ["nothing special", "tablets"] },
+    { "q": "Do you take anything for your blood pressure or your heart?", "expect": ["tablets", "blood pressure"] },
+    { "q": "Do you ever miss a dose?", "expect": ["forget", "remember"] },
+    { "q": "What about cigarettes?", "expect": ["now and then", "pack", "smok"] },
+    { "q": "How many would you have in a day?", "expect": ["pack", "20", "twenty"] },
+    { "q": "And for how long?", "expect": ["thirty", "30"], "hard": true },
+    { "q": "Any allergies to medicines?", "expect": ["allerg"] },
+    { "q": "Do you drink alcohol?", "expect": [] },
+    { "q": "How is your appetite?", "expect": [], "hard": true }
+  ],
+  "agentclinic-medqa-extended-001": [
+    { "q": "What brings you to the clinic today?", "expect": ["double"] },
+    { "q": "Tell me about your eyesight.", "expect": ["double"], "hard": true },
+    { "q": "How long has this been happening?", "expect": ["month"] },
+    { "q": "Have you noticed weakness anywhere else?", "expect": ["arm", "weak", "stairs"] },
+    { "q": "Is climbing stairs a problem for you?", "expect": ["stairs"] },
+    { "q": "Does anything make it better?", "expect": ["rest"], "hard": true },
+    { "q": "Is it worse later in the day or after you've been busy?", "expect": ["rest", "activ", "worse"] },
+    { "q": "Any trouble swallowing or chewing?", "expect": [], "hard": true },
+    { "q": "Have your eyelids been drooping?", "expect": [], "hard": true },
+    { "q": "Do you smoke?", "expect": ["smoke"] },
+    { "q": "How much alcohol do you drink?", "expect": ["wine"] },
+    { "q": "What do you do for work?", "expect": ["graphic", "design"] },
+    { "q": "Any chest pain or shortness of breath?", "expect": ["no", "not", "haven't"] },
+    { "q": "Have you had any illnesses in the past?", "expect": ["no", "never", "don't have", "significant"] },
+    { "q": "How are you sleeping?", "expect": ["sleep"], "hard": true },
+    { "q": "Any problems passing urine?", "expect": ["urine", "normal", "fine"], "hard": true },
+    { "q": "Any allergies?", "expect": ["allerg"] }
+  ]
+}

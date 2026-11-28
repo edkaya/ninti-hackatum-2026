@@ -1,0 +1,256 @@
+{
+  "model": "gpt-5.5",
+  "seconds": "38.0",
+  "usage": {
+    "input_tokens": 1117,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 2957,
+    "output_tokens_details": {
+      "reasoning_tokens": 1434
+    },
+    "total_tokens": 4074
+  },
+  "sheet": {
+    "facts": [
+      {
+        "id": "pc.tiredness",
+        "sourceQuote": "Presents with fatigue",
+        "category": "opening",
+        "present": true,
+        "topic": "tiredness",
+        "disclosure": "volunteer",
+        "stages": [
+          {
+            "lay": "Just a bit tired lately, really.",
+            "unlock": "matchingQuestion"
+          }
+        ],
+        "minTrust": 0,
+        "key": false,
+        "questions": [
+          "What brought you in today?",
+          "How can I help you this morning?",
+          "What has been bothering you lately?",
+          "Can you tell me what made you book the appointment?",
+          "How have you been feeling recently?",
+          "What is the main problem you wanted to discuss?",
+          "Have you been feeling more tired than usual?",
+          "How are your energy levels these days?",
+          "Are you finding yourself lacking energy?",
+          "What do you mean by feeling tired?",
+          "Has tiredness been an issue for you?",
+          "Is fatigue the reason you came in?"
+        ]
+      },
+      {
+        "id": "hpi.exertional-chest-tightness",
+        "sourceQuote": "Chest tightness on exertion (climbing stairs) since Tuesday",
+        "category": "hpi",
+        "present": true,
+        "topic": "chest tightness with stairs since Tuesday",
+        "disclosure": "onTopic",
+        "stages": [
+          {
+            "lay": "Well… my chest gets a bit tight sometimes.",
+            "unlock": "matchingQuestion"
+          },
+          {
+            "lay": "It happens when I take the stairs.",
+            "unlock": "followUp"
+          },
+          {
+            "lay": "It started on Tuesday, I think.",
+            "unlock": "specificQuestion"
+          }
+        ],
+        "minTrust": 0,
+        "key": true,
+        "questions": [
+          "Have you noticed any discomfort in your chest?",
+          "Do you get any tight feeling across your chest?",
+          "Apart from being tired, have you had any chest symptoms?",
+          "Does anything happen in your chest when you move around?",
+          "Do you ever feel chest tightness when climbing stairs?",
+          "Is the tiredness linked with walking or going upstairs?",
+          "What happens when you exert yourself?",
+          "Have stairs been causing you any problems?",
+          "When does the chest tightness come on?",
+          "Does the tightness come on with activity or at rest?",
+          "How long has the chest tightness been happening?",
+          "When did you first notice the tight feeling?"
+        ]
+      },
+      {
+        "id": "med.bp-tablets",
+        "sourceQuote": "Antihypertensive tablets, frequently missed doses",
+        "category": "medication",
+        "present": true,
+        "topic": "blood pressure tablets",
+        "disclosure": "onTopic",
+        "stages": [
+          {
+            "lay": "Nothing special.",
+            "unlock": "matchingQuestion"
+          },
+          {
+            "lay": "Oh — well, I do have tablets for my blood pressure.",
+            "unlock": "followUp"
+          }
+        ],
+        "minTrust": 0,
+        "key": false,
+        "questions": [
+          "Are you taking any regular medicines?",
+          "Do you have any tablets prescribed by a doctor?",
+          "What medication are you on at the moment?",
+          "Are there any pills you take day to day?",
+          "Do you take anything for your blood pressure?",
+          "Have you been given tablets for any long-term condition?",
+          "Can you run me through your usual medicines?",
+          "Are you on any prescription medication?",
+          "Do you take any heart or blood pressure tablets?",
+          "Is there anything from the pharmacy that you use regularly?",
+          "Have you been prescribed medication by your GP before?",
+          "When you say nothing special, are there any regular tablets at all?"
+        ]
+      },
+      {
+        "id": "med.missed-doses",
+        "sourceQuote": "To be honest, I forget them quite often.",
+        "category": "medication",
+        "present": true,
+        "topic": "missed blood pressure tablets",
+        "disclosure": "onlyIfAsked",
+        "stages": [
+          {
+            "lay": "I don’t always remember them.",
+            "unlock": "matchingQuestion"
+          },
+          {
+            "lay": "To be honest, I forget them quite often.",
+            "unlock": "specificQuestion"
+          }
+        ],
+        "minTrust": 0.35,
+        "key": false,
+        "questions": [
+          "Do you ever miss doses of your blood pressure tablets?",
+          "How regularly do you manage to take them?",
+          "Are you able to remember your tablets every day?",
+          "Have you skipped any of your medication recently?",
+          "Do you sometimes forget to take your pills?",
+          "How good are you at taking the blood pressure tablets as prescribed?",
+          "Would you say you take them consistently?",
+          "Any problems keeping up with your medication routine?",
+          "Do you take the tablets exactly as directed?",
+          "How often do you leave out a dose?",
+          "Are there days when you do not take your blood pressure medicine?",
+          "Can you be honest with me about how often you remember them?"
+        ]
+      },
+      {
+        "id": "social.smoking-status",
+        "sourceQuote": "Smoker, about 20 cigarettes a day for 30 years",
+        "category": "social",
+        "present": true,
+        "topic": "smoking",
+        "disclosure": "onlyIfAsked",
+        "stages": [
+          {
+            "lay": "Now and then.",
+            "unlock": "matchingQuestion"
+          }
+        ],
+        "minTrust": 0,
+        "key": false,
+        "questions": [
+          "Do you smoke?",
+          "Have you ever used cigarettes?",
+          "Do you use any tobacco?",
+          "Are you a smoker at the moment?",
+          "Do you smoke these days?",
+          "Have you smoked in the past or currently?",
+          "Can I ask about smoking?",
+          "Do cigarettes form part of your day?",
+          "Are you around tobacco yourself?",
+          "Do you have any smoking history?",
+          "Would you say you smoke at all?",
+          "Have you been using tobacco recently?"
+        ]
+      },
+      {
+        "id": "social.smoking-amount",
+        "sourceQuote": "about 20 cigarettes a day",
+        "category": "social",
+        "present": true,
+        "topic": "amount smoked",
+        "disclosure": "onlyIfAsked",
+        "stages": [
+          {
+            "lay": "Well… about a pack a day, if I’m honest.",
+            "unlock": "matchingQuestion"
+          }
+        ],
+        "minTrust": 0.3,
+        "key": false,
+        "questions": [
+          "How many cigarettes do you smoke in a day?",
+          "Roughly how much tobacco do you get through daily?",
+          "When you say now and then, what does that mean in numbers?",
+          "Is it just a few cigarettes or more like a pack?",
+          "About how many do you smoke on an average day?",
+          "Can you estimate your daily cigarette use?",
+          "How heavy is your smoking at the moment?",
+          "Would it be fair to say you smoke a pack a day?",
+          "How many smokes would you usually have between morning and night?",
+          "What quantity of cigarettes are we talking about?",
+          "On a typical day, how many cigarettes do you light up?",
+          "How much are you smoking currently?"
+        ]
+      },
+      {
+        "id": "social.smoking-duration",
+        "sourceQuote": "For about thirty years now.",
+        "category": "social",
+        "present": true,
+        "topic": "duration of smoking",
+        "disclosure": "onlyIfAsked",
+        "stages": [
+          {
+            "lay": "For about thirty years now.",
+            "unlock": "matchingQuestion"
+          }
+        ],
+        "minTrust": 0,
+        "key": false,
+        "questions": [
+          "How long have you been smoking?",
+          "When did you start using cigarettes?",
+          "For how many years have you smoked?",
+          "Has smoking been going on for a long time?",
+          "How far back does your smoking history go?",
+          "Did you start smoking recently or years ago?",
+          "How many years would you put on your cigarette use?",
+          "Since when have you been a smoker?",
+          "Can you remember when you first began smoking regularly?",
+          "What is the duration of your tobacco use?",
+          "How long has a pack a day been typical for you?",
+          "Over what period have you been smoking?"
+        ]
+      }
+    ],
+    "patientView": {
+      "ideas": "I’m not sure what it is; I just feel tired lately.",
+      "concerns": "I’m a bit concerned because it is new for me.",
+      "expectations": "I’d like to find out why I’m feeling this way and what I should do."
+    },
+    "ownQuestion": ""
+  }
+}

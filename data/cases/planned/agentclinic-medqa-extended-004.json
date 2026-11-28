@@ -1,0 +1,620 @@
+{
+  "id": "agentclinic-medqa-extended-004",
+  "version": 2,
+  "status": "draft",
+  "source": {
+    "kind": "imported",
+    "author": "AgentClinic",
+    "attribution": [
+      "https://github.com/SamuelSchmidgall/AgentClinic/blob/b6fbe22300e99a267a7ac94eaa465ab552eef741/agentclinic_medqa_extended.jsonl#L4"
+    ]
+  },
+  "meta": {
+    "title": "Fatigue and abdominal pain",
+    "learnerLevel": "clinical",
+    "difficulty": 1,
+    "system": "haematology",
+    "diagnosis": "Diffuse large B-cell lymphoma",
+    "differentials": [],
+    "learningObjectives": [
+      "Evaluate and diagnose the patient presenting with fatigue, abdominal pain, night sweats, weight loss, and enlarged supraclavicular lymph node."
+    ],
+    "notes": "Interview sheet planned by gpt-5.5."
+  },
+  "doorNote": {
+    "age": 55,
+    "sex": "male",
+    "name": "Mark Ellis",
+    "setting": "History-taking consultation",
+    "reasonForVisit": "Fatigue and abdominal pain"
+  },
+  "patient": {
+    "ice": {
+      "ideas": "not sure what it is",
+      "concerns": "that something is wrong because it is not going away",
+      "expectations": "to find out what is causing it and get help with the symptoms"
+    }
+  },
+  "defaults": {
+    "personalityId": "neutral",
+    "avatar": "Harold"
+  },
+  "facts": [
+    {
+      "id": "opening.fatigue-abdominal-pain",
+      "category": "opening",
+      "subcategory": "main concern",
+      "clinical": "Fatigue and abdominal pain",
+      "lay": [
+        "I've been feeling very tired and having belly pain."
+      ],
+      "disclosure": "opening",
+      "present": true,
+      "triggers": [
+        "What brings you in today?",
+        "How can I help you this morning?",
+        "Tell me what has been troubling you.",
+        "What made you come to see us?",
+        "What would you like to talk about today?",
+        "Can you describe the main problem?",
+        "What symptoms are bothering you most?",
+        "What is the reason for your visit?",
+        "Where would you like to start?",
+        "What has been going on recently?",
+        "What are you hoping to get checked today?",
+        "Can you tell me in your own words why you came in?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.abdominal-pain-duration-worsening",
+      "category": "hpi",
+      "subcategory": "abdominal pain course",
+      "clinical": "worsening abdominal pain for the past 4 weeks",
+      "lay": [
+        "The belly pain has been getting worse.",
+        "It's been going on for about four weeks."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "How long has the belly pain been there?",
+        "When did your abdominal pain start?",
+        "Has the pain in your stomach area changed over time?",
+        "Is the tummy pain getting better, worse, or staying the same?",
+        "Over what period has the abdominal discomfort developed?",
+        "Can you remember when the pain first began?",
+        "Has your abdominal pain been worsening?",
+        "For how many weeks have you had this pain?",
+        "What has happened to the pain since it started?",
+        "Did the belly pain come on recently or has it been there a while?",
+        "How has the abdominal pain progressed?",
+        "When did you first notice pain in your abdomen?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.night-sweats",
+      "category": "hpi",
+      "subcategory": "night sweats",
+      "clinical": "excessive night sweats",
+      "lay": [
+        "I've been sweating a lot at night."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Have you been sweating at night?",
+        "Do you wake up sweaty?",
+        "Any night sweats recently?",
+        "Have you had heavy sweating while asleep?",
+        "Do you find yourself drenched during the night?",
+        "Has nighttime sweating been a problem?",
+        "Apart from the pain, have you noticed sweats at night?",
+        "Do you sweat more than usual in bed?",
+        "Have your nights been affected by sweating?",
+        "Are you waking up hot and sweaty?",
+        "Have there been episodes of excessive sweating overnight?",
+        "Do you notice sweat on your clothes or sheets at night?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.weight-loss",
+      "category": "hpi",
+      "subcategory": "weight loss",
+      "clinical": "a noticeable weight loss of approximately 5.4 kg (12 lb)",
+      "lay": [
+        "I've noticed I've lost weight.",
+        "About twelve pounds, around five and a half kilos."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Have you lost any weight?",
+        "Has your weight changed recently?",
+        "Any noticeable weight loss?",
+        "How much weight have you lost?",
+        "Have your clothes felt looser because of weight change?",
+        "Do you know roughly how many pounds you've lost?",
+        "Has anyone commented that you look thinner?",
+        "Are you aware of any recent change on the scales?",
+        "Have you dropped weight lately?",
+        "Can you estimate the amount of weight loss?",
+        "Have you become lighter over the last while?",
+        "Was there a noticeable change in your weight?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.neck-swelling",
+      "category": "hpi",
+      "subcategory": "neck swelling",
+      "clinical": "neck swelling developing over the last 4 days",
+      "lay": [
+        "I've noticed some swelling in my neck.",
+        "It developed over the last four days."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Have you noticed any swelling anywhere?",
+        "Is there any swelling in your neck?",
+        "Have you felt any lumps around your neck?",
+        "When did the neck swelling appear?",
+        "Have there been changes in the glands in your neck?",
+        "Any new bumps or swelling under your jaw or around your throat?",
+        "Did the swelling in your neck come on suddenly or gradually?",
+        "How many days has the neck swelling been there?",
+        "Have you seen any puffiness in your neck area?",
+        "Besides the abdominal symptoms, have you noticed swelling elsewhere?",
+        "Can you tell me about the swelling you noticed near your neck?",
+        "Has anything new developed around your neck recently?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.belly-fullness",
+      "category": "hpi",
+      "subcategory": "abdominal fullness",
+      "clinical": "feeling an unusual fullness in the belly area",
+      "lay": [
+        "My belly feels unusually full."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Do you feel bloated or full in your belly?",
+        "Any unusual fullness in your abdomen?",
+        "Does your stomach area feel swollen or full?",
+        "Have you noticed a sense of fullness in your belly?",
+        "Is there any pressure or fullness with the pain?",
+        "Does your abdomen feel different from usual?",
+        "Have you felt more full around your middle?",
+        "Is your belly feeling tight or distended?",
+        "Are you aware of any fullness in the tummy area?",
+        "Along with the pain, do you feel bloated?",
+        "Has your abdominal area felt unusually full?",
+        "Do you have a heavy or full feeling in your abdomen?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.clothing-difficulty",
+      "category": "hpi",
+      "subcategory": "clothing affected by belly fullness",
+      "clinical": "has difficulty wearing his usual clothing due to this",
+      "lay": [
+        "It's made it hard to wear my usual clothes.",
+        "That's because of the fullness in my belly."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Are your usual clothes fitting the same?",
+        "Has the belly fullness affected your clothing?",
+        "Are your trousers or belt tighter than usual?",
+        "Have you had trouble wearing your normal clothes?",
+        "Does the fullness change how your clothes fit?",
+        "Have you needed looser clothing recently?",
+        "Is your abdomen making it hard to dress normally?",
+        "Do your regular clothes feel uncomfortable around your middle?",
+        "Has your waist area changed enough to affect clothing?",
+        "Are you finding your normal outfits difficult to wear?",
+        "Has the abdominal fullness made clothing a problem?",
+        "Do you notice the belly fullness when putting clothes on?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "pmh.no-significant-history",
+      "category": "pmh",
+      "subcategory": "significant past medical history",
+      "clinical": "The patient does not report any significant past medical history.",
+      "lay": [
+        "I don't have any significant medical history."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Do you have any medical conditions?",
+        "Have you had any important health problems before?",
+        "Is there anything major in your past medical history?",
+        "Do you see a doctor for any long-term illnesses?",
+        "Have you been diagnosed with any conditions in the past?",
+        "Any significant illnesses I should know about?",
+        "Are you normally under care for health problems?",
+        "What medical problems have you had previously?",
+        "Do you have a background of any serious disease?",
+        "Have doctors ever told you that you have a chronic condition?",
+        "Before this, were there any major health issues?",
+        "Can you tell me about your past health?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "pmh.no-major-illnesses",
+      "category": "pmh",
+      "subcategory": "previous major illnesses",
+      "clinical": "No previous major illnesses or surgeries.",
+      "lay": [
+        "I haven't had any previous major illnesses."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Have you ever had a major illness?",
+        "Any serious illnesses in the past?",
+        "Have you been very unwell before this?",
+        "Were you ever treated for a major disease?",
+        "Have you had any big health events previously?",
+        "Any past illnesses that required major treatment?",
+        "Have you ever been seriously sick?",
+        "Did you have any major medical problems earlier in life?",
+        "Have there been any previous serious diagnoses?",
+        "Were there any major conditions before these symptoms?",
+        "Have you had significant illnesses before now?",
+        "Any old health problems that stand out?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "pmh.no-surgeries",
+      "category": "pmh",
+      "subcategory": "surgical history",
+      "clinical": "No previous major illnesses or surgeries.",
+      "lay": [
+        "I haven't had any surgeries."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Have you ever had surgery?",
+        "Any operations in the past?",
+        "Have you been operated on before?",
+        "What surgeries have you had?",
+        "Any previous procedures in hospital?",
+        "Have you ever been under the knife?",
+        "Did you have any surgical history?",
+        "Have you had an operation at any point?",
+        "Any past abdominal operations?",
+        "Have surgeons treated you before?",
+        "Were there any previous major procedures?",
+        "Can you tell me about any operations you've had?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "social.smoking-pack-years",
+      "category": "social",
+      "subcategory": "smoking",
+      "clinical": "The patient has a history of smoking, 1 pack per day for the past 30 years.",
+      "lay": [
+        "I smoke.",
+        "About a pack a day.",
+        "I've smoked for about thirty years."
+      ],
+      "disclosure": "onlyIfAsked",
+      "minTrust": 0.25,
+      "present": true,
+      "triggers": [
+        "Do you smoke?",
+        "Have you ever smoked cigarettes?",
+        "How many cigarettes do you smoke in a day?",
+        "What is your smoking history?",
+        "How long have you been smoking?",
+        "Do you use tobacco?",
+        "Roughly how many packs a day do you smoke?",
+        "When did you start smoking?",
+        "Are you a current smoker?",
+        "Can you tell me about cigarette use?",
+        "How much tobacco do you get through daily?",
+        "For how many years have you smoked?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "social.alcohol-socially",
+      "category": "social",
+      "subcategory": "alcohol use",
+      "clinical": "Drinks alcohol socially.",
+      "lay": [
+        "I drink socially."
+      ],
+      "disclosure": "onlyIfAsked",
+      "minTrust": 0.25,
+      "present": true,
+      "triggers": [
+        "Do you drink alcohol?",
+        "What is your alcohol use like?",
+        "Do you ever have alcoholic drinks?",
+        "How would you describe your drinking?",
+        "Any beer, wine, or spirits?",
+        "Do you drink regularly or just socially?",
+        "Can I ask about alcohol?",
+        "How much do you drink in a typical week?",
+        "Do you have drinks when socialising?",
+        "Is alcohol part of your routine?",
+        "Would you say you drink socially?",
+        "Do you consume alcohol at all?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "social.work-construction",
+      "category": "social",
+      "subcategory": "work",
+      "clinical": "Works in a construction company.",
+      "lay": [
+        "I work in a construction company."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "triggers": [
+        "What do you do for work?",
+        "What is your job?",
+        "Are you currently employed?",
+        "What kind of workplace are you in?",
+        "Can you tell me about your occupation?",
+        "What line of work are you in?",
+        "Where do you work?",
+        "What sort of company do you work for?",
+        "Are you working at the moment?",
+        "What is your day job?",
+        "Can you describe your work setting?",
+        "Do you work in construction or another field?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "ros.no-fever",
+      "category": "ros",
+      "subcategory": "fever",
+      "clinical": "Denies fever, cough, or recent travel.",
+      "lay": [
+        "No, I haven't had a fever."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Have you had a fever?",
+        "Any high temperatures?",
+        "Have you felt feverish?",
+        "Have you checked your temperature?",
+        "Any episodes of being hot with a temperature?",
+        "Have you had chills or fever?",
+        "Do you think you've been running a fever?",
+        "Has anyone measured a temperature for you?",
+        "Have you felt unwell with fever?",
+        "Any recent spikes in temperature?",
+        "Have you been hot and feverish?",
+        "Do you have a temperature along with the sweats?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "ros.no-cough",
+      "category": "ros",
+      "subcategory": "cough",
+      "clinical": "Denies fever, cough, or recent travel.",
+      "lay": [
+        "No, I haven't had a cough."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Have you had a cough?",
+        "Any coughing recently?",
+        "Do you have a dry or productive cough?",
+        "Have you been bringing up phlegm?",
+        "Any chesty cough?",
+        "Have you noticed a new cough?",
+        "Are you coughing at night or during the day?",
+        "Do you have any respiratory symptoms like cough?",
+        "Has there been any persistent cough?",
+        "Have you coughed up anything?",
+        "Any irritation in your throat causing cough?",
+        "Have you developed a cough with these symptoms?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "ros.no-recent-travel",
+      "category": "ros",
+      "subcategory": "recent travel",
+      "clinical": "Denies fever, cough, or recent travel.",
+      "lay": [
+        "No, I haven't travelled recently."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Have you travelled recently?",
+        "Any trips away lately?",
+        "Have you been out of the country?",
+        "Any recent travel before this started?",
+        "Have you gone anywhere unusual in the last few weeks?",
+        "Have you been abroad recently?",
+        "Any long journeys or holidays lately?",
+        "Did you travel before becoming unwell?",
+        "Have you visited any new places recently?",
+        "Any recent flights or travel?",
+        "Have you been away from home lately?",
+        "Is there any travel history I should know about?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.regular-medications",
+      "category": "medication",
+      "subcategory": "regular medications",
+      "clinical": "Not in the case; safe normal answer about regular medications.",
+      "lay": [
+        "I don't take any regular medicines."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Are you on any regular medications?",
+        "What medicines do you take?",
+        "Do you take tablets every day?",
+        "Any prescribed medication at the moment?",
+        "Are you using any over-the-counter medicines?",
+        "Do you take anything regularly from a doctor?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.allergies",
+      "category": "allergy",
+      "subcategory": "allergies",
+      "clinical": "Not in the case; safe normal answer about allergies.",
+      "lay": [
+        "I don't have any allergies that I know of."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Do you have any allergies?",
+        "Are you allergic to any medicines?",
+        "Any reactions to drugs or foods?",
+        "Do you have any known allergies?",
+        "Have you ever had an allergic reaction?",
+        "Is there anything you need to avoid because of allergy?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.home-situation",
+      "category": "social",
+      "subcategory": "home situation",
+      "clinical": "Not in the case; safe normal answer about home situation.",
+      "lay": [
+        "Things are normal at home."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Who do you live with?",
+        "How are things at home?",
+        "Is your home situation okay?",
+        "Do you have support at home?",
+        "Any problems with where you live?",
+        "Is anything at home affecting your health?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.headache",
+      "category": "ros",
+      "subcategory": "headache",
+      "clinical": "Not in the case; safe normal answer about headache.",
+      "lay": [
+        "No, I haven't had headaches."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Have you had headaches?",
+        "Any pain in your head?",
+        "Have you noticed new headaches?",
+        "Do you get migraines?",
+        "Any pressure or ache in your head?",
+        "Have headaches been an issue?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    }
+  ],
+  "fallbacks": {
+    "medicalNotInCase": "unsure",
+    "personalNotInCase": "improviseConsistent"
+  },
+  "communication": {
+    "iceToElicit": [],
+    "mustAskPatientQuestions": []
+  }
+}

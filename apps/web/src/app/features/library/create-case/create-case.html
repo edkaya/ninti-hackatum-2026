@@ -53,53 +53,32 @@
         <small>Kept in the case record and hidden from the consultation.</small>
       </label>
 
-      <section class="wide" formArrayName="symptoms" aria-labelledby="symptoms-title">
-        <h3 id="symptoms-title">Symptoms</h3>
+      <section class="wide history" formGroupName="history" aria-labelledby="history-title">
+        <h3 id="history-title">What the patient knows</h3>
         <p class="hint">
-          Write what the patient should say and the questions that should reveal it.
+          Write an overview in plain sentences. A planner turns it into an interview: what the patient says when, how
+          much each question reveals, and safe everyday answers. Only the presenting complaint is required.
         </p>
-        @for (symptom of symptoms.controls; track symptom; let index = $index) {
-          <fieldset [formGroupName]="index" class="symptom">
-            <legend>Symptom {{ index + 1 }}</legend>
-            <label>
-              Patient’s answer
-              <textarea
-                hlmTextarea
-                formControlName="answer"
-                rows="2"
-                maxlength="500"
-                placeholder="It’s worse at night."
-                required
-              ></textarea>
-            </label>
-            <label>
-              Matching questions, one per line
-              <textarea
-                hlmTextarea
-                formControlName="questions"
-                rows="2"
-                placeholder="When is it worse?"
-                required
-              ></textarea>
-            </label>
-            @if (symptoms.length > 1) {
-              <button hlmBtn type="button" variant="ghost" (click)="removeSymptom(index)">Remove symptom</button>
-            }
-          </fieldset>
+        @for (field of historyFields; track field.key) {
+          <label [class.required]="field.required">
+            {{ field.label }}
+            <textarea hlmTextarea [formControlName]="field.key" rows="2" maxlength="2000" [placeholder]="field.placeholder"
+                      [required]="!!field.required"></textarea>
+          </label>
         }
-        <button hlmBtn type="button" variant="outline" [disabled]="symptoms.length >= 20" (click)="addSymptom()">
-          Add symptom
-        </button>
       </section>
     </fieldset>
 
+    @if (saving()) {
+      <p class="hint" role="status">Planning what the patient says and when. This takes about 40 seconds.</p>
+    }
     @if (error(); as message) {
       <p class="error" role="alert">{{ message }}</p>
     }
     <footer>
       <button hlmBtn type="button" variant="outline" [disabled]="saving()" (click)="editor.close()">Cancel</button>
       <button hlmBtn type="submit" [disabled]="saving()">
-        {{ saving() ? 'Saving…' : 'Save case' }}
+        {{ saving() ? 'Building the interview…' : 'Save case' }}
       </button>
     </footer>
   </form>

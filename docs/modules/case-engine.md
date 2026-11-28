@@ -1,6 +1,6 @@
 # Case Engine
 
-**Owner:** Burak Ayaz · **Code:** `apps/api/src/case-engine/` · **Status:** Basic local importer and catalog implemented
+**Owner:** Burak Ayaz · **Code:** `apps/api/src/case-engine/` · **Status:** Basic local importer and catalog implemented. **Interview sheets** (spike 001): a reasoning model plans each case once into staged, trust-gated facts with about 12 phrasings each; see *Interview sheets* below
 
 Owns patient cases: their data model, authoring, generation, validation and storage. It serves each case to the other engines. The full case never reaches the browser or the voice model. The browser only gets summaries and the door note, and the voice model only gets what the gate allows via `recall`.
 
@@ -236,3 +236,17 @@ apps/api/src/case-engine/
 - Our own difficulty definition, for example: 1 = forthcoming persona, few `onlyIfAsked` facts; 3 = reserved or distrustful, several trust-gated facts.
 - Who reviews generated cases at the hackathon (the teacher role = us)? Is a medical student on the team available to check the seeds?
 - Language: English only for now; personas could later vary `languageProficiency` (PatientSim axis).
+
+## Interview sheets (built)
+A case (MedQA row or the creation form) is only an overview. `planning/` turns it into the interview sheet the gate runs on:
+- `case-brief.ts` builds the input: door note, what the patient knows (the raw MedQA `Patient_Actor` section, or the case's facts) and the hidden diagnosis (only so it stays out of the patient's words). Exam findings and tests are never given.
+- `plan-interview.ts` makes one Responses API call (`OPENAI_TEXT_MODEL`, default `gpt-5.5`, reasoning medium, strict JSON schema in `interview-plan.ts`). About 30–75 s and 4k tokens per case.
+- `to-interview-sheet.ts` (pure) validates and maps it: each fact must quote its source verbatim and must not name the diagnosis, otherwise it is dropped; the source's opening fact is kept if none survives; a written patient view is kept. Stages → `lay`, phrasings → `triggers`, key → `checklist.critical`.
+- Seed cases: `npm run plan:cases -w @ninti/api` writes `data/cases/planned/`, which the service serves instead of the source facts. Created cases are planned before they are saved (`POST /api/cases` waits about 40 s; `PLAN_CREATED_CASES=false` skips it, and a failed plan keeps the form's sheet), because a background plan let a test interview start on the unplanned sheet. Results across the 11 seeds: 9–24 facts per case, every fact traceable.
+- **Safe normals:** for everyday topics the source doesn't cover and that can't mislead about the diagnosis or its look-alikes, the planner adds a normal answer as a fact marked `normal: true` ("I sleep fine"). Topics related to the diagnosis stay unsure.
+- **Review** (`review-sheet.ts`, Decisions API, one call): report only, run by hand with `npm run plan:cases -w @ninti/api -- --review`; planning no longer calls it. Dropping proved harmful: it removed real clues and harmless normals ("no allergies" in a reflux case), which made the patient sound evasive. `npm run plan:cases -w @ninti/api -- --review` reports; add `--apply` to write; `--no-review` plans without it.
+- **Diagnosis-word check** skips family history ("my father had lung cancer" is a clue, not a leak).
+- **Quote check** is word-level (every word of 3+ letters of the quote must be in the source); exact substrings dropped valid facts between runs.
+- **Created cases** come from `CaseHistory` (plain-text overview sections) instead of symptoms with trigger questions; before planning, each filled section is one fact.
+- **Teacher view:** `GET /api/cases/:id/plan` (`CasePlan`) serves the planned facts and tags, never the diagnosis, for the door note's Reveal the case.
+- Open: a review step in the builder before a planned case goes live; PML case (002) `pmh.crohn-disease` flagged for a human check (it is a real clue, kept).

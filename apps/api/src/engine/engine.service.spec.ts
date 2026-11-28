@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import type { FunctionTool } from '@openai/agents-realtime';
+import type { CaseSheet } from '@ninti/shared';
 import { Test } from '@nestjs/testing';
 import { CaseEngineRepository } from '../case-engine/case-engine.repository.js';
 import { CaseEngineService } from '../case-engine/case-engine.service.js';
@@ -6,7 +9,14 @@ import { AppConfig } from '../config/app-config.js';
 import { GateService } from '../gate/gate.service.js';
 import { EngineService } from './engine.service.js';
 import { PersonalitiesService } from './personalities.service.js';
+import { FactMatcher } from './matching/fact-matcher.js';
+import { FactRouter } from './matching/fact-router.js';
 import { PersonalityRepository, type StoredPersonality } from './personality.repository.js';
+
+// Gate mechanics are tested on the hand-written fixture, not on its planned sheet (model output that can be re-planned).
+const fixture = JSON.parse(
+  readFileSync(resolve(import.meta.dirname, '../../../../data/cases/avelios-fatigue.json'), 'utf8'),
+) as CaseSheet;
 
 function memoryPersonalities() {
   const stored = new Map<string, StoredPersonality>();
@@ -27,9 +37,14 @@ async function startPatient() {
       { provide: CaseEngineRepository, useValue: { get: () => undefined, isDeleted: () => false } },
       { provide: AppConfig, useValue: { patient: { caseId: 'avelios-fatigue' } } },
       PersonalitiesService,
+      FactMatcher,
+      FactRouter,
       { provide: PersonalityRepository, useValue: memoryPersonalities() },
     ],
   }).compile();
+  const cases = moduleRef.get(CaseEngineService);
+  const getCase = cases.getCase.bind(cases);
+  vi.spyOn(cases, 'getCase').mockImplementation((id) => (id === 'avelios-fatigue' ? fixture : getCase(id)));
   const engine = moduleRef.get(EngineService);
   const patient = engine.start('session-1');
   const recall = patient.tools.find((tool) => tool.name === 'recall') as unknown as FunctionTool;
@@ -69,7 +84,7 @@ describe('EngineService (engine + gate, fixture case)', () => {
     const { ask } = await startPatient();
     expect(await ask('Any allergies?')).toMatchObject({
       you_can_say: [],
-      if_nothing_fits: "You are not sure and haven't noticed anything like that.",
+      if_nothing_fits: "Not that you've noticed; nothing like that comes to mind.",
     });
   });
 
@@ -91,7 +106,7 @@ describe('EngineService (engine + gate, fixture case)', () => {
     const envelope = JSON.parse(
       (await recall.invoke(undefined as never, JSON.stringify({ question }))) as string,
     );
-    expect(envelope.you_can_say).toContain('I’ve been seeing double.');
+    expect(envelope.you_can_say.join(' ')).toMatch(/double/);
     expect(JSON.stringify(envelope)).not.toContain('Myasthenia');
     const infant = engine.start('infant', { caseId: 'agentclinic-medqa-extended-008' });
     expect(infant.instructions).toContain('the mother of Iris Lane');
@@ -154,22 +169,35 @@ describe('EngineService (engine + gate, fixture case)', () => {
   });
 
   describe('gate steering (default downplaying patient, trust 2)', () => {
+    // Without a router (no gate config in this spec) the student's manner falls back to the rule-based signals,
+    // judged asynchronously like the router's; mood changes arrive through the listener.
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
     it('holds the smoking amount back after a judgemental remark, and opens up again after empathy', async () => {
       const { engine, ask } = await startPatient();
+      const moods: { mood: string; instructions: string }[] = [];
+      engine.onMoodChange('session-1', (change) => moods.push(change));
       expect((await ask('Do you smoke?')).you_can_say).toEqual(['Now and then.']);
 
-      const change = engine.studentSaid('session-1', "Seriously? You should know that's bad for you.");
-      expect(change).toMatchObject({ mood: 'irritated', instructions: expect.stringContaining('clipped, short answers') });
+      engine.studentSaid('session-1', "Seriously? You should know that's bad for you.");
+      await settle();
+      expect(moods.at(-1)).toMatchObject({ mood: 'irritated', instructions: expect.stringContaining('clipped, short answers') });
       const guarded = await ask('How much do you smoke?');
       expect(guarded).toMatchObject({ you_can_say: ['Now and then.'], holding_back: expect.any(String), delivery: 'clipped, short answers' });
 
-      expect(engine.studentSaid('session-1', "I'm sorry, that came out wrong. I understand it's hard.")).toMatchObject({ mood: 'relieved' });
+      engine.studentSaid('session-1', "I'm sorry, that came out wrong. I understand it's hard.");
+      await settle();
+      expect(moods.at(-1)).toMatchObject({ mood: 'relieved' });
       expect((await ask('How much do you smoke?')).you_can_say).toEqual(["Well… about a pack a day, if I'm honest."]);
     });
 
     it('reports no mood change for a plain question', async () => {
       const { engine } = await startPatient();
-      expect(engine.studentSaid('session-1', 'Do you smoke?')).toBeNull();
+      const moods: unknown[] = [];
+      engine.onMoodChange('session-1', (change) => moods.push(change));
+      engine.studentSaid('session-1', 'Do you smoke?');
+      await settle();
+      expect(moods).toEqual([]);
       expect(engine.mood('session-1')).toBe('neutral');
     });
   });

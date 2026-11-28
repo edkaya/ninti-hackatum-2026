@@ -68,6 +68,59 @@
         </div>
       </aside>
     </div>
+
+    <section class="panel case-plan" aria-labelledby="plan-heading">
+      <header class="plan-header">
+        <h2 id="plan-heading">The case</h2>
+        <span class="micro-label">What the patient knows and when they say it</span>
+      </header>
+      @let plan = casePlan();
+      @if (plan.status === 'ready') {
+        <ul class="plan-list">
+          @for (fact of plan.plan.facts; track fact.id) {
+            <li class="plan-fact">
+              <div class="fact-head">
+                <span class="micro-label">{{ fact.topic }}</span>
+                <span class="tags">
+                  @if (fact.key) { <span hlmBadge variant="soft">Key</span> }
+                  @if (fact.needsTrust) { <span hlmBadge variant="secondary">Needs trust</span> }
+                  @if (fact.normal) { <span hlmBadge variant="secondary">Normal answer</span> }
+                  @if (!fact.present) { <span hlmBadge variant="secondary">Doesn’t have</span> }
+                  @if (fact.stages.length > 1) { <span hlmBadge variant="secondary">{{ fact.stages.length }} steps</span> }
+                </span>
+              </div>
+              <ol class="stages">
+                @for (stage of fact.stages; track $index) {
+                  <li>“{{ stage }}”</li>
+                }
+              </ol>
+            </li>
+          }
+        </ul>
+        <button hlmBtn variant="ghost" type="button" class="hide-plan" (click)="hidePlan()">Hide the case</button>
+      } @else {
+        <!-- Placeholder rows only: the real plan is fetched on click, so blur can't be undone in dev tools. -->
+        <div class="plan-veil">
+          <ul class="plan-list placeholder" aria-hidden="true">
+            @for (row of placeholderRows; track $index) {
+              <li class="plan-fact">
+                <div class="fact-head"><span class="bar short"></span><span class="bar tag"></span></div>
+                <span class="bar" [style.width.%]="row"></span>
+              </li>
+            }
+          </ul>
+          <div class="veil-action">
+            <p class="muted secondary">Spoils the interview: every fact and how the patient reveals it.</p>
+            <button hlmBtn variant="outline" size="lg" type="button" [disabled]="plan.status === 'loading'" (click)="revealPlan(patient.caseId)">
+              {{ plan.status === 'loading' ? 'Revealing…' : 'Reveal the case' }}
+            </button>
+            @if (plan.status === 'error') {
+              <p class="error" role="alert">The case could not be loaded. Try again.</p>
+            }
+          </div>
+        </div>
+      }
+    </section>
   } @else {
     <div class="panel state-panel">
       @if (result.status === 'loading') {

@@ -49,18 +49,8 @@ select {
   font-weight: 400;
 }
 
-.symptom {
-  min-width: 0;
-  display: grid;
-  gap: 12px;
-  margin: 0 0 12px;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
 
 legend { padding-inline: 4px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted-foreground); }
-.symptom button { justify-self: start; }
 small, .hint { color: var(--muted-foreground); font-weight: 400; font-size: 13px; }
 .hint { margin: 4px 0 8px; }
 .error { margin-top: 12px; color: var(--destructive); }
@@ -68,3 +58,6 @@ small, .hint { color: var(--muted-foreground); font-weight: 400; font-size: 13px
 @media (max-width: 544px) {
   .fields { grid-template-columns: 1fr; }
 }
+
+.history { display: grid; gap: 12px; }
+

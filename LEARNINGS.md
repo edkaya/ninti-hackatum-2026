@@ -78,3 +78,18 @@ Fix: use `localhost:3000` in both the provider console and `.env`.
 - PrimeNG 22 and primeicons ship under the PrimeUI license (`node_modules/primeng/LICENSE.md`): a key is required, a missing key shows a red "Invalid PrimeUI License" banner (`primeng/license`), and removing the check is forbidden. Older majors carry the same license and don't support Angular 22. We moved to Spartan.
 - The Spartan CLI is an Nx generator run through the Angular CLI. Pass options in kebab-case (`--styles-entry-point`, not `--stylesEntryPoint`). Without `apps/web/components.json` the `ui` generator prompts interactively and hangs in a non-interactive shell. `init` pinned `@angular/cdk` to `22.0.0`; align it with Angular (`^22.3.0`).
 - Tailwind 4 does not process Sass, so its entry is a separate `src/tailwind.css` listed before `styles.scss` in `angular.json`. Preflight resets heading weights and list styles; app styles must set them explicitly.
+
+## Interview-sheet planner: embeddings + "not in case" anchors beat word overlap (2026-11-28)
+Spike 001 (`spikes/001-case-interview-planner/`): a `gpt-5.5` planner (strict JSON schema, about 40 s and 4k tokens per case, offline) turned a MedQA row and the Avelios brief into staged, trust-gated facts with 12+ phrasings each, all traceable to source quotes. On 26 held-out student questions: today's gate 42%, planned sheet + word overlap 62%, + embeddings (`text-embedding-3-small`) 85%, + anchors for uncovered history topics 92%. Without anchors, embeddings answer out-of-case questions with the nearest wrong fact (alcohol → smoking). Vague follow-ups ("does anything make it better or worse?") still need conversation context.
+
+## Anchor coverage threshold: keep 0.8 (2026-11-28)
+"Not in case" anchors are dropped when a case phrasing is at least this similar. At 0.7, Avelios's medication phrasings swallowed the allergy anchor and "Any allergies to medicines?" revealed the blood-pressure tablets; at 0.8, MedQA #1 instead falls back on "illnesses in the past?" although it has a past-history fact. A fallback is safer than a wrong fact. Source: live replay of `spikes/001-case-interview-planner/questions.json` through `FactMatcher` + `decide`.
+
+## Decisions API for fact routing: split probabilities on compound questions (2026-11-28)
+`POST /v1/decisions` (`gpt-6-luna`, typed `choice` answers with probabilities) routed questions to facts at p50 about 275 ms and handled context and "nearby topic" traps that embeddings fail. A compound question ("chest pain or shortness of breath?") splits the probability across two facts, so a single high threshold drops both; use ≥ 0.25 within 0.35 of the best for probabilities. Sources: https://developers.openai.com/api/docs/guides/decisions, `spikes/002-decisions-disclosure/`.
+
+## Realtime transcription: pin the language (2026-11-28)
+Without `language`, `gpt-realtime-whisper` transcribed a mumbled English phrase as Swedish ("Jag är inte sorry"), which then went to the gate. `audio.input.transcription.language: 'en'` is supported by `@openai/agents-realtime` 0.22 (`RealtimeInputAudioTranscriptionConfig`).
+
+## Route on the transcript, but re-route with the model's reading when it finds nothing (2026-11-28)
+Routing as soon as `input_audio_transcription.completed` arrives hides the Decisions call behind the model's tool call, but the raw transcript can be garbled ("I bring you in today" for "What brings you in today?") and the router then says "none". `recall` re-routes with the voice model's own reading of the question when the early result found nothing. Also: the router answered "what do you think it is?" and "how does it affect your life?" with "none" until the prompt said explicitly that those mean the patient's own view, even when it is vague.

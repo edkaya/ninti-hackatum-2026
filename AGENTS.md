@@ -11,7 +11,8 @@ Built for the Avelios challenge at HackaTUM 2026: [docs/challenge.md](docs/chall
 - The gate is a **pure, deterministic function**: no I/O, no side effects. Keep it that way.
 - The prompt composer is **plain code, no LLM**.
 - The verifier runs **off the critical path**.
-- Case sheets stay server-side. Never send a `CaseSheet` to the browser.
+- Case sheets stay server-side. Never send a `CaseSheet` to the browser. One deliberate exception: the door note's **Reveal the case** (`GET /api/cases/:id/plan`, a teacher view of the planned facts, never the diagnosis), loaded only on click and never by the interview flow.
+- The fact **router** (`engine/matching/fact-router.ts`) sees the whole case including the diagnosis. It runs server-side and returns only choices (fact ids, depth, signals), never text, so the voice model still gets released facts only.
 
 Read [docs/architecture.md](docs/architecture.md) (especially **Decisions**) before changing anything in `realtime/`, `engine/` or `gate/`.
 
@@ -28,6 +29,7 @@ Text-LLM calls use the official `openai` SDK (no LangChain/LangGraph). Voice use
 | API e2e | | `npm run test:e2e -w @ninti/api` |
 | Lint (api, oxlint) | `make lint` | `npm run lint` |
 | Build (api → web) | `make build` | `npm run build` |
+| Plan seed interview sheets (OpenAI calls; only missing ones, or name case ids) | | `npm run plan:cases -w @ninti/api [-- <caseId>…]` |
 
 `make help` lists the targets. The Makefile only wraps the npm scripts, so keep the two in sync.
 

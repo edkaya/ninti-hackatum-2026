@@ -155,6 +155,14 @@ apps/api/src/engine/
 ```
 Realtime keeps transport only (`clients/`, `sdp/`, `turns/`) and calls `EngineService` for the agent config and transcripts.
 
+## Routing: one router call per student turn (default)
+`matching/fact-router.ts` sends one Decisions API request for every student transcript (`studentSaid`), about 0.5–1 s before the model calls `recall` (`GATE_DECISIONS_MODEL`, default `gpt-6-luna`). Input (`routing-context.ts`): the whole case as a cacheable developer message (facts in steps, flags, the patient's own view, the diagnosis), which facts were already told, the last 4 turns, the student's words. Questions:
+- **answer** (choice): a fact id, `own_view`, `normal` (an everyday topic not in the case where a normal answer can't mislead), or `none`;
+- **depth** (choice): `next` (one step) or `all` (a specific, well-aimed question);
+- **manner** (predicates): empathy, judgemental, jargon, summary. They move trust and mood (`gate.assessSignals`); a mood change reaches the realtime layer through `onMoodChange`.
+
+On `recall`, the early result is used if it found something; otherwise (a mis-transcription like "I bring you in today") it routes again with the model's reading of the question. The probabilities become `MatchScores` for the pure gate, which still enforces trust gates, surface-first personalities and the ledger. If the router fails or takes over 1.2 s: word overlap in the gate and the rule-based signals. Live (spike 002): 32/33 on held-out and hard questions; live calls showed correct follow-ups, normals and judgement detection. `engine/matching/fact-matcher.ts` (embeddings) is no longer in the turn loop.
+
 ## Personalities
 Seven built-ins (handwritten behaviour, `personality/personalities.ts`) plus teacher-made ones ([plan 0012](../plans/0012-custom-personalities.md)). Every personality has six traits (0–4: anxiety, talkativeness, openness, trust at start, health literacy, humour) and a speaking style. A custom one is compiled from them by plain code (`personality/compile-personality.ts`) into the same profile: behaviour lines, affect, speech length, recall, starting trust and mood, `surfaceFirst` (openness ≤ 1). Its label and description never reach the voice model. `PersonalitiesService` lists, creates, previews and deletes; `PersonalityRepository` keeps custom ones as JSON in `data/personalities/created/` (gitignored) until the database decision. A chosen unknown personality → 400; a case default that was deleted falls back to Neutral.
 

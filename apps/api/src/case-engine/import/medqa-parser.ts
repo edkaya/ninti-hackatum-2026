@@ -117,3 +117,13 @@ export function parseMedqaCases(input: string): CaseSheet[] {
     }
   });
 }
+
+/** The patient-actor section of each row by case id: the planner's source. Exam findings and tests are left out. */
+export function medqaPatientActors(input: string): Map<string, unknown> {
+  return new Map(
+    input.trim().split(/\r?\n/).map((line, index) => [
+      `agentclinic-medqa-extended-${String(index + 1).padStart(3, '0')}`,
+      (JSON.parse(line) as { OSCE_Examination: { Patient_Actor: unknown } }).OSCE_Examination.Patient_Actor,
+    ]),
+  );
+}

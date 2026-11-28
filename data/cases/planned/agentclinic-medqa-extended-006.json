@@ -1,0 +1,691 @@
+{
+  "id": "agentclinic-medqa-extended-006",
+  "version": 2,
+  "status": "draft",
+  "source": {
+    "kind": "imported",
+    "author": "AgentClinic",
+    "attribution": [
+      "https://github.com/SamuelSchmidgall/AgentClinic/blob/b6fbe22300e99a267a7ac94eaa465ab552eef741/agentclinic_medqa_extended.jsonl#L6"
+    ]
+  },
+  "meta": {
+    "title": "Knee pain",
+    "learnerLevel": "clinical",
+    "difficulty": 1,
+    "system": "musculoskeletal",
+    "diagnosis": "Pes anserine bursitis",
+    "differentials": [],
+    "learningObjectives": [
+      "Assess and diagnose the patient presenting with knee pain following recent increased physical activity."
+    ],
+    "notes": "Interview sheet planned by gpt-5.5."
+  },
+  "doorNote": {
+    "age": 23,
+    "sex": "female",
+    "name": "Nora Bell",
+    "setting": "History-taking consultation",
+    "reasonForVisit": "Knee pain"
+  },
+  "patient": {
+    "ice": {
+      "ideas": "not sure what it is",
+      "concerns": "that the pain is getting worse",
+      "expectations": "to find out what is causing the knee pain"
+    }
+  },
+  "defaults": {
+    "personalityId": "neutral",
+    "avatar": "Jane"
+  },
+  "facts": [
+    {
+      "id": "opening.knee-pain",
+      "category": "opening",
+      "subcategory": "main concern",
+      "clinical": "Knee pain",
+      "lay": [
+        "I've come in because my knee hurts."
+      ],
+      "disclosure": "opening",
+      "present": true,
+      "triggers": [
+        "What brings you in today?",
+        "How can I help you this morning?",
+        "What made you book this appointment?",
+        "What is the main problem you'd like to talk about?",
+        "Can you tell me why you're here?",
+        "What's been bothering you?",
+        "What would you like help with today?",
+        "Tell me what's going on.",
+        "What concern brought you to clinic?",
+        "What symptom are you having trouble with?",
+        "What prompted you to seek medical advice?",
+        "Could you start by explaining the problem?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.knee-pain-started-yesterday",
+      "category": "hpi",
+      "subcategory": "onset of knee pain",
+      "clinical": "knee pain that started yesterday",
+      "lay": [
+        "It started yesterday."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "When did the knee pain start?",
+        "How long has your knee been hurting?",
+        "When did you first notice the pain?",
+        "Did this begin today or before today?",
+        "Can you remember when it came on?",
+        "How many days have you had the knee pain?",
+        "When was your knee last feeling normal?",
+        "Was the start of the pain recent?",
+        "At what point did the knee begin to bother you?",
+        "Did the pain begin suddenly yesterday or has it been longer?",
+        "Since when have you had this knee problem?",
+        "What was the timing of the onset?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.knee-pain-steadily-worsening",
+      "category": "hpi",
+      "subcategory": "progression of knee pain",
+      "clinical": "has been steadily worsening",
+      "lay": [
+        "It's been getting worse steadily."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Has the pain changed since it started?",
+        "Is your knee getting better, worse, or staying the same?",
+        "How has the pain progressed?",
+        "Has it been worsening over time?",
+        "What has happened to the pain since yesterday?",
+        "Is the discomfort building up or settling down?",
+        "Would you say it is improving at all?",
+        "Has the knee pain been constant in severity?",
+        "How is it compared with when it first began?",
+        "Is it gradually getting more painful?",
+        "Has there been any steady change in the knee symptoms?",
+        "What direction are the symptoms going in?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.knee-pain-location-medial-tibia-inferior-patella",
+      "category": "hpi",
+      "subcategory": "site of knee pain",
+      "clinical": "Knee pain, specifically over the medial aspect of the tibia just inferior to the patella",
+      "lay": [
+        "It's on the inner side of my knee, just below the kneecap.",
+        "It feels like it's over the upper part of the shin, just under the kneecap."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Where exactly is the knee pain?",
+        "Can you point to where it hurts most?",
+        "Is the pain on the inside or outside of the knee?",
+        "Is it above, behind, or below the kneecap?",
+        "Which part of your knee is sore?",
+        "Does it hurt more toward the shin or the kneecap?",
+        "Where is the tender spot?",
+        "Is the pain along the inner edge of the knee?",
+        "Can you describe the location of the pain?",
+        "Is the pain just under your patella?",
+        "What area is most painful when you localize it?",
+        "Is the painful area on the medial side below the kneecap?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.recent-volleyball-participation",
+      "category": "hpi",
+      "subcategory": "recent volleyball activity",
+      "clinical": "recent participation in volleyball",
+      "lay": [
+        "I've been playing volleyball recently."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Have you done any sports recently?",
+        "Any recent exercise before the pain started?",
+        "Have you been playing volleyball lately?",
+        "Did any activity seem connected to the knee pain?",
+        "What were you doing in the days before it began?",
+        "Have you taken part in any games or training recently?",
+        "Any new athletic activity around the time this started?",
+        "Were you active in sport just before the pain came on?",
+        "Can you think of anything you've been doing physically that might have contributed?",
+        "Have you had any recent practice sessions or matches?",
+        "What activities have you done with your legs recently?",
+        "Was there volleyball or another sport involved before the pain?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.repetitive-pivoting-twisting",
+      "category": "hpi",
+      "subcategory": "pivoting and twisting movements",
+      "clinical": "volleyball involving repetitive pivoting and twisting movements as a possible cause",
+      "lay": [
+        "Volleyball has involved a lot of turning and twisting on that leg.",
+        "There has been repeated pivoting during play."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "triggers": [
+        "Were you doing a lot of twisting movements?",
+        "Did you pivot on the knee repeatedly?",
+        "What kinds of movements were involved in volleyball?",
+        "Was there much turning on that leg?",
+        "Did the sport involve stop-start or cutting movements?",
+        "Have you been changing direction a lot while playing?",
+        "Were you planting your foot and rotating?",
+        "Did repeated twisting seem to bring it on?",
+        "Any pivoting during your recent exercise?",
+        "Were there movements that strained the inside of the knee?",
+        "Did your knee twist during play, even without a single injury?",
+        "What motions do you think may have caused the pain?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.recent-weight-loss-attempt",
+      "category": "hpi",
+      "subcategory": "weight loss attempt",
+      "clinical": "Recent weight loss attempt",
+      "lay": [
+        "I've recently been trying to lose weight."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "triggers": [
+        "Have you been trying to lose weight recently?",
+        "Any recent changes aimed at weight loss?",
+        "Have you started a weight loss effort?",
+        "Were you dieting or exercising more to reduce weight?",
+        "Have you made any health changes lately?",
+        "Is weight loss something you've been working on?",
+        "Have you changed your routine to lose weight?",
+        "Any recent attempt to get fitter or lighter?",
+        "Have you been doing anything differently for your weight?",
+        "Was weight loss part of why you became more active?",
+        "Have you recently set a weight goal?",
+        "Are you currently trying to slim down?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "hpi.increased-physical-activity",
+      "category": "hpi",
+      "subcategory": "increase in activity",
+      "clinical": "Increased physical activity",
+      "lay": [
+        "I've been more physically active recently."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Has your activity level changed recently?",
+        "Have you been exercising more than usual?",
+        "Any increase in physical activity lately?",
+        "Have you suddenly become more active?",
+        "Were you less active before this recent period?",
+        "Have you been doing more sport than normal?",
+        "Has your training load gone up?",
+        "Have your workouts increased?",
+        "Have you added more movement to your routine?",
+        "Is this more activity than your body is used to?",
+        "Have you recently stepped up your exercise?",
+        "Did your knee pain follow an increase in activity?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.weight-loss-advice-at-last-physical",
+      "category": "hpi",
+      "subcategory": "advice at last physical exam",
+      "clinical": "She was advised at her last physical exam that weight loss could be beneficial for her health.",
+      "lay": [
+        "At my last physical, I was told losing weight could be good for my health."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "triggers": [
+        "Did anyone advise you to make health changes?",
+        "What prompted the weight loss attempt?",
+        "Was the increased exercise recommended by a clinician?",
+        "Did something at a recent check-up lead to this?",
+        "Were you given any advice at your last physical?",
+        "Did your doctor mention weight loss before this?",
+        "Why did you decide to try losing weight now?",
+        "Was there a medical reason for changing your activity?",
+        "Did your last exam include advice about your weight?",
+        "Had you been encouraged to make lifestyle changes?",
+        "What started the push to be more active?",
+        "Was weight discussed at a previous appointment?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "pmh.pcos",
+      "category": "pmh",
+      "subcategory": "past medical history",
+      "clinical": "Polycystic ovarian syndrome (PCOS)",
+      "lay": [
+        "I have PCOS."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "triggers": [
+        "Do you have any medical conditions?",
+        "Any long-term health problems?",
+        "What is your past medical history?",
+        "Have you been diagnosed with anything before?",
+        "Do you have any ongoing conditions?",
+        "Are there any health issues you see a doctor for?",
+        "Any endocrine or hormonal conditions?",
+        "Have you ever been told you have PCOS?",
+        "Is there anything in your medical background I should know?",
+        "Do you have any chronic illnesses?",
+        "Are you currently being managed for any condition?",
+        "Have you had any previous diagnoses?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "medication.oral-contraceptive-pills",
+      "category": "medication",
+      "subcategory": "current medication",
+      "clinical": "currently managed with oral contraceptive pills",
+      "lay": [
+        "I take oral contraceptive pills for it."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "triggers": [
+        "Are you taking any regular medicines?",
+        "What medications are you on?",
+        "Do you take anything for PCOS?",
+        "How is your PCOS managed?",
+        "Are you currently on the pill?",
+        "Any prescribed tablets you take regularly?",
+        "Do you use oral contraceptive pills?",
+        "What treatment are you taking at the moment?",
+        "Are there any daily medications?",
+        "Have you been given medication for that condition?",
+        "What do you take to manage your hormonal condition?",
+        "Can you list your current medicines?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "social.joined-volleyball-team",
+      "category": "social",
+      "subcategory": "sports and activities",
+      "clinical": "Has recently joined a volleyball team.",
+      "lay": [
+        "I've recently joined a volleyball team."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Do you play any team sports?",
+        "Have you joined any new clubs or teams?",
+        "What activities do you do socially?",
+        "Are you part of a sports team?",
+        "Any recent changes in your hobbies?",
+        "Have you started volleyball as an organized team activity?",
+        "What kind of exercise do you do with other people?",
+        "Have you taken up a new sport recently?",
+        "Are you playing in a volleyball team now?",
+        "Did you recently sign up for any athletic group?",
+        "What do you do for recreation that involves exercise?",
+        "Have your social activities included a new team sport?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "ros.fever-denied",
+      "category": "ros",
+      "subcategory": "fever",
+      "clinical": "Denies any fever",
+      "lay": [
+        "No, I haven't had a fever."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Have you had a fever?",
+        "Any high temperature?",
+        "Have you felt feverish?",
+        "Have you had chills or a temperature?",
+        "Did you notice being hot or shivery?",
+        "Any signs of fever since the knee pain began?",
+        "Have you checked your temperature?",
+        "Have you felt unwell with a fever?",
+        "Any sweats or feverish episodes?",
+        "Have you been running a temperature?",
+        "Has the knee pain come with fever?",
+        "Any systemic symptoms like fever?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.recent-injuries-denied",
+      "category": "hpi",
+      "subcategory": "recent injury",
+      "clinical": "Denies any fever, recent injuries, swelling or discoloration of the knee, or previous similar complaints.",
+      "lay": [
+        "No, I haven't had a recent injury."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Did you injure the knee recently?",
+        "Was there any accident or trauma?",
+        "Did you fall or get hit on the knee?",
+        "Was there a specific injury when it started?",
+        "Did anything happen to damage the knee?",
+        "Any recent knock, twist, or fall?",
+        "Can you recall a single incident that caused it?",
+        "Was the knee hurt during play?",
+        "Did you have a traumatic event before the pain?",
+        "Any direct blow to the knee?",
+        "Did you land awkwardly or have an injury?",
+        "Was there a clear moment of injury?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.knee-swelling-denied",
+      "category": "hpi",
+      "subcategory": "knee swelling",
+      "clinical": "Denies any fever, recent injuries, swelling or discoloration of the knee, or previous similar complaints.",
+      "lay": [
+        "No, I haven't noticed any swelling."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Has the knee swollen up?",
+        "Any swelling around the knee?",
+        "Does it look puffy?",
+        "Have you noticed fluid or fullness in the knee?",
+        "Is one knee larger than the other?",
+        "Has there been any visible swelling?",
+        "Did swelling come on with the pain?",
+        "Does the painful area look raised or enlarged?",
+        "Any puffiness below or around the kneecap?",
+        "Have you seen the knee get bigger?",
+        "Is there any joint swelling?",
+        "Have you had inflammation you can see as swelling?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.knee-discoloration-denied",
+      "category": "hpi",
+      "subcategory": "knee discoloration",
+      "clinical": "Denies any fever, recent injuries, swelling or discoloration of the knee, or previous similar complaints.",
+      "lay": [
+        "No, the knee hasn't changed color."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Have you noticed any discoloration of the knee?",
+        "Is there any bruising?",
+        "Has the skin changed color there?",
+        "Does the knee look red or purple?",
+        "Any change in the color of the skin over the pain?",
+        "Have you seen redness around the knee?",
+        "Is there any visible bruised area?",
+        "Has the painful spot become discolored?",
+        "Does the skin over the knee look different?",
+        "Any darkening or color change near the kneecap?",
+        "Has the area looked inflamed or colored?",
+        "Is there any abnormal color on that knee?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.previous-similar-complaints-denied",
+      "category": "hpi",
+      "subcategory": "previous similar knee complaints",
+      "clinical": "Denies any fever, recent injuries, swelling or discoloration of the knee, or previous similar complaints.",
+      "lay": [
+        "No, I haven't had this kind of knee problem before."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Have you had similar knee pain before?",
+        "Has this ever happened previously?",
+        "Any past episodes like this?",
+        "Have you had this same complaint in the past?",
+        "Is this a new problem for you?",
+        "Have your knees troubled you like this before?",
+        "Do you have a history of similar pain?",
+        "Have you previously had pain in this same area?",
+        "Has the inside of your knee hurt like this before?",
+        "Any recurrent knee problems?",
+        "Have you ever sought help for a similar knee issue?",
+        "Is there any previous episode of the same symptoms?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "normal.allergies",
+      "category": "allergy",
+      "subcategory": "allergies",
+      "clinical": "Not in the case; safe normal answer about allergies.",
+      "lay": [
+        "I don't have any allergies that I know of."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Do you have any allergies?",
+        "Are you allergic to any medicines?",
+        "Any food allergies?",
+        "Do you have latex allergies?",
+        "Have you ever had an allergic reaction?",
+        "Is there anything you're allergic to?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.alcohol",
+      "category": "social",
+      "subcategory": "alcohol",
+      "clinical": "Not in the case; safe normal answer about alcohol.",
+      "lay": [
+        "I don't have any concerns about alcohol."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Do you drink alcohol?",
+        "How much alcohol do you drink?",
+        "Any concerns about your drinking?",
+        "Do you drink socially?",
+        "How often do you have alcohol?",
+        "Would alcohol be an issue for you?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.smoking",
+      "category": "social",
+      "subcategory": "smoking",
+      "clinical": "Not in the case; safe normal answer about smoking.",
+      "lay": [
+        "I don't smoke."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Do you smoke?",
+        "Have you ever smoked?",
+        "Do you use cigarettes?",
+        "Any tobacco use?",
+        "Are you a smoker?",
+        "Do you vape or smoke?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.recreational-drugs",
+      "category": "social",
+      "subcategory": "recreational drugs",
+      "clinical": "Not in the case; safe normal answer about recreational drugs.",
+      "lay": [
+        "I don't use recreational drugs."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Do you use any recreational drugs?",
+        "Any drug use?",
+        "Do you take any non-prescribed substances?",
+        "Have you used street drugs?",
+        "Any cannabis or other drugs?",
+        "Is recreational drug use part of your history?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.home-situation",
+      "category": "social",
+      "subcategory": "home situation",
+      "clinical": "Not in the case; safe normal answer about home situation.",
+      "lay": [
+        "Nothing unusual at home."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Who do you live with?",
+        "How are things at home?",
+        "Any problems with your living situation?",
+        "Is home life okay?",
+        "Do you feel safe at home?",
+        "Any stresses at home you'd like to mention?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.work-or-studies",
+      "category": "social",
+      "subcategory": "work or studies",
+      "clinical": "Not in the case; safe normal answer about work or studies.",
+      "lay": [
+        "Nothing unusual with work or studies."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "What do you do day to day?",
+        "Are you working or studying?",
+        "Any issues at work or school?",
+        "Has work been affected?",
+        "What is your occupation?",
+        "Anything about your daily routine I should know?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    }
+  ],
+  "fallbacks": {
+    "medicalNotInCase": "unsure",
+    "personalNotInCase": "improviseConsistent"
+  },
+  "communication": {
+    "iceToElicit": [],
+    "mustAskPatientQuestions": []
+  }
+}

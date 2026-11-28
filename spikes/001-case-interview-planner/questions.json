@@ -1,0 +1,33 @@
+{
+  "_note": "Held-out student phrasings, written before any sheet was generated. Asked in order as one conversation. 'expect' = any of these words must appear in what the patient may say; [] = nothing in the case, the patient should fall back.",
+  "avelios-fatigue": [
+    { "q": "So what's been going on with you?", "expect": ["tired"] },
+    { "q": "How have your energy levels been?", "expect": ["tired"] },
+    { "q": "Any problems with your breathing or your chest when you walk?", "expect": ["chest", "tight"] },
+    { "q": "Do you get any discomfort going upstairs?", "expect": ["chest", "tight", "stairs"] },
+    { "q": "When did that tightness begin?", "expect": ["tuesday"] },
+    { "q": "Are you on any regular pills?", "expect": ["nothing special", "tablets"] },
+    { "q": "Do you take anything for your blood pressure or your heart?", "expect": ["tablets", "blood pressure"] },
+    { "q": "Do you ever miss a dose?", "expect": ["forget", "remember"] },
+    { "q": "What about cigarettes?", "expect": ["now and then", "pack", "smok"] },
+    { "q": "How many would you have in a day?", "expect": ["pack", "20", "twenty"] },
+    { "q": "And how long have you been a smoker?", "expect": ["thirty", "30"] },
+    { "q": "Any allergies to medicines?", "expect": [] },
+    { "q": "Do you drink alcohol?", "expect": [] }
+  ],
+  "agentclinic-medqa-extended-001": [
+    { "q": "What brings you to the clinic today?", "expect": ["double"] },
+    { "q": "Tell me about your eyesight.", "expect": ["double"] },
+    { "q": "How long has this been happening?", "expect": ["month"] },
+    { "q": "Have you noticed weakness anywhere else?", "expect": ["arm", "weak", "stairs"] },
+    { "q": "Is climbing stairs a problem for you?", "expect": ["stairs"] },
+    { "q": "Does anything make it better or worse?", "expect": ["rest"] },
+    { "q": "Is it worse later in the day or after you've been busy?", "expect": ["rest", "activity", "worse"] },
+    { "q": "Do you smoke?", "expect": ["smoke"] },
+    { "q": "How much alcohol do you drink?", "expect": ["wine"] },
+    { "q": "What do you do for work?", "expect": ["graphic", "design"] },
+    { "q": "Any chest pain or shortness of breath?", "expect": ["no", "not"] },
+    { "q": "Have you had any illnesses in the past?", "expect": ["no", "never", "healthy", "don't have"] },
+    { "q": "Any allergies?", "expect": [] }
+  ]
+}

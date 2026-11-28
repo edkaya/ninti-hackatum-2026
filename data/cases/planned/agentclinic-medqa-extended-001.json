@@ -1,0 +1,560 @@
+{
+  "id": "agentclinic-medqa-extended-001",
+  "version": 2,
+  "status": "draft",
+  "source": {
+    "kind": "imported",
+    "author": "AgentClinic",
+    "attribution": [
+      "https://github.com/SamuelSchmidgall/AgentClinic/blob/b6fbe22300e99a267a7ac94eaa465ab552eef741/agentclinic_medqa_extended.jsonl#L1"
+    ]
+  },
+  "meta": {
+    "title": "Double vision",
+    "learnerLevel": "clinical",
+    "difficulty": 1,
+    "system": "neurology",
+    "diagnosis": "Myasthenia gravis",
+    "differentials": [],
+    "learningObjectives": [
+      "Assess and diagnose the patient presenting with double vision, difficulty climbing stairs, and upper limb weakness."
+    ],
+    "notes": "Interview sheet planned by gpt-5.5."
+  },
+  "doorNote": {
+    "age": 35,
+    "sex": "female",
+    "name": "Maya Reed",
+    "setting": "History-taking consultation",
+    "reasonForVisit": "Double vision"
+  },
+  "patient": {
+    "ice": {
+      "ideas": "not sure what it is",
+      "concerns": "that the symptoms are affecting you",
+      "expectations": "to find out what is going on"
+    }
+  },
+  "defaults": {
+    "personalityId": "neutral",
+    "avatar": "Nicole"
+  },
+  "facts": [
+    {
+      "id": "opening.double-vision",
+      "category": "opening",
+      "subcategory": "main complaint",
+      "clinical": "Double vision",
+      "lay": [
+        "I've been seeing double."
+      ],
+      "disclosure": "opening",
+      "present": true,
+      "triggers": [
+        "What brought you in today?",
+        "How can I help you?",
+        "What problem are you having?",
+        "What made you come to see us?",
+        "Can you tell me what's been going on?",
+        "What's the main thing worrying you today?",
+        "What symptoms have you noticed?",
+        "What would you like to talk about today?",
+        "Tell me about the issue you're here for.",
+        "What has changed with your health recently?",
+        "What is the reason for your visit?",
+        "What are you experiencing at the moment?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.duration-one-month",
+      "category": "hpi",
+      "subcategory": "duration",
+      "clinical": "1-month history",
+      "lay": [
+        "It's been going on for about a month."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "When did the double vision start?",
+        "How long has this been happening?",
+        "When did you first notice it?",
+        "Has this been going on for days, weeks, or longer?",
+        "Can you remember when it began?",
+        "Is this a new problem for you?",
+        "How long have you been seeing double?",
+        "When did these symptoms first appear?",
+        "Did it start recently or has it been there a while?",
+        "About how many weeks has this been troubling you?",
+        "What's the timeline of this problem?",
+        "How far back do you trace the start of it?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.difficulty-climbing-stairs",
+      "category": "hpi",
+      "subcategory": "leg weakness on stairs",
+      "clinical": "difficulty in climbing stairs",
+      "lay": [
+        "I've been finding it hard to climb stairs."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Have you had any trouble with stairs?",
+        "How are you managing going up steps?",
+        "Do your legs feel weak when you climb stairs?",
+        "Any difficulty getting upstairs?",
+        "Have you noticed problems walking up flights of stairs?",
+        "Do steps feel harder than usual?",
+        "Are your legs giving you trouble with climbing?",
+        "What happens when you try to go upstairs?",
+        "Can you climb stairs as normal?",
+        "Have activities like going upstairs changed for you?",
+        "Do you get weakness in your legs?",
+        "Is there anything you cannot do as easily with your legs?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.weakness-brushing-hair",
+      "category": "hpi",
+      "subcategory": "arm weakness with overhead activity",
+      "clinical": "weakness when trying to brush her hair",
+      "lay": [
+        "My arms feel weak when I try to brush my hair."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Have you noticed any weakness in your arms?",
+        "Do you have trouble lifting your arms up?",
+        "How is it when you brush your hair?",
+        "Are daily tasks with your arms harder than usual?",
+        "Do your arms tire when you reach above your head?",
+        "Can you wash or brush your hair normally?",
+        "Any problems doing things overhead?",
+        "Where do you feel weak besides your legs?",
+        "Do your upper arms feel weaker than before?",
+        "What happens when you use your arms for grooming?",
+        "Have you struggled with combing or brushing your hair?",
+        "Are your shoulders or arms giving you difficulty?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.upper-limb-weakness",
+      "category": "hpi",
+      "subcategory": "upper limb weakness",
+      "clinical": "Weakness in upper limbs",
+      "lay": [
+        "I have weakness in my arms."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Is there weakness anywhere else in your body?",
+        "Have your arms felt weak at all?",
+        "Are you noticing weakness in your upper limbs?",
+        "Do your hands or arms feel as strong as usual?",
+        "Has your arm strength changed?",
+        "Any heaviness or weakness in the arms?",
+        "Do your upper limbs tire more than normal?",
+        "Are both your arms working normally?",
+        "Have you lost strength in your arms?",
+        "Does the weakness affect your arms?",
+        "Can you describe where the weakness is?",
+        "Is it just your vision, or are any muscles weak too?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.worse-after-physical-activity",
+      "category": "hpi",
+      "subcategory": "worsening after activity",
+      "clinical": "these symptoms tend to worsen after physical activity",
+      "lay": [
+        "They tend to get worse after I've been physically active."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "What makes the symptoms worse?",
+        "Do they change after activity?",
+        "Are things worse when you've been using your muscles?",
+        "Does physical activity bring it on more?",
+        "Do the symptoms build up with exertion?",
+        "How do you feel after being active?",
+        "Does exercise affect the double vision or weakness?",
+        "Are your symptoms worse after doing things?",
+        "Do they get worse the more you move around?",
+        "Is there a pattern with activity?",
+        "Do stairs or chores make the symptoms worse afterward?",
+        "What triggers a bad spell?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.improves-after-rest",
+      "category": "hpi",
+      "subcategory": "improvement after rest",
+      "clinical": "improve significantly after a few hours of rest",
+      "lay": [
+        "They improve a lot after I rest for a few hours."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "What makes the symptoms better?",
+        "Do they improve with rest?",
+        "What happens if you sit or lie down for a while?",
+        "How long does it take to feel better?",
+        "Do the symptoms ease after a break?",
+        "Does resting change the weakness or double vision?",
+        "Is there anything that helps?",
+        "After a few hours of rest, how are you?",
+        "Do you recover after stopping activity?",
+        "Does the problem come and go with rest?",
+        "What helps when the symptoms are bad?",
+        "If you rest, do your symptoms stay the same or improve?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "pmh.no-significant-past-medical-history",
+      "category": "pmh",
+      "subcategory": "past medical history",
+      "clinical": "No significant past medical history.",
+      "lay": [
+        "I don't have any significant past medical problems."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Do you have any medical conditions?",
+        "Have you had any major illnesses in the past?",
+        "What's your past medical history?",
+        "Are you being treated for any long-term health problems?",
+        "Do you have any ongoing diagnoses?",
+        "Have you been unwell with anything important before?",
+        "Any previous medical problems I should know about?",
+        "Do you see a doctor regularly for any condition?",
+        "Have you ever been diagnosed with a chronic illness?",
+        "Are there any health issues in your background?",
+        "Do you have any significant past illnesses?",
+        "Have you had problems like this before or other major health issues?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "social.non-smoker",
+      "category": "social",
+      "subcategory": "smoking",
+      "clinical": "Non-smoker",
+      "lay": [
+        "I don't smoke."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Do you smoke?",
+        "Have you ever smoked?",
+        "Do you use cigarettes?",
+        "Any tobacco use?",
+        "Are you a smoker?",
+        "Do you vape or smoke anything?",
+        "How much do you smoke?",
+        "Do you use nicotine?",
+        "Have you smoked in the past or currently?",
+        "Can I ask about smoking?",
+        "Do you have any smoking history?",
+        "Are cigarettes part of your routine?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "social.occasional-wine",
+      "category": "social",
+      "subcategory": "alcohol",
+      "clinical": "drinks wine occasionally",
+      "lay": [
+        "I drink wine occasionally."
+      ],
+      "disclosure": "onlyIfAsked",
+      "minTrust": 0.25,
+      "present": true,
+      "triggers": [
+        "Do you drink alcohol?",
+        "How much alcohol do you drink?",
+        "Do you have wine, beer, or spirits?",
+        "Can I ask about your alcohol use?",
+        "How often do you drink?",
+        "What do you usually drink?",
+        "Any regular alcohol intake?",
+        "Do you drink socially?",
+        "Would you say you drink occasionally or more often?",
+        "How many drinks do you have in a typical week?",
+        "Do you ever drink wine?",
+        "Tell me about your drinking habits."
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "social.works-graphic-designer",
+      "category": "social",
+      "subcategory": "occupation",
+      "clinical": "Works as a graphic designer.",
+      "lay": [
+        "I work as a graphic designer."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "triggers": [
+        "What do you do for work?",
+        "What's your job?",
+        "Are you currently working?",
+        "What kind of work do you do?",
+        "Can you tell me about your occupation?",
+        "Do you work outside the home?",
+        "What is your day-to-day work?",
+        "Are you employed at the moment?",
+        "What line of work are you in?",
+        "What does your work involve?",
+        "Do these symptoms affect your job?",
+        "What is your usual role?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "ros.no-chest-pain",
+      "category": "ros",
+      "subcategory": "chest pain",
+      "clinical": "Patient denies experiencing any chest pain",
+      "lay": [
+        "No, I haven't had chest pain."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Have you had any chest pain?",
+        "Any pain or tightness in your chest?",
+        "Do you get chest discomfort?",
+        "Have you felt pressure in your chest?",
+        "Any chest symptoms with this?",
+        "Does your chest hurt at all?",
+        "Have you noticed chest pain when active?",
+        "Any heaviness across the chest?",
+        "Do you have pain around your heart area?",
+        "Have you had chest pains recently?",
+        "Any sharp or dull pain in your chest?",
+        "Is chest pain part of this problem?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "ros.no-palpitations",
+      "category": "ros",
+      "subcategory": "palpitations",
+      "clinical": "palpitations",
+      "lay": [
+        "No, I haven't noticed palpitations."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Have you had palpitations?",
+        "Does your heart race or flutter?",
+        "Any awareness of your heartbeat?",
+        "Have you felt skipped beats?",
+        "Do you ever feel your heart pounding?",
+        "Any irregular heartbeat sensations?",
+        "Have you noticed your pulse racing?",
+        "Does your heart feel like it is beating strangely?",
+        "Any fluttering in your chest?",
+        "Have you had episodes of a fast heartbeat?",
+        "Any pounding heart with the symptoms?",
+        "Do you get palpitations when active?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "ros.no-shortness-of-breath",
+      "category": "ros",
+      "subcategory": "shortness of breath",
+      "clinical": "shortness of breath",
+      "lay": [
+        "No, I haven't been short of breath."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Have you been short of breath?",
+        "Any trouble breathing?",
+        "Do you get breathless?",
+        "Has your breathing changed?",
+        "Are you short of breath when walking or resting?",
+        "Any difficulty catching your breath?",
+        "Do you feel winded more than usual?",
+        "Have you had breathing problems with this?",
+        "Can you breathe comfortably?",
+        "Do the symptoms affect your breathing?",
+        "Any episodes where you couldn't get enough air?",
+        "Have you noticed breathlessness after activity?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "ros.no-recent-infections",
+      "category": "ros",
+      "subcategory": "recent infections",
+      "clinical": "recent infections",
+      "lay": [
+        "No, I haven't had any recent infections."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Have you had any recent infections?",
+        "Any recent colds or flu?",
+        "Have you been unwell with an infection lately?",
+        "Any fever or infection recently?",
+        "Have you had a chest, throat, or urine infection recently?",
+        "Were you ill before this started?",
+        "Any recent viral illness?",
+        "Have you had any infections in the last few weeks?",
+        "Any recent illness that might have triggered this?",
+        "Have you needed antibiotics recently?",
+        "Did this follow any infection?",
+        "Have you had a bug or infection lately?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.allergies",
+      "category": "allergy",
+      "subcategory": "allergies",
+      "clinical": "Not in the case; safe normal answer about allergies.",
+      "lay": [
+        "I don't have any allergies that I know of."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Do you have any allergies?",
+        "Are you allergic to any medicines?",
+        "Any food allergies?",
+        "Do you react badly to anything?",
+        "Any known allergies?",
+        "Have you ever had an allergic reaction?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.mood",
+      "category": "ros",
+      "subcategory": "mood",
+      "clinical": "Not in the case; safe normal answer about mood.",
+      "lay": [
+        "My mood has been okay."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "How has your mood been?",
+        "Have you been feeling low?",
+        "Any problems with anxiety or depression?",
+        "How are you coping emotionally?",
+        "Have you noticed changes in your mood?",
+        "Are you feeling unusually stressed?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.skin",
+      "category": "ros",
+      "subcategory": "skin",
+      "clinical": "Not in the case; safe normal answer about skin.",
+      "lay": [
+        "My skin has been normal."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Any rashes?",
+        "Have you noticed any skin changes?",
+        "Any itching or new marks on your skin?",
+        "Have you had a rash recently?",
+        "Any problems with your skin?",
+        "Any lumps, bumps, or skin irritation?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    }
+  ],
+  "fallbacks": {
+    "medicalNotInCase": "unsure",
+    "personalNotInCase": "improviseConsistent"
+  },
+  "communication": {
+    "iceToElicit": [],
+    "mustAskPatientQuestions": []
+  }
+}

@@ -84,11 +84,12 @@ describe('Case routes', () => {
       reasonForVisit: 'Cough',
       diagnosis: 'Private diagnosis',
       avatar: 'Angela',
-      answer: 'It’s worse at night.',
-      questions: 'When is it worse?',
+      presentingComplaint: 'It’s worse at night.',
     };
     for (const [field, value] of Object.entries(values)) {
-      const control = dialog.querySelector<HTMLInputElement>(`[formcontrolname="${field}"]`)!;
+      // History fields bind their control name dynamically, so there is no attribute to select by.
+      const selector = field === 'presentingComplaint' ? '.history textarea' : `[formcontrolname="${field}"]`;
+      const control = dialog.querySelector<HTMLInputElement>(selector)!;
       control.value = value;
       control.dispatchEvent(
         new Event(control.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }),
@@ -102,7 +103,7 @@ describe('Case routes', () => {
       name: values.name,
       diagnosis: values.diagnosis,
       age: 59,
-      symptoms: [{ answer: values.answer, triggers: [values.questions] }],
+      history: { presentingComplaint: values.presentingComplaint },
     });
     request.flush({
       caseId: 'created-example',

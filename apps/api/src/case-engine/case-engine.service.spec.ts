@@ -37,25 +37,21 @@ describe('CaseEngineService', () => {
     });
   });
 
-  it('creates a case with private diagnosis and gate facts', () => {
+  it('creates a case with private diagnosis and gate facts', async () => {
     const save = vi.spyOn(repository, 'save').mockImplementation(() => {});
-    const summary = cases.create({
+    const summary = await cases.create({
       name: 'Example Patient',
       age: 59,
       sex: 'female',
       reasonForVisit: 'Cough',
       diagnosis: 'Private diagnosis',
       avatar: 'Angela',
-      symptoms: [
-        { answer: 'It’s worse at night.', triggers: ['When is it worse?'] },
-      ],
+      history: { presentingComplaint: 'It’s worse at night.', socialHistory: 'Never smoked.' },
     });
     const sheet = save.mock.calls[0][0];
     expect(sheet.meta.diagnosis).toBe('Private diagnosis');
-    expect(sheet.facts[1]).toMatchObject({
-      lay: ['It’s worse at night.'],
-      triggers: ['When is it worse?'],
-    });
+    expect(sheet.facts.map((fact) => fact.id)).toEqual(['opening.complaint', 'hpi.presenting-complaint', 'social.history']);
+    expect(sheet.facts[1]).toMatchObject({ lay: ['It’s worse at night.'] });
     expect(JSON.stringify(summary)).not.toContain('Private diagnosis');
     expect(summary).toMatchObject({
       defaults: { personalityId: 'neutral', avatar: 'Angela' },

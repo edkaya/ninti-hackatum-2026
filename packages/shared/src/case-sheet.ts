@@ -19,6 +19,11 @@ export interface Fact {
   minTrust?: number;
   /** False marks a pertinent negative. */
   present: boolean;
+  /**
+   * A safe normal answer the planner added for a topic unrelated to the diagnosis and its look-alikes ("I sleep fine").
+   * Not part of the clinical picture: feedback and checklists skip it.
+   */
+  normal?: boolean;
   triggers: string[];
   checklist: { weight: 1 | 2 | 3; critical: boolean; acceptedPhrasings?: string[] };
   codes?: { snomed?: string; icd11?: string; rxcui?: string };

@@ -1,0 +1,797 @@
+{
+  "id": "agentclinic-medqa-extended-009",
+  "version": 2,
+  "status": "draft",
+  "source": {
+    "kind": "imported",
+    "author": "AgentClinic",
+    "attribution": [
+      "https://github.com/SamuelSchmidgall/AgentClinic/blob/b6fbe22300e99a267a7ac94eaa465ab552eef741/agentclinic_medqa_extended.jsonl#L9"
+    ]
+  },
+  "meta": {
+    "title": "Breast lump",
+    "learnerLevel": "clinical",
+    "difficulty": 1,
+    "system": "breast health",
+    "diagnosis": "Phyllodes tumor",
+    "differentials": [],
+    "learningObjectives": [
+      "Evaluate and diagnose the patient presenting with a breast mass."
+    ],
+    "notes": "Interview sheet planned by gpt-5.5."
+  },
+  "doorNote": {
+    "age": 48,
+    "sex": "female",
+    "name": "Anna Moss",
+    "setting": "History-taking consultation",
+    "reasonForVisit": "Breast lump"
+  },
+  "patient": {
+    "ice": {
+      "ideas": "not sure what it is",
+      "concerns": "that it could be something serious",
+      "expectations": "to have it checked"
+    }
+  },
+  "defaults": {
+    "personalityId": "neutral",
+    "avatar": "Nicole"
+  },
+  "facts": [
+    {
+      "id": "opening.left-breast-mass",
+      "category": "opening",
+      "subcategory": "left breast lump",
+      "clinical": "Presence of a left breast mass",
+      "lay": [
+        "I’ve found a lump in my left breast."
+      ],
+      "disclosure": "opening",
+      "present": true,
+      "triggers": [
+        "What brought you in today?",
+        "How can I help you this morning?",
+        "What problem would you like to talk about?",
+        "Tell me what has been worrying you.",
+        "What made you book this appointment?",
+        "Can you describe the main issue you have noticed?",
+        "What is the reason for your visit?",
+        "What have you found that concerns you?",
+        "Where is the problem you are worried about?",
+        "Could you tell me about the breast problem?",
+        "What change have you noticed in your breast?",
+        "Is there anything new you have felt in your chest or breast area?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.onset-four-weeks",
+      "category": "hpi",
+      "subcategory": "onset of lump",
+      "clinical": "The patient noticed a mass in her left breast 4 weeks ago",
+      "lay": [
+        "I noticed it about 4 weeks ago."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "When did you first notice the lump?",
+        "How long has it been there?",
+        "When did this start?",
+        "Do you remember when you first felt it?",
+        "How many weeks have you been aware of it?",
+        "Was this a recent finding or has it been there a long time?",
+        "When did you first become concerned about it?",
+        "How long ago did you find the breast lump?",
+        "Can you put a timescale on when it appeared?",
+        "At what point did you first spot the mass?",
+        "When did you become aware of the change in your breast?",
+        "Has it been days, weeks, or months since you noticed it?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.rapid-size-increase",
+      "category": "hpi",
+      "subcategory": "change in size",
+      "clinical": "rapidly increased in size",
+      "lay": [
+        "It has been getting bigger.",
+        "It has grown quickly since I first noticed it."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Has the lump changed in size?",
+        "Has it been growing?",
+        "What has happened to it since you first noticed it?",
+        "Is the mass getting larger or staying the same?",
+        "Have you noticed any quick change in it?",
+        "How fast has it changed?",
+        "Would you say it has grown slowly or quickly?",
+        "Has the swelling increased over time?",
+        "Has it expanded since you found it?",
+        "Any change in the size over the last few weeks?",
+        "Is it bigger now than when you first felt it?",
+        "How has the lump progressed?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.no-recent-trauma",
+      "category": "hpi",
+      "subcategory": "recent breast injury",
+      "clinical": "She denies any recent trauma",
+      "lay": [
+        "No, I haven’t injured it recently."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Have you had any injury to the breast recently?",
+        "Did you knock or bump your breast before this appeared?",
+        "Any recent trauma to that area?",
+        "Could it have followed a fall or impact?",
+        "Have you been hit in the chest or breast lately?",
+        "Was there any accident before you noticed the lump?",
+        "Have you had bruising or an injury there?",
+        "Did anything happen to that breast before the lump came up?",
+        "Any recent strain, blow, or damage to the area?",
+        "Do you recall hurting your left breast?",
+        "Was the lump after any physical injury?",
+        "Have you had any recent chest wall trauma?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.no-recent-infections",
+      "category": "hpi",
+      "subcategory": "recent infection",
+      "clinical": "She denies any recent trauma or infections.",
+      "lay": [
+        "No, I haven’t had any recent infections."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Have you had any infection recently?",
+        "Was there any infection around the breast?",
+        "Have you been treated for an infection lately?",
+        "Did this start after feeling infected or unwell?",
+        "Any recent breast infection?",
+        "Have you had mastitis or anything like that recently?",
+        "Have there been signs of infection before the lump?",
+        "Did a doctor tell you you had an infection?",
+        "Have you noticed any infection in that area?",
+        "Was there any recent illness that came with the lump?",
+        "Have you needed antibiotics for an infection recently?",
+        "Could this be related to a recent infection?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.no-previous-similar-complaints",
+      "category": "hpi",
+      "subcategory": "previous similar lumps",
+      "clinical": "No history of similar complaints in the past.",
+      "lay": [
+        "No, I haven’t had anything like this before."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Have you ever had a breast lump like this before?",
+        "Has this happened to you in the past?",
+        "Any previous similar breast problems?",
+        "Have you had this kind of complaint before?",
+        "Is this the first time you have noticed something like this?",
+        "Have you previously found a lump in that breast?",
+        "Have you ever been seen for a similar issue?",
+        "Did you have any past episodes like this?",
+        "Have you had recurring breast lumps?",
+        "Is there a history of the same problem coming and going?",
+        "Have you experienced anything comparable before?",
+        "Have you ever had a mass in the breast previously?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "hpi.no-skin-changes",
+      "category": "hpi",
+      "subcategory": "skin changes over breast",
+      "clinical": "No skin or nipple changes",
+      "lay": [
+        "No, I haven’t noticed any skin changes."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Have you noticed any changes in the skin over the lump?",
+        "Is the skin on the breast different at all?",
+        "Any redness, dimpling, or puckering of the skin?",
+        "Has the breast skin changed appearance?",
+        "Do you see any skin changes around that area?",
+        "Has the skin become pulled in or altered?",
+        "Any visible change on the surface of the breast?",
+        "Is there any rash or change in the skin there?",
+        "Have you seen any discoloration over the lump?",
+        "Does the skin look normal to you?",
+        "Any tethering or dimpling of the breast skin?",
+        "Have there been changes to the outside of the breast?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.no-nipple-changes",
+      "category": "hpi",
+      "subcategory": "nipple changes",
+      "clinical": "No skin or nipple changes",
+      "lay": [
+        "No, my nipple hasn’t changed."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Have you noticed any nipple changes?",
+        "Has the nipple looked different?",
+        "Any discharge from the nipple?",
+        "Has the nipple pulled in or changed shape?",
+        "Any bleeding or fluid from the nipple?",
+        "Is there any change around the nipple area?",
+        "Have you seen crusting or soreness of the nipple?",
+        "Has the position of the nipple changed?",
+        "Do both nipples look the same as usual?",
+        "Any recent nipple inversion?",
+        "Has there been any nipple discharge at all?",
+        "Have you noticed anything unusual involving the nipple?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.no-pain",
+      "category": "hpi",
+      "subcategory": "pain",
+      "clinical": "No pain associated with the mass",
+      "lay": [
+        "No, it doesn’t hurt."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Is the lump painful?",
+        "Does it hurt?",
+        "Do you have any breast pain with it?",
+        "Is there tenderness where the mass is?",
+        "Does touching it cause pain?",
+        "Have you had any aching in that breast?",
+        "Is it sore at all?",
+        "Any pain associated with the swelling?",
+        "Would you describe it as painful or painless?",
+        "Does the area feel tender?",
+        "Have you noticed discomfort from the lump?",
+        "Is there any pain in the left breast?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "pmh.no-significant-medical-history",
+      "category": "pmh",
+      "subcategory": "past medical history",
+      "clinical": "No significant past medical or surgical history.",
+      "lay": [
+        "I don’t have any significant medical problems."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Do you have any medical conditions?",
+        "What is your past medical history?",
+        "Are you usually fit and well?",
+        "Have you been diagnosed with any long-term illnesses?",
+        "Do you see a doctor regularly for any health problems?",
+        "Any significant illnesses in the past?",
+        "Do you have any chronic conditions?",
+        "Have you had any major medical problems before?",
+        "Are there any health issues I should know about?",
+        "Do you have a history of serious disease?",
+        "Apart from this lump, are you otherwise healthy?",
+        "Have you ever been under follow-up for a medical condition?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "pmh.no-significant-surgical-history",
+      "category": "pmh",
+      "subcategory": "past surgical history",
+      "clinical": "No significant past medical or surgical history.",
+      "lay": [
+        "I haven’t had any significant surgery."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Have you had any operations?",
+        "What surgeries have you had in the past?",
+        "Any previous surgical history?",
+        "Have you ever been admitted for an operation?",
+        "Have you had breast surgery before?",
+        "Any procedures or operations I should know about?",
+        "Have surgeons ever treated you for anything?",
+        "Have you had any major procedures?",
+        "Have you ever been under the knife?",
+        "Any past operations on your chest or breasts?",
+        "Have you had a biopsy or surgery before?",
+        "Do you have any history of surgical treatment?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "family.no-breast-cancer",
+      "category": "family",
+      "subcategory": "family history of breast cancer",
+      "clinical": "No family history of breast cancer.",
+      "lay": [
+        "No, there’s no breast cancer in my family."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Is there any breast cancer in your family?",
+        "Has anyone in your family had breast cancer?",
+        "Any family history of breast problems or cancer?",
+        "Do close relatives have a history of breast cancer?",
+        "Has your mother, sister, or daughter had breast cancer?",
+        "Are there any cancers in the family, particularly breast cancer?",
+        "Do breast lumps or breast cancer run in your family?",
+        "Have relatives been diagnosed with breast cancer?",
+        "Is there a hereditary breast cancer history?",
+        "Any first-degree relatives with breast cancer?",
+        "Do you know of breast cancer on either side of the family?",
+        "Has breast cancer affected anyone related to you?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "social.non-smoker",
+      "category": "social",
+      "subcategory": "smoking",
+      "clinical": "Non-smoker",
+      "lay": [
+        "I don’t smoke."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": false,
+      "triggers": [
+        "Do you smoke?",
+        "Are you a smoker?",
+        "Have you ever used cigarettes?",
+        "What is your smoking status?",
+        "Do you use tobacco?",
+        "Any smoking at the moment?",
+        "Do you smoke cigarettes or anything similar?",
+        "Have you taken up smoking?",
+        "Are you currently smoking?",
+        "Do you have a history of tobacco use?",
+        "Would you describe yourself as a non-smoker?",
+        "Do you smoke or vape?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "social.moderate-alcohol-use",
+      "category": "social",
+      "subcategory": "alcohol use",
+      "clinical": "moderate alcohol use",
+      "lay": [
+        "I drink alcohol moderately."
+      ],
+      "disclosure": "onlyIfAsked",
+      "minTrust": 0.25,
+      "present": true,
+      "triggers": [
+        "Do you drink alcohol?",
+        "How much alcohol do you drink?",
+        "Can I ask about your alcohol intake?",
+        "What is your usual drinking like?",
+        "Do you drink beer, wine, or spirits?",
+        "How often do you have alcohol?",
+        "Would you say you drink much alcohol?",
+        "Can you tell me about your drinking habits?",
+        "Any regular alcohol use?",
+        "What amount of alcohol would you have in a typical week?",
+        "Do you consider your alcohol use light, moderate, or heavy?",
+        "Is alcohol part of your routine?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "social.elementary-school-teacher",
+      "category": "social",
+      "subcategory": "occupation",
+      "clinical": "Elementary school teacher.",
+      "lay": [
+        "I’m an elementary school teacher."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "triggers": [
+        "What do you do for work?",
+        "What is your occupation?",
+        "Are you currently working?",
+        "What kind of job do you have?",
+        "Can you tell me about your work?",
+        "What line of work are you in?",
+        "Do you have a job at the moment?",
+        "What do you do day to day?",
+        "Where do you work?",
+        "Are you employed outside the home?",
+        "What is your profession?",
+        "How do you spend your working day?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "ros.no-fever",
+      "category": "ros",
+      "subcategory": "fever",
+      "clinical": "Denies fever, weight loss, night sweats, or changes in appetite.",
+      "lay": [
+        "No, I haven’t had a fever."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Have you had a fever?",
+        "Any high temperatures?",
+        "Have you felt feverish?",
+        "Have you been running a temperature?",
+        "Any chills or fever with this?",
+        "Have you felt hot and unwell?",
+        "Did the lump come with a fever?",
+        "Have you had temperatures recently?",
+        "Any signs of a fever at home?",
+        "Have you been shivery or febrile?",
+        "Have you noticed feeling feverish since this started?",
+        "Any raised temperature alongside the breast lump?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "ros.no-weight-loss",
+      "category": "ros",
+      "subcategory": "weight loss",
+      "clinical": "Denies fever, weight loss, night sweats, or changes in appetite.",
+      "lay": [
+        "No, I haven’t lost weight."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Have you lost any weight?",
+        "Any unexplained weight loss?",
+        "Has your weight changed recently?",
+        "Are your clothes fitting looser?",
+        "Have you been losing weight without trying?",
+        "Any recent drop in weight?",
+        "Do you know if your weight has gone down?",
+        "Have you noticed weight loss over the last few weeks?",
+        "Has there been any unintentional weight change?",
+        "Are you the same weight as usual?",
+        "Have you had any constitutional symptoms like weight loss?",
+        "Any concerning loss of weight?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "ros.no-night-sweats",
+      "category": "ros",
+      "subcategory": "night sweats",
+      "clinical": "Denies fever, weight loss, night sweats, or changes in appetite.",
+      "lay": [
+        "No, I haven’t had night sweats."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Have you had night sweats?",
+        "Do you wake up sweating at night?",
+        "Any drenching sweats overnight?",
+        "Have you been sweating more at night?",
+        "Do you soak the sheets with sweat?",
+        "Any episodes of sweating while asleep?",
+        "Have nights been affected by sweats?",
+        "Do you get hot sweats in bed?",
+        "Any unexplained sweating at night-time?",
+        "Have you noticed night-time sweats recently?",
+        "Are you waking up sweaty?",
+        "Any fevers or sweats overnight?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "ros.no-appetite-change",
+      "category": "ros",
+      "subcategory": "appetite change",
+      "clinical": "Denies fever, weight loss, night sweats, or changes in appetite.",
+      "lay": [
+        "No, my appetite hasn’t changed."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Has your appetite changed?",
+        "Are you eating normally?",
+        "Any loss of appetite?",
+        "Have you gone off your food?",
+        "Is your appetite the same as usual?",
+        "Have you been eating less than normal?",
+        "Any change in how hungry you feel?",
+        "Have meals been normal for you?",
+        "Has this affected your desire to eat?",
+        "Do you feel like eating as you usually do?",
+        "Any reduced appetite recently?",
+        "Have you noticed changes in appetite alongside the lump?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.current-medications",
+      "category": "medication",
+      "subcategory": "current medications",
+      "clinical": "Not in the case; safe normal answer about current medications.",
+      "lay": [
+        "I’m not taking any regular medicines."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Are you taking any regular medications?",
+        "What medicines do you take?",
+        "Are you on any tablets?",
+        "Do you use any prescribed medication?",
+        "Any over-the-counter medicines?",
+        "Are you taking supplements or remedies?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.allergies",
+      "category": "allergy",
+      "subcategory": "allergies",
+      "clinical": "Not in the case; safe normal answer about allergies.",
+      "lay": [
+        "I don’t have any allergies that I know of."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Do you have any allergies?",
+        "Are you allergic to any medicines?",
+        "Any drug allergies?",
+        "Do you react to anything?",
+        "Any food or latex allergies?",
+        "Have you ever had an allergic reaction?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.sleep",
+      "category": "ros",
+      "subcategory": "sleep",
+      "clinical": "Not in the case; safe normal answer about sleep.",
+      "lay": [
+        "I sleep fine, thanks."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "How is your sleep?",
+        "Are you sleeping okay?",
+        "Any trouble falling asleep?",
+        "Do you wake often in the night?",
+        "Has your sleep changed recently?",
+        "Are you getting enough rest?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.mood",
+      "category": "ros",
+      "subcategory": "mood",
+      "clinical": "Not in the case; safe normal answer about mood.",
+      "lay": [
+        "My mood is okay."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "How has your mood been?",
+        "Have you been feeling low?",
+        "Any anxiety or depression?",
+        "Are you coping emotionally?",
+        "Have you felt unusually stressed?",
+        "Any recent changes in your mood?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.bowels",
+      "category": "ros",
+      "subcategory": "bowels",
+      "clinical": "Not in the case; safe normal answer about bowels.",
+      "lay": [
+        "My bowels are normal."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "How are your bowels?",
+        "Any constipation?",
+        "Any diarrhoea?",
+        "Have your bowel habits changed?",
+        "Any blood in your stool?",
+        "Are you opening your bowels normally?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.urine",
+      "category": "ros",
+      "subcategory": "urine",
+      "clinical": "Not in the case; safe normal answer about urine.",
+      "lay": [
+        "I’m passing urine normally."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Any problems passing urine?",
+        "Have you had pain when you pee?",
+        "Any change in how often you urinate?",
+        "Any blood in your urine?",
+        "Are you passing urine as usual?",
+        "Any urinary symptoms?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.home-situation",
+      "category": "social",
+      "subcategory": "home situation",
+      "clinical": "Not in the case; safe normal answer about home situation.",
+      "lay": [
+        "Nothing unusual at home."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Who do you live with?",
+        "How are things at home?",
+        "Do you have support at home?",
+        "Any difficulties with your living situation?",
+        "Is everything okay at home?",
+        "Do you feel safe at home?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.recreational-drugs",
+      "category": "social",
+      "subcategory": "recreational drugs",
+      "clinical": "Not in the case; safe normal answer about recreational drugs.",
+      "lay": [
+        "I don’t use recreational drugs."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Do you use any recreational drugs?",
+        "Any non-prescribed drug use?",
+        "Do you take substances like cannabis or cocaine?",
+        "Have you used street drugs?",
+        "Any drug use I should know about?",
+        "Do you use drugs socially?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    }
+  ],
+  "fallbacks": {
+    "medicalNotInCase": "unsure",
+    "personalNotInCase": "improviseConsistent"
+  },
+  "communication": {
+    "iceToElicit": [],
+    "mustAskPatientQuestions": []
+  }
+}

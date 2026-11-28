@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
-import type { AvatarName, CaseSheet, Mood, PatientSummary, PersonalityId, SessionState } from '@ninti/shared';
+import type { AvatarName, CaseSheet, MatchScores, Mood, PatientSummary, PersonalityId, SessionState, TurnAssessment } from '@ninti/shared';
 import { avatarVoice } from '../avatars/avatar-profiles.js';
 import { AppConfig } from '../config/app-config.js';
 import { GateService } from '../gate/gate.service.js';
@@ -14,6 +14,8 @@ import { applyAssessment } from './state/apply-assessment.js';
 import { applyDecision } from './state/apply-decision.js';
 import { createSessionState } from './state/session-state.js';
 import { PersonalitiesService } from './personalities.service.js';
+import { FactRouter, type RouteResult } from './matching/fact-router.js';
+import type { RoutedTurn } from './matching/routing-context.js';
 
 export interface PatientAgentConfig {
   instructions: string;
@@ -36,10 +38,21 @@ interface PatientSession {
   state: SessionState;
   latestTranscript: StudentTranscript | null;
   previousRecallAt: number;
+  /** The last few routed turns, the router's conversation context. */
+  routedTurns: RoutedTurn[];
+  /** Routing started as soon as the transcript arrived, so `recall` usually finds it done. */
+  earlyRoute: { student: string; result: Promise<RouteResult | null> } | null;
+  moodListener?: (change: MoodChange) => void;
   transcriptWaiters: (() => void)[];
 }
 
 const transcriptWaitMs = 300;
+
+/** The early route found a fact or the patient's own view, rather than "none". */
+function answers(scores: MatchScores): boolean {
+  const best = Math.max(0, ...Object.values(scores.facts), scores.ownView ?? 0, scores.normal ?? 0);
+  return best > scores.notInCase;
+}
 
 @Injectable()
 export class EngineService {
@@ -51,6 +64,7 @@ export class EngineService {
     private readonly gate: GateService,
     private readonly cases: CaseEngineService,
     private readonly personalities: PersonalitiesService,
+    private readonly router: FactRouter,
   ) {}
 
   /** Browser-safe: who the student is about to meet on the default consultation route. */
@@ -79,6 +93,8 @@ export class EngineService {
       state,
       latestTranscript: null,
       previousRecallAt: 0,
+      routedTurns: [],
+      earlyRoute: null,
       transcriptWaiters: [],
     });
     const instructions = compileInstructions(caseSheet, encounter.personality, state.mood);
@@ -92,26 +108,43 @@ export class EngineService {
     };
   }
 
-  /** Every student transcript: the gate assesses it before any `recall` waiting on it reads the state. */
-  studentSaid(sessionId: string, text: string): MoodChange | null {
+  /** Called by the realtime layer to re-send instructions and update the avatar when the patient's mood changes. */
+  onMoodChange(sessionId: string, listener: (change: MoodChange) => void): void {
+    const session = this.sessions.get(sessionId);
+    if (session) session.moodListener = listener;
+  }
+
+  /**
+   * Every student transcript: the router model judges it right away (what it asks, and the student's manner), so trust
+   * and mood move on small talk too and `recall` usually finds the answer ready.
+   */
+  studentSaid(sessionId: string, text: string): null {
     const session = this.sessions.get(sessionId);
     if (!session || !text.trim()) return null;
-    const before = session.state;
-    const assessment = this.gate.assess(before, { text });
-    session.state = applyAssessment(before, assessment);
     session.latestTranscript = { text, at: performance.now() };
     session.transcriptWaiters.splice(0).forEach((resolve) => resolve());
+    const route = this.router
+      .route(session.caseSheet, session.routedTurns, text, undefined, Object.keys(session.state.factStages))
+      .then((result) => {
+        // Without the router, fall back to the rule-based signals.
+        this.applyManner(sessionId, result ? this.gate.assessSignals(session.state, result.signals) : this.gate.assess(session.state, { text }));
+        return result;
+      });
+    session.earlyRoute = { student: text, result: route };
+    return null;
+  }
 
+  private applyManner(sessionId: string, assessment: TurnAssessment): void {
+    const session = this.sessions.get(sessionId);
+    if (!session) return;
+    const before = session.state;
+    session.state = applyAssessment(before, assessment);
     if (assessment.signals.length > 0) {
-      this.logger.log(
-        `Assess (session ${sessionId}) [${assessment.signals.join(', ')}] trust ${before.trust}→${session.state.trust} mood ${before.mood}→${session.state.mood}`,
-      );
+      this.logger.log(`Assess (session ${sessionId}) [${assessment.signals.join(', ')}] trust ${before.trust}→${session.state.trust} mood ${before.mood}→${session.state.mood}`);
     }
-    if (session.state.mood === before.mood) return null;
-    return {
-      mood: session.state.mood,
-      instructions: compileInstructions(session.caseSheet, session.personality, session.state.mood),
-    };
+    if (session.state.mood !== before.mood) {
+      session.moodListener?.({ mood: session.state.mood, instructions: compileInstructions(session.caseSheet, session.personality, session.state.mood) });
+    }
   }
 
   mood(sessionId: string): Mood | null {
@@ -136,12 +169,23 @@ export class EngineService {
     const utterance = pickUtterance(session.latestTranscript, session.previousRecallAt, toolQuestion);
     session.previousRecallAt = performance.now();
 
-    const decision = this.gate.decide(session.caseSheet, session.state, utterance);
+    // One router call per turn, started when the transcript arrived. If it found nothing (a mis-transcription like
+    // "I bring you in today"), ask again with the model's reading of the question; without the router, word overlap.
+    const student = utterance.source === 'tool' ? toolQuestion : session.latestTranscript!.text;
+    const early = session.earlyRoute?.student === student ? await session.earlyRoute.result : null;
+    session.earlyRoute = null;
+    const told = Object.keys(session.state.factStages);
+    const routed = early && answers(early.scores)
+      ? early
+      : ((await this.router.route(session.caseSheet, session.routedTurns, student, toolQuestion, told)) ?? early);
+    const scores = routed?.scores;
+    const decision = this.gate.decide(session.caseSheet, session.state, { text: utterance.text, scores });
     session.state = applyDecision(session.state, session.caseSheet, decision);
+    session.routedTurns = [...session.routedTurns, { student, patientSaid: decision.facts.map((fact) => fact.lay).join(' ') }].slice(-4);
     const envelope = recallEnvelope(session.caseSheet, session.state, decision);
 
     this.logger.log(
-      `Recall (session ${sessionId}) "${utterance.text}" [${utterance.source}] → ` +
+      `Recall (session ${sessionId}) "${utterance.text}" [${utterance.source}, ${routed ? `decisions${scores?.depth === 'all' ? ' all' : ''}` : 'words'}] → ` +
         `${decision.facts.map((fact) => `${fact.factId}#${fact.stage}`).join(', ') || 'fallback'} ` +
         `${decision.withheld.length > 0 ? `(held back ${decision.withheld.join(', ')} at trust ${session.state.trust}) ` : ''}` +
         `in ${Math.round(performance.now() - startedAt)}ms`,

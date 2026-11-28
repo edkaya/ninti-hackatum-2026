@@ -1,0 +1,462 @@
+{
+  "model": "gpt-5.5",
+  "seconds": "47.4",
+  "usage": {
+    "input_tokens": 994,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 3663,
+    "output_tokens_details": {
+      "reasoning_tokens": 1034
+    },
+    "total_tokens": 4657
+  },
+  "sheet": {
+    "facts": [
+      {
+        "id": "F01",
+        "sourceQuote": "Double vision",
+        "category": "opening",
+        "present": true,
+        "topic": "reason for visit",
+        "disclosure": "volunteer",
+        "stages": [
+          {
+            "lay": "I've been seeing double.",
+            "unlock": "matchingQuestion"
+          }
+        ],
+        "minTrust": 0,
+        "key": true,
+        "questions": [
+          "What brought you in today?",
+          "How can I help you this morning?",
+          "What problem would you like to talk about?",
+          "Tell me what's been going on with your health.",
+          "What made you decide to come to clinic?",
+          "What is the main thing bothering you?",
+          "Can you describe the issue you're having?",
+          "What symptoms are you noticing?",
+          "What's concerning you most right now?",
+          "Why did you book this appointment?",
+          "What change have you noticed recently?",
+          "Could you start by telling me the problem in your own words?"
+        ]
+      },
+      {
+        "id": "F02",
+        "sourceQuote": "1-month history",
+        "category": "hpi",
+        "present": true,
+        "topic": "duration of symptoms",
+        "disclosure": "onTopic",
+        "stages": [
+          {
+            "lay": "It's been going on for about a month.",
+            "unlock": "matchingQuestion"
+          }
+        ],
+        "minTrust": 0,
+        "key": true,
+        "questions": [
+          "How long has the double vision been happening?",
+          "When did this first start?",
+          "How many weeks have you had these symptoms?",
+          "Did it begin recently or has it been around a while?",
+          "Can you remember when you first noticed seeing double?",
+          "What's the timeline for this problem?",
+          "When did you first become aware of the vision change?",
+          "Has this been days, weeks, or months?",
+          "About when did the weakness and vision trouble start?",
+          "How long have you been dealing with this?",
+          "Was there a clear starting point for the symptoms?",
+          "When did things stop feeling normal for you?"
+        ]
+      },
+      {
+        "id": "F03",
+        "sourceQuote": "difficulty in climbing stairs",
+        "category": "hpi",
+        "present": true,
+        "topic": "difficulty climbing stairs",
+        "disclosure": "onTopic",
+        "stages": [
+          {
+            "lay": "I've been having trouble getting up stairs.",
+            "unlock": "matchingQuestion"
+          }
+        ],
+        "minTrust": 0,
+        "key": true,
+        "questions": [
+          "Have you had any trouble climbing stairs?",
+          "How are you managing steps or stairs?",
+          "Do your legs feel weak going upstairs?",
+          "Are stairs harder than usual for you?",
+          "Can you get up a flight of stairs normally?",
+          "Have you noticed any problems with your legs?",
+          "Does walking up steps bring on symptoms?",
+          "What happens when you try to climb stairs?",
+          "Are everyday activities like stairs affected?",
+          "Do you struggle more with going upstairs than before?",
+          "Have your legs been giving you difficulty with climbing?",
+          "Any weakness when you go up steps?"
+        ]
+      },
+      {
+        "id": "F04",
+        "sourceQuote": "weakness when trying to brush her hair",
+        "category": "hpi",
+        "present": true,
+        "topic": "upper limb weakness",
+        "disclosure": "onTopic",
+        "stages": [
+          {
+            "lay": "My arms feel weak sometimes.",
+            "unlock": "matchingQuestion"
+          },
+          {
+            "lay": "I notice it when I'm trying to brush my hair.",
+            "unlock": "followUp"
+          }
+        ],
+        "minTrust": 0,
+        "key": true,
+        "questions": [
+          "Have you noticed any weakness in your arms?",
+          "Do your arms get tired doing things?",
+          "Any trouble using your arms above your head?",
+          "What happens when you brush your hair?",
+          "Are tasks like combing or brushing your hair difficult?",
+          "Do you feel weak when lifting your arms?",
+          "Have you struggled with grooming because of weakness?",
+          "Do your shoulders or upper arms feel weaker than usual?",
+          "Can you brush your hair as normal?",
+          "Are there any arm movements that bring out the problem?",
+          "Have daily activities with your arms changed?",
+          "Does holding your arms up cause difficulty?"
+        ]
+      },
+      {
+        "id": "F05",
+        "sourceQuote": "these symptoms tend to worsen after physical activity",
+        "category": "hpi",
+        "present": true,
+        "topic": "worsening after activity",
+        "disclosure": "onTopic",
+        "stages": [
+          {
+            "lay": "They get worse after I've been physically active.",
+            "unlock": "matchingQuestion"
+          }
+        ],
+        "minTrust": 0,
+        "key": true,
+        "questions": [
+          "Do the symptoms change with activity?",
+          "What happens after you exert yourself?",
+          "Are things worse after you have been moving around?",
+          "Does physical activity make the double vision or weakness worse?",
+          "Do you notice a pattern after doing tasks?",
+          "Are the symptoms better or worse when you are active?",
+          "Does using your muscles bring the weakness on?",
+          "Do stairs or chores make everything worse afterward?",
+          "Is there any trigger that makes the symptoms flare?",
+          "Do you feel worse after being up and about?",
+          "Does exercise affect what you are experiencing?",
+          "Are the problems linked to how much you've done physically?"
+        ]
+      },
+      {
+        "id": "F06",
+        "sourceQuote": "improve significantly after a few hours of rest",
+        "category": "hpi",
+        "present": true,
+        "topic": "improvement with rest",
+        "disclosure": "onTopic",
+        "stages": [
+          {
+            "lay": "Resting makes it a lot better.",
+            "unlock": "matchingQuestion"
+          },
+          {
+            "lay": "It usually takes a few hours of rest before I feel much better.",
+            "unlock": "followUp"
+          }
+        ],
+        "minTrust": 0,
+        "key": true,
+        "questions": [
+          "Do the symptoms get better when you rest?",
+          "What helps the weakness or double vision improve?",
+          "If you stop and take a break, what happens?",
+          "How long does rest take to make a difference?",
+          "Do you recover after sitting or lying down?",
+          "Is there anything that relieves the symptoms?",
+          "Do things improve after a few hours of resting?",
+          "What happens if you avoid activity for a while?",
+          "Does taking it easy change the symptoms?",
+          "How do you feel after several hours of rest?",
+          "Are the symptoms constant, or do they improve with breaks?",
+          "Does resting significantly ease what you are feeling?"
+        ]
+      },
+      {
+        "id": "F07",
+        "sourceQuote": "No significant past medical history.",
+        "category": "pmh",
+        "present": false,
+        "topic": "significant past medical history",
+        "disclosure": "onlyIfAsked",
+        "stages": [
+          {
+            "lay": "I don't have any major medical problems that I know of.",
+            "unlock": "matchingQuestion"
+          }
+        ],
+        "minTrust": 0,
+        "key": false,
+        "questions": [
+          "Do you have any medical conditions?",
+          "Have you been diagnosed with any long-term illnesses?",
+          "Is there anything important in your medical history?",
+          "Do you see a doctor regularly for any health problems?",
+          "Have you had any significant illnesses before?",
+          "Any past medical problems I should know about?",
+          "Do you have any chronic conditions?",
+          "Have you ever been told you have a major health issue?",
+          "What is your general health usually like?",
+          "Are you normally healthy?",
+          "Do you have a history of any serious medical conditions?",
+          "Has anything like this happened alongside other health problems before?"
+        ]
+      },
+      {
+        "id": "F08",
+        "sourceQuote": "Non-smoker",
+        "category": "social",
+        "present": false,
+        "topic": "smoking",
+        "disclosure": "onlyIfAsked",
+        "stages": [
+          {
+            "lay": "I don't smoke.",
+            "unlock": "matchingQuestion"
+          }
+        ],
+        "minTrust": 0,
+        "key": false,
+        "questions": [
+          "Do you smoke?",
+          "Have you ever used cigarettes?",
+          "Are you a smoker at the moment?",
+          "Do you use tobacco?",
+          "Any smoking history?",
+          "Do you vape or smoke tobacco?",
+          "Have cigarettes been part of your routine?",
+          "Would you describe yourself as a non-smoker?",
+          "Do you currently smoke anything?",
+          "Have you smoked regularly in the past or now?",
+          "Can I ask about tobacco use?",
+          "Do you use nicotine products?"
+        ]
+      },
+      {
+        "id": "F09",
+        "sourceQuote": "drinks wine occasionally",
+        "category": "social",
+        "present": true,
+        "topic": "alcohol use",
+        "disclosure": "onlyIfAsked",
+        "stages": [
+          {
+            "lay": "I drink wine sometimes.",
+            "unlock": "matchingQuestion"
+          },
+          {
+            "lay": "Just occasionally.",
+            "unlock": "followUp"
+          }
+        ],
+        "minTrust": 0.25,
+        "key": false,
+        "questions": [
+          "Do you drink alcohol?",
+          "How much alcohol do you usually have?",
+          "Can I ask about your drinking habits?",
+          "Do you ever have wine, beer, or spirits?",
+          "How often do you drink?",
+          "What would you drink in a typical week?",
+          "Do you drink wine at all?",
+          "Would you say you drink regularly or only now and then?",
+          "Any alcohol use I should note?",
+          "How frequently do you have alcoholic drinks?",
+          "Do you ever drink socially?",
+          "Can you tell me about your alcohol intake?"
+        ]
+      },
+      {
+        "id": "F10",
+        "sourceQuote": "Works as a graphic designer.",
+        "category": "social",
+        "present": true,
+        "topic": "occupation",
+        "disclosure": "onTopic",
+        "stages": [
+          {
+            "lay": "I work as a graphic designer.",
+            "unlock": "matchingQuestion"
+          }
+        ],
+        "minTrust": 0,
+        "key": false,
+        "questions": [
+          "What do you do for work?",
+          "Can you tell me about your job?",
+          "What is your occupation?",
+          "Are you currently working?",
+          "What kind of work do you do day to day?",
+          "Do you have a desk-based or physical job?",
+          "What is your usual employment?",
+          "How do you spend your working hours?",
+          "What line of work are you in?",
+          "Do you work outside the home?",
+          "What sort of role do you have?",
+          "Can I ask what you do professionally?"
+        ]
+      },
+      {
+        "id": "F11",
+        "sourceQuote": "Patient denies experiencing any chest pain",
+        "category": "ros",
+        "present": false,
+        "topic": "chest pain",
+        "disclosure": "onlyIfAsked",
+        "stages": [
+          {
+            "lay": "No, I haven't had chest pain.",
+            "unlock": "matchingQuestion"
+          }
+        ],
+        "minTrust": 0,
+        "key": false,
+        "questions": [
+          "Have you had any chest pain?",
+          "Any pain or pressure in your chest?",
+          "Does your chest hurt at all?",
+          "Have you noticed tightness in your chest?",
+          "Any discomfort across the chest?",
+          "Do you get chest pain with activity?",
+          "Has there been any heaviness in your chest?",
+          "Are you feeling any chest pressure?",
+          "Have you had pain around your heart area?",
+          "Any chest symptoms alongside this?",
+          "Do the symptoms come with chest pain?",
+          "Have you felt any chest discomfort recently?"
+        ]
+      },
+      {
+        "id": "F12",
+        "sourceQuote": "palpitations",
+        "category": "ros",
+        "present": false,
+        "topic": "palpitations",
+        "disclosure": "onlyIfAsked",
+        "stages": [
+          {
+            "lay": "No, I haven't noticed my heart racing or pounding.",
+            "unlock": "matchingQuestion"
+          }
+        ],
+        "minTrust": 0,
+        "key": false,
+        "questions": [
+          "Have you had any palpitations?",
+          "Does your heart ever race?",
+          "Have you felt your heart pounding?",
+          "Any fluttering feeling in your chest?",
+          "Have you noticed an irregular heartbeat?",
+          "Does your heart skip beats?",
+          "Any episodes where your heart beats unusually fast?",
+          "Have you felt a thumping heartbeat?",
+          "Do these symptoms come with heart racing?",
+          "Any awareness of your heartbeat?",
+          "Have you had spells of a fast pulse?",
+          "Have you experienced heart flutters recently?"
+        ]
+      },
+      {
+        "id": "F13",
+        "sourceQuote": "shortness of breath",
+        "category": "ros",
+        "present": false,
+        "topic": "shortness of breath",
+        "disclosure": "onlyIfAsked",
+        "stages": [
+          {
+            "lay": "No, I haven't been short of breath.",
+            "unlock": "matchingQuestion"
+          }
+        ],
+        "minTrust": 0,
+        "key": true,
+        "questions": [
+          "Have you been short of breath?",
+          "Any trouble breathing?",
+          "Do you get breathless?",
+          "Have you noticed breathing problems with this?",
+          "Are you able to breathe normally?",
+          "Do you feel winded more than usual?",
+          "Any episodes where you cannot catch your breath?",
+          "Does activity make you short of breath?",
+          "Have you had difficulty taking a full breath?",
+          "Are the symptoms affecting your breathing?",
+          "Any breathlessness when resting?",
+          "Have you felt unusually out of breath lately?"
+        ]
+      },
+      {
+        "id": "F14",
+        "sourceQuote": "recent infections",
+        "category": "ros",
+        "present": false,
+        "topic": "recent infections",
+        "disclosure": "onlyIfAsked",
+        "stages": [
+          {
+            "lay": "No, I haven't had any recent infections.",
+            "unlock": "matchingQuestion"
+          }
+        ],
+        "minTrust": 0,
+        "key": false,
+        "questions": [
+          "Have you had any recent infections?",
+          "Have you been unwell with an infection lately?",
+          "Any recent colds or illnesses?",
+          "Have you had a fever or infection recently?",
+          "Were you sick before this started?",
+          "Any recent flu-like illness?",
+          "Have you had a cough, cold, or infection in the last little while?",
+          "Did any infection come before the symptoms?",
+          "Have you been treated for an infection recently?",
+          "Any recent bug or illness?",
+          "Have you had anything infectious going around for you?",
+          "Were there any recent illnesses before the double vision began?"
+        ]
+      }
+    ],
+    "patientView": {
+      "ideas": "I'm not sure what is causing it.",
+      "concerns": "I'm worried because the double vision and weakness have been going on for about a month.",
+      "expectations": "I want to find out what is happening and what can be done to help."
+    },
+    "ownQuestion": ""
+  }
+}
