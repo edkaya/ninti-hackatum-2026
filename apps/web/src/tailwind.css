@@ -1,0 +1,75 @@
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css';
+
+@import '@spartan-ng/brain/hlm-tailwind-preset.css';
+@import '@fontsource-variable/geist';
+
+:root {
+  color-scheme: light;
+
+  --font-sans: 'Geist Variable', Inter, system-ui, sans-serif;
+  /* One typeface for everything: no monospace or serif accents. */
+  --font-mono: var(--font-sans);
+  --radius: 4px;
+
+  --background: #f6f4ef;
+  --foreground: #1b2421;
+  --card: #ffffff;
+  --card-foreground: #1b2421;
+  --popover: #ffffff;
+  --popover-foreground: #1b2421;
+  --primary: #0f5c4e;
+  --primary-foreground: #ffffff;
+  --primary-soft: #dcefea;
+  --secondary: #efece5;
+  --secondary-foreground: #1b2421;
+  --muted: #efece5;
+  --muted-foreground: #5e6a65;
+  --accent: #efece5;
+  --accent-foreground: #1b2421;
+  --accent-warn: #d9622b;
+  --success: #2f8f5b;
+  --warning: #c98a12;
+  --destructive: #c2413a;
+  --border: #e3ded4;
+  --input: #e3ded4;
+  --ring: #0f5c4e;
+
+  /* Dark interview stage, used only inside focus mode. */
+  --stage-bg: #0f1a17;
+  --stage-surface: #16231f;
+  --stage-foreground: #eaf2ef;
+  --stage-muted: #93a39d;
+  --stage-accent: #3fc7a6;
+}
+
+/* Sharp corners everywhere: every Spartan radius step resolves to 4px. */
+@theme inline {
+  --color-primary-soft: var(--primary-soft);
+  --color-accent-warn: var(--accent-warn);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-stage-bg: var(--stage-bg);
+  --color-stage-surface: var(--stage-surface);
+  --color-stage-foreground: var(--stage-foreground);
+  --color-stage-muted: var(--stage-muted);
+  --color-stage-accent: var(--stage-accent);
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --radius-4xl: var(--radius);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}

@@ -9,11 +9,13 @@ import {
   viewChild,
 } from '@angular/core';
 import type { AvatarName, Mood } from '@ninti/shared';
+import { NgIcon } from '@ng-icons/core';
 import { avatarPortraitUrl } from '../avatar-presets';
 import { AvatarViewer } from '../avatar-viewer';
 
 @Component({
   selector: 'app-realtime-avatar',
+  imports: [NgIcon],
   templateUrl: './realtime-avatar.html',
   styleUrl: './realtime-avatar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

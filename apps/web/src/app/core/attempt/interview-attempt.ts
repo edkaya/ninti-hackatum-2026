@@ -7,6 +7,8 @@ interface Attempt {
   caseId: string | null;
   avatar: AvatarName;
   personality: PersonalitySummary;
+  /** Chosen on the door note; undefined uses the browser default. */
+  microphoneId?: string;
   notes: string;
   topics: readonly InterviewTopicId[];
   startedAt: number | null;
@@ -21,7 +23,7 @@ export class InterviewAttempt {
   prepare(
     patient: PatientSummary,
     caseId: string | null,
-    choice: { avatar: AvatarName; personality: PersonalitySummary },
+    choice: { avatar: AvatarName; personality: PersonalitySummary; microphoneId?: string },
   ): void {
     this.current.set({ patient, caseId, ...choice, notes: '', topics: [], startedAt: null, finishedAt: null });
   }

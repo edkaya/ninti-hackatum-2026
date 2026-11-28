@@ -9,6 +9,7 @@ import { CaseEngineRepository } from '../src/case-engine/case-engine.repository.
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/configure-app.js';
 import { EngineService } from '../src/engine/engine.service.js';
+import { PersonalityRepository, type StoredPersonality } from '../src/engine/personality.repository.js';
 
 describe('Realtime calls API (e2e)', () => {
   let app: INestApplication<App>;
@@ -17,6 +18,7 @@ describe('Realtime calls API (e2e)', () => {
     process.env.OPENAI_API_KEY ??= 'test-key';
     const localCases = new Map<string, CaseSheet>();
     const deleted = new Set<string>();
+    const personalities = new Map<string, StoredPersonality>();
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(CaseEngineRepository)
       .useValue({
@@ -25,6 +27,13 @@ describe('Realtime calls API (e2e)', () => {
         save: (sheet: CaseSheet) => localCases.set(sheet.id, sheet),
         isDeleted: (id: string) => deleted.has(id),
         markDeleted: (id: string) => deleted.add(id),
+      })
+      .overrideProvider(PersonalityRepository)
+      .useValue({
+        list: () => [...personalities.values()],
+        get: (id: string) => personalities.get(id),
+        save: (personality: StoredPersonality) => personalities.set(personality.id, personality),
+        delete: (id: string) => personalities.delete(id),
       })
       .compile();
     app = configureApp(moduleRef.createNestApplication());
@@ -102,7 +111,28 @@ describe('Realtime calls API (e2e)', () => {
   it('lists the personalities without behaviour internals', async () => {
     const response = await request(app.getHttpServer()).get('/api/personalities').expect(200);
     expect(response.body).toHaveLength(7);
-    expect(Object.keys(response.body[0]).sort()).toEqual(['description', 'id', 'label']);
+    expect(Object.keys(response.body[0]).sort()).toEqual(['builtIn', 'description', 'id', 'label', 'speakingStyle', 'traits']);
+  });
+
+  it('creates, previews, uses and deletes a custom personality', async () => {
+    const http = request(app.getHttpServer());
+    const traits = { anxiety: 3, talkativeness: 4, openness: 2, trustAtStart: 1, healthLiteracy: 0, humour: 2 };
+    await http.post('/api/personalities').send({ label: ' ', traits, speakingStyle: 'warm' }).expect(400);
+    await http.post('/api/personalities').send({ label: 'Mia', traits: { ...traits, humour: 7 }, speakingStyle: 'warm' }).expect(400);
+    await http.post('/api/personalities').send({ label: 'Mia', traits, speakingStyle: 'shouty' }).expect(400);
+    const preview = await http.post('/api/personalities/preview').send({ traits, speakingStyle: 'warm' }).expect(200);
+    expect(preview.body.lines.join(' ')).toContain('warm and unhurried');
+
+    const created = await http.post('/api/personalities').send({ label: 'Mia', description: 'Talks a lot', traits, speakingStyle: 'warm' }).expect(201);
+    expect(created.body).toMatchObject({ label: 'Mia', builtIn: false, traits });
+    expect(created.body.id).toMatch(/^custom-/);
+    await http.get('/api/personalities').expect(200).expect(({ body }) => expect(body).toHaveLength(8));
+    expect(app.get(EngineService).start('custom-e2e', { personalityId: created.body.id }).instructions).toContain('warm and unhurried');
+    app.get(EngineService).end('custom-e2e');
+
+    await http.delete('/api/personalities/neutral').expect(400);
+    await http.delete(`/api/personalities/${created.body.id}`).expect(204);
+    await http.delete(`/api/personalities/${created.body.id}`).expect(404);
   });
 
   it('rejects an encounter that does not fit the case before contacting OpenAI', async () => {
@@ -110,6 +140,7 @@ describe('Realtime calls API (e2e)', () => {
     const offerSdp = ['v=0', 's=-', 'm=audio 9 UDP/TLS/RTP/SAVPF 111'].join('\r\n');
     await http.post('/api/realtime/calls').send({ offerSdp, caseId: 'avelios-fatigue', avatar: 'Jane' }).expect(400);
     await http.post('/api/realtime/calls').send({ offerSdp, caseId: 'avelios-fatigue', personalityId: 'brave' }).expect(400);
+    await http.post('/api/realtime/calls').send({ offerSdp, caseId: 'avelios-fatigue', personalityId: 'Not Valid!' }).expect(400);
   });
 
   it('rejects a call without an SDP offer', () => {

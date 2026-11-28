@@ -1,0 +1,64 @@
+<form class="editor" aria-labelledby="editor-heading" (submit)="$event.preventDefault(); save()">
+  <header>
+    <h2 id="editor-heading">New personality</h2>
+    <p class="muted secondary">Only the behaviour below reaches the patient. Facts always come from the case.</p>
+  </header>
+
+  <div class="fields">
+    <label class="field">
+      <span class="micro-label">Name</span>
+      <input hlmInput maxlength="40" placeholder="e.g. Guarded joker" [value]="label()" (input)="label.set($any($event.target).value)" />
+    </label>
+    <label class="field">
+      <span class="micro-label">Start from</span>
+      <select class="native-select" [value]="startFrom()" (change)="chooseStart($any($event.target).value)">
+        @for (option of options(); track option.id) {
+          <option [value]="option.id" [selected]="option.id === startFrom()">{{ option.label }}</option>
+        }
+      </select>
+    </label>
+    <label class="field wide">
+      <span class="micro-label">Description <span class="optional">(optional, for people only)</span></span>
+      <input hlmInput maxlength="160" placeholder="Shown on the card and the door note" [value]="description()" (input)="description.set($any($event.target).value)" />
+    </label>
+  </div>
+
+  <fieldset class="sliders">
+    <legend class="micro-label">Traits</legend>
+    @for (scale of scales; track scale.key) {
+      <label class="slider">
+        <span class="slider-head"><span>{{ scale.label }}</span><span class="tabular muted">{{ traits()[scale.key] }}/4</span></span>
+        <input type="range" min="0" max="4" step="1" [value]="traits()[scale.key]"
+               [attr.aria-valuetext]="traits()[scale.key] + ' of 4'"
+               (input)="setTrait(scale.key, $any($event.target).value)" />
+        <span class="ends muted"><span>{{ scale.low }}</span><span>{{ scale.high }}</span></span>
+      </label>
+    }
+    <label class="field">
+      <span class="micro-label">Speaking style</span>
+      <select class="native-select" [value]="speakingStyle()" (change)="speakingStyle.set($any($event.target).value)">
+        @for (style of styles; track style.id) {
+          <option [value]="style.id" [selected]="style.id === speakingStyle()">{{ style.label }}</option>
+        }
+      </select>
+    </label>
+  </fieldset>
+
+  <section class="preview" aria-labelledby="preview-heading" aria-live="polite">
+    <h3 id="preview-heading" class="micro-label">What the patient is told</h3>
+    <ul>
+      @for (line of preview(); track $index) {
+        <li>{{ line }}</li>
+      }
+    </ul>
+  </section>
+
+  @if (message(); as note) {
+    <p [class]="note.kind" [attr.role]="note.kind === 'error' ? 'alert' : 'status'">{{ note.text }}</p>
+  }
+  <footer>
+    <button hlmBtn size="lg" type="submit" [disabled]="saving()">
+      <ng-icon name="lucidePlus" aria-hidden="true" /> {{ saving() ? 'Saving…' : 'Save personality' }}
+    </button>
+  </footer>
+</form>

@@ -155,6 +155,9 @@ apps/api/src/engine/
 ```
 Realtime keeps transport only (`clients/`, `sdp/`, `turns/`) and calls `EngineService` for the agent config and transcripts.
 
+## Personalities
+Seven built-ins (handwritten behaviour, `personality/personalities.ts`) plus teacher-made ones ([plan 0012](../plans/0012-custom-personalities.md)). Every personality has six traits (0–4: anxiety, talkativeness, openness, trust at start, health literacy, humour) and a speaking style. A custom one is compiled from them by plain code (`personality/compile-personality.ts`) into the same profile: behaviour lines, affect, speech length, recall, starting trust and mood, `surfaceFirst` (openness ≤ 1). Its label and description never reach the voice model. `PersonalitiesService` lists, creates, previews and deletes; `PersonalityRepository` keeps custom ones as JSON in `data/personalities/created/` (gitignored) until the database decision. A chosen unknown personality → 400; a case default that was deleted falls back to Neutral.
+
 ## Encounters
 Each call plays one **encounter**: case × personality × avatar ([plan 0009](../plans/0009-case-personality-avatar.md)). `start(sessionId, { caseId, personalityId, avatar })` fills in the case defaults and rejects unknown personalities or avatars that don't fit the case's sex and age. The personality sets behaviour lines, starting trust and mood, and `surfaceFirst` (downplaying, reserved, distrustful: staged facts come one stage at a time even when asked specifically). The facts never depend on it; `engine.service.spec.ts` checks that three personalities reveal identical answers.
 

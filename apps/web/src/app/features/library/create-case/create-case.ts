@@ -1,18 +1,19 @@
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, output, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import type { AvatarName, CreateCaseRequest, PatientSummary } from '@ninti/shared';
-import { ButtonModule } from 'primeng/button';
-import { InputTextModule } from 'primeng/inputtext';
-import { TextareaModule } from 'primeng/textarea';
+import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmInput } from '@spartan-ng/helm/input';
+import { HlmTextarea } from '@spartan-ng/helm/textarea';
 import { firstValueFrom } from 'rxjs';
 import { avatarOptions } from '../../../core/avatar/avatar-presets';
+import { Personalities } from '../../../core/patient/personalities';
 
 const nonBlank = Validators.pattern(/\S/);
 
 @Component({
   selector: 'app-create-case',
-  imports: [ButtonModule, InputTextModule, ReactiveFormsModule, TextareaModule],
+  imports: [HlmButton, HlmInput, HlmTextarea, ReactiveFormsModule],
   templateUrl: './create-case.html',
   styleUrl: './create-case.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -22,6 +23,8 @@ export class CreateCase {
   private readonly forms = inject(FormBuilder);
   readonly created = output<PatientSummary>();
   protected readonly avatars = avatarOptions;
+  protected readonly personalities = inject(Personalities).list;
+  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('editor');
   protected readonly saving = signal(false);
   protected readonly error = signal('');
   protected readonly form = this.forms.group({
@@ -48,11 +51,14 @@ export class CreateCase {
       Validators.maxLength(1000),
     ]),
     avatar: this.forms.nonNullable.control<AvatarName | ''>('', Validators.required),
+    personalityId: this.forms.nonNullable.control('neutral'),
     symptoms: this.forms.array([this.symptom()]),
   });
   protected readonly symptoms = this.form.controls.symptoms;
 
-  protected open(dialog: HTMLDialogElement): void {
+  /** Opened from the library's "Build a patient" buttons. */
+  open(): void {
+    const dialog = this.dialog().nativeElement;
     this.form.reset();
     this.symptoms.clear();
     this.addSymptom();

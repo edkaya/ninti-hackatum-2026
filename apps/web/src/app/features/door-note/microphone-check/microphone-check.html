@@ -1,0 +1,34 @@
+<div class="mic-check">
+  @if (devices().length > 1) {
+    <label class="field">
+      <span class="micro-label">Microphone</span>
+      <select class="native-select" [value]="deviceId()" (change)="choose($any($event.target).value)">
+        <option value="">System default</option>
+        @for (device of devices(); track device.deviceId) {
+          <option [value]="device.deviceId">{{ device.label || 'Microphone' }}</option>
+        }
+      </select>
+    </label>
+  }
+  <div class="meter-row">
+    <div class="meter" role="meter" aria-label="Microphone level" aria-valuemin="0" aria-valuemax="100"
+         [attr.aria-valuenow]="status() === 'testing' ? Math.round(level() * 100) : null">
+      <span class="meter-fill" [style.transform]="'scaleX(' + level() + ')'"></span>
+    </div>
+    @if (status() === 'testing') {
+      <button hlmBtn variant="outline" type="button" (click)="stop()">Stop test</button>
+    } @else {
+      <button hlmBtn variant="outline" type="button" (click)="test()">
+        <ng-icon name="lucideMic" aria-hidden="true" /> Test microphone
+      </button>
+    }
+  </div>
+  <p class="secondary muted" aria-live="polite">
+    @switch (status()) {
+      @case ('testing') { Speak: the bar should move. }
+      @case ('denied') { Microphone access was denied. Allow it in your browser to continue. }
+      @case ('unsupported') { Microphone access needs a secure page or localhost. }
+      @default { Optional: check that your microphone picks you up. }
+    }
+  </p>
+</div>

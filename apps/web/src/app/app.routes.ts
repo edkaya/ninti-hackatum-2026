@@ -10,6 +10,12 @@ export const routes: Routes = [
     title: 'Cases · Ninti',
     loadComponent: () => import('./features/library/library').then((module) => module.Library),
   },
+  {
+    path: 'personalities',
+    title: 'Personalities · Ninti',
+    data: { crumb: 'Personalities' },
+    loadComponent: () => import('./features/personalities/personality-library').then((module) => module.PersonalityLibrary),
+  },
   { path: 'consultation/:caseId', title: 'Door note · Ninti', data: { phase: 0 }, loadComponent: doorNote },
   { path: 'consultation', title: 'Door note · Ninti', data: { phase: 0 }, loadComponent: doorNote },
   { path: 'door-note', pathMatch: 'full', redirectTo: 'consultation' },

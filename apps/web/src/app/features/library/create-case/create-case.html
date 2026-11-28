@@ -1,21 +1,16 @@
-<button pButton type="button" class="create" (click)="open(editor)">
-  <i class="pi pi-plus" aria-hidden="true"></i> Create case
-</button>
-
 <dialog #editor (cancel)="preventClose($event)" aria-labelledby="create-case-title">
   <form [formGroup]="form" (ngSubmit)="submit(editor)">
     <header>
-      <h2 id="create-case-title">Create a practice case</h2>
-      <button pButton type="button" severity="secondary" [text]="true" [disabled]="saving()" (click)="editor.close()">Close</button>
+      <h2 id="create-case-title">Build a patient</h2>
     </header>
 
     <fieldset class="fields" [disabled]="saving()">
       <label
-        >Patient name <input pInputText formControlName="name" maxlength="100" required autofocus
+        >Patient name <input hlmInput formControlName="name" maxlength="100" required autofocus
       /></label>
       <label
         >Age in years
-        <input pInputText type="number" formControlName="age" min="0" max="120" step="1" required
+        <input hlmInput type="number" formControlName="age" min="0" max="120" step="1" required
       /></label>
       <label>
         Sex
@@ -23,6 +18,14 @@
           <option value="" disabled>Select sex</option>
           <option value="female">Female</option>
           <option value="male">Male</option>
+        </select>
+      </label>
+      <label>
+        Default personality
+        <select formControlName="personalityId">
+          @for (option of personalities(); track option.id) {
+            <option [value]="option.id">{{ option.label }}{{ option.builtIn ? '' : ' (custom)' }}</option>
+          }
         </select>
       </label>
       <label>
@@ -37,7 +40,7 @@
       <label class="wide">
         Reason for visit
         <input
-          pInputText
+          hlmInput
           formControlName="reasonForVisit"
           maxlength="150"
           placeholder="I’ve had a cough for a week."
@@ -46,7 +49,7 @@
       </label>
       <label class="wide">
         Underlying cause or diagnosis
-        <textarea pTextarea formControlName="diagnosis" rows="2" maxlength="1000" required></textarea>
+        <textarea hlmTextarea formControlName="diagnosis" rows="2" maxlength="1000" required></textarea>
         <small>Kept in the case record and hidden from the consultation.</small>
       </label>
 
@@ -61,7 +64,7 @@
             <label>
               Patient’s answer
               <textarea
-                pTextarea
+                hlmTextarea
                 formControlName="answer"
                 rows="2"
                 maxlength="500"
@@ -72,7 +75,7 @@
             <label>
               Matching questions, one per line
               <textarea
-                pTextarea
+                hlmTextarea
                 formControlName="questions"
                 rows="2"
                 placeholder="When is it worse?"
@@ -80,11 +83,11 @@
               ></textarea>
             </label>
             @if (symptoms.length > 1) {
-              <button pButton type="button" severity="secondary" [text]="true" (click)="removeSymptom(index)">Remove symptom</button>
+              <button hlmBtn type="button" variant="ghost" (click)="removeSymptom(index)">Remove symptom</button>
             }
           </fieldset>
         }
-        <button pButton type="button" severity="secondary" [outlined]="true" [disabled]="symptoms.length >= 20" (click)="addSymptom()">
+        <button hlmBtn type="button" variant="outline" [disabled]="symptoms.length >= 20" (click)="addSymptom()">
           Add symptom
         </button>
       </section>
@@ -94,7 +97,8 @@
       <p class="error" role="alert">{{ message }}</p>
     }
     <footer>
-      <button pButton type="submit" [disabled]="saving()">
+      <button hlmBtn type="button" variant="outline" [disabled]="saving()" (click)="editor.close()">Cancel</button>
+      <button hlmBtn type="submit" [disabled]="saving()">
         {{ saving() ? 'Saving…' : 'Save case' }}
       </button>
     </footer>

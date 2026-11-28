@@ -1,13 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ButtonModule } from 'primeng/button';
+import { NgIcon } from '@ng-icons/core';
+import { HlmButton } from '@spartan-ng/helm/button';
 import { InterviewAttempt } from '../../core/attempt/interview-attempt';
 import { Personalities } from '../../core/patient/personalities';
 import { interviewTopics } from '../../core/attempt/interview-topics';
+import { avatarPortraitUrl } from '../../core/avatar/avatar-presets';
 
 @Component({
   selector: 'app-feedback',
-  imports: [ButtonModule, RouterLink],
+  imports: [HlmButton, NgIcon, RouterLink],
   templateUrl: './feedback.html',
   styleUrl: './feedback.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,10 +30,15 @@ export class Feedback {
   });
 
   protected readonly total = interviewTopics.length;
+  protected readonly portraitUrl = avatarPortraitUrl;
   /** Same case, different behaviour: the quickest way to see that personality changes the patient, not the facts. */
   protected readonly otherPersonalities = computed(() => {
     const played = this.attempts.attempt()?.personality.id;
     return this.personalities().filter(({ id }) => id !== played);
   });
   private readonly personalities = inject(Personalities).list;
+
+  protected retryLink(caseId: string | null): string[] {
+    return caseId === null ? ['/consultation'] : ['/consultation', caseId];
+  }
 }

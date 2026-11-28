@@ -32,6 +32,10 @@
   background: var(--wash);
 }
 
+.spinner { animation: spin 1s linear infinite; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
 @media (prefers-reduced-motion: reduce) {
-  .pi-spin { animation: none; }
+  .spinner { animation: none; }
 }

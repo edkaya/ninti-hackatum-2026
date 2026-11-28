@@ -23,7 +23,7 @@ export class RealtimeCall {
   /** The patient's current mood, for the avatar's face. Null outside a call. */
   readonly mood = signal<Mood | null>(null);
 
-  async start(avatar?: AvatarName, caseId?: string, personalityId?: PersonalityId): Promise<void> {
+  async start(avatar?: AvatarName, caseId?: string, personalityId?: PersonalityId, microphoneId?: string): Promise<void> {
     if (this.status() === 'connecting' || this.status() === 'connected') return;
     const attempt = ++this.attempt;
     this.status.set('connecting');
@@ -33,7 +33,12 @@ export class RealtimeCall {
         throw new Error('Microphone access requires a secure page or localhost.');
       }
       const microphone = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+          ...(microphoneId ? { deviceId: { exact: microphoneId } } : {}),
+        },
         video: false,
       });
       if (attempt !== this.attempt) {

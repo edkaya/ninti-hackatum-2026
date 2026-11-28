@@ -1,14 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import type { AvatarName, PatientSummary, PersonalityId } from '@ninti/shared';
-import { ButtonModule } from 'primeng/button';
+import type { PatientSummary, PersonalityId } from '@ninti/shared';
+import { NgIcon } from '@ng-icons/core';
+import { HlmButton } from '@spartan-ng/helm/button';
 import { BehaviorSubject, catchError, combineLatest, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
 import { InterviewAttempt } from '../../core/attempt/interview-attempt';
-import { avatarPortraitUrl } from '../../core/avatar/avatar-presets';
 import { CurrentPatient } from '../../core/patient/current-patient';
 import { Personalities } from '../../core/patient/personalities';
 import { patientAgeLabel } from '../../core/patient/patient-age-label';
+import { avatarPortraitUrl } from '../../core/avatar/avatar-presets';
+import { MicrophoneCheck } from './microphone-check/microphone-check';
 
 type DoorNoteState =
   | { status: 'loading' | 'unavailable' }
@@ -16,7 +18,7 @@ type DoorNoteState =
 
 @Component({
   selector: 'app-door-note',
-  imports: [ButtonModule, RouterLink],
+  imports: [HlmButton, MicrophoneCheck, NgIcon, RouterLink],
   templateUrl: './door-note.html',
   styleUrl: './door-note.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,6 +37,7 @@ export class DoorNote {
   );
 
   protected readonly portraitUrl = avatarPortraitUrl;
+  protected readonly microphoneId = signal('');
   protected readonly ageLabel = patientAgeLabel;
   protected readonly state = toSignal(combineLatest([this.caseId, this.refresh]).pipe(
     switchMap(([caseId]) => this.patients.load(caseId).pipe(
@@ -55,8 +58,12 @@ export class DoorNote {
     if (requested && this.personalities().some((personality) => personality.id === requested)) return requested as PersonalityId;
     return this.ready()?.defaults.personalityId ?? null;
   });
-  protected readonly avatar = linkedSignal<AvatarName | null>(() => this.ready()?.defaults.avatar ?? null);
   protected readonly personality = computed(() => this.personalities().find(({ id }) => id === this.personalityId()));
+  protected readonly vitals = computed(() => {
+    const vitals = this.ready()?.doorNote.vitals;
+    const list = Object.entries(vitals ?? {}).map(([name, value]) => ({ name, value }));
+    return list.length ? list : null;
+  });
 
   protected reload(): void {
     this.refresh.next();
@@ -66,16 +73,15 @@ export class DoorNote {
     this.personalityId.set(value as PersonalityId);
   }
 
-  protected chooseAvatar(value: string, patient: PatientSummary): void {
-    const avatar = patient.compatibleAvatars.find((name) => name === value);
-    if (avatar) this.avatar.set(avatar);
-  }
-
   protected enter(patient: PatientSummary, caseId: string | null): void {
     const personality = this.personality();
-    const avatar = this.avatar();
-    if (!personality || !avatar) return;
-    this.attempts.prepare(patient, caseId, { personality, avatar });
+    if (!personality) return;
+    // Avatar choice is hidden for now; the case's default avatar still drives the 3D stage and the voice.
+    this.attempts.prepare(patient, caseId, {
+      personality,
+      avatar: patient.defaults.avatar,
+      microphoneId: this.microphoneId() || undefined,
+    });
     void this.router.navigate(caseId === null ? ['/interview'] : ['/interview', caseId]);
   }
 }

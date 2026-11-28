@@ -8,7 +8,7 @@
 
 Use a light header with a chevron toggle and breadcrumb above the content. The persistent left sidebar carries the Ninti logo, Cases link, and session progress when an interview is underway. On narrow screens it opens as a drawer. The interview has a separate right-hand workspace for notes and help.
 
-Use PrimeNG styled mode with an Aura preset customized in the spirit of its Noir example. Start with a cool off-white canvas (`#f7f8fa`), white panels, fine grey borders (`#dfe3ea`), charcoal text (`#171b23`) and an ink-blue avatar stage (`#171d28`). Use compact headings, restrained rounding, and status colors for connection and errors. Use static portraits for case thumbnails and load the live 3D viewer in the interview room. [PrimeNG styled mode](https://primeng.dev/theming#noir)
+Superseded on 2026-11-28: PrimeNG was replaced by Spartan + Tailwind (see Decisions in `docs/architecture.md`); the palette below carried over. Originally: use PrimeNG styled mode with an Aura preset customized in the spirit of its Noir example. Start with a cool off-white canvas (`#f7f8fa`), white panels, fine grey borders (`#dfe3ea`), charcoal text (`#171b23`) and an ink-blue avatar stage (`#171d28`). Use compact headings, restrained rounding, and status colors for connection and errors. Use static portraits for case thumbnails and load the live 3D viewer in the interview room. [PrimeNG styled mode](https://primeng.dev/theming#noir)
 
 | View | Composition and primary action |
 |---|---|

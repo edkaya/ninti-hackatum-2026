@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { CaseSheet } from '@ninti/shared';
-import { personality, personalityIds } from '../personality/personalities.js';
+import { builtInPersonality as personality, builtInPersonalityIds as personalityIds } from '../personality/personalities.js';
 import { compileGreeting, compileInstructions } from './persona-compiler.js';
 
 const caseSheet = JSON.parse(

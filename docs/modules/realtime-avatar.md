@@ -8,7 +8,7 @@ The interview passes `RealtimeCall.remoteStream()` to the standalone `RealtimeAv
 
 The avatar's face follows the patient's mood: `RealtimeCall.mood` (from the SSE mood stream) goes to `RealtimeAvatar [mood]`, and `AvatarViewer.setMood` maps it to TalkingHead (neutral → `neutral`, anxious → `fear`, sad → `sad`, irritated → `angry`, relieved → `happy`; TalkingHead throws on anything else).
 
-The case library, door note, and interview fallback display transparent portraits over the same light background.
+The case cards, door note and feedback show the case default avatar's portrait; the door note hides the avatar choice. The interview fallback still shows the portrait. The interview room points the component's `--stage` and `--wash` variables at the dark `--stage-*` tokens and sets `--avatar-height` to fill the focus-mode stage.
 
 The web package's `prestart` script annotates TalkingHead's optional language-loader import with `@vite-ignore`. This keeps Vite from warning about the computed path while leaving its other diagnostics enabled. The consultation uses HeadAudio for lip sync.
 

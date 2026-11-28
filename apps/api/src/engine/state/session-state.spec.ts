@@ -1,5 +1,5 @@
 import type { CaseSheet } from '@ninti/shared';
-import { personality } from '../personality/personalities.js';
+import { builtInPersonality } from '../personality/personalities.js';
 import { applyAssessment } from './apply-assessment.js';
 import { applyDecision } from './apply-decision.js';
 import { createSessionState } from './session-state.js';
@@ -9,7 +9,7 @@ const caseSheet = {
   version: 1,
   facts: [{ id: 'social.smoking', category: 'social' }],
 } as unknown as CaseSheet;
-const encounter = { personality: personality('distrustful'), avatar: 'Harold' as const };
+const encounter = { personality: builtInPersonality('distrustful'), avatar: 'Harold' as const };
 
 describe('session state', () => {
   it('starts from the personality', () => {

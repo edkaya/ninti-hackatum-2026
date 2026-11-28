@@ -13,6 +13,7 @@ import { recallEnvelope } from './recall/recall-envelope.js';
 import { applyAssessment } from './state/apply-assessment.js';
 import { applyDecision } from './state/apply-decision.js';
 import { createSessionState } from './state/session-state.js';
+import { PersonalitiesService } from './personalities.service.js';
 
 export interface PatientAgentConfig {
   instructions: string;
@@ -49,6 +50,7 @@ export class EngineService {
     private readonly config: AppConfig,
     private readonly gate: GateService,
     private readonly cases: CaseEngineService,
+    private readonly personalities: PersonalitiesService,
   ) {}
 
   /** Browser-safe: who the student is about to meet on the default consultation route. */
@@ -64,7 +66,7 @@ export class EngineService {
       encounter = resolveEncounter(caseSheet, {
         personalityId: choice.personalityId ?? (choice.caseId === undefined ? this.config.patient.personalityId : undefined),
         avatar: choice.avatar,
-      });
+      }, (id) => this.personalities.profile(id));
     } catch (error) {
       if (error instanceof EncounterError) throw new BadRequestException(error.message);
       throw error;

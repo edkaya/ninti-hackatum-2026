@@ -1,5 +1,4 @@
 import type { AvatarName, CreateCaseRequest, PersonalityId } from '@ninti/shared';
-import { personalityIds } from '../../engine/personality/personalities.js';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -55,7 +54,10 @@ export class CreateCaseDto implements CreateCaseRequest {
   avatar!: AvatarName;
 
   @IsOptional()
-  @IsIn(personalityIds)
+  // Built-in or custom-<uuid>; the Patient Engine checks that it exists.
+  @IsString()
+  @MaxLength(60)
+  @Matches(/^[a-z0-9-]+$/)
   personalityId?: PersonalityId;
 
   @IsArray()

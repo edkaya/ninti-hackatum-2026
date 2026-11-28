@@ -11,3 +11,5 @@ export type * from './create-case-symptom.js';
 export type * from './mood-event.js';
 export type * from './student-signal.js';
 export type * from './turn-assessment.js';
+export type * from './create-personality-request.js';
+export type * from './personality-preview.js';

@@ -1,42 +1,67 @@
-<section class="page room-page">
-  @if (activeAttempt(); as attempt) {
-    <div class="room-heading">
-      <div class="page-heading">
-        <h1>Interview room</h1>
-        <p class="patient-context">{{ attempt.patient.doorNote.name }} <span aria-hidden="true">·</span> {{ ageLabel(attempt.patient.doorNote.age) }} <span aria-hidden="true">·</span> {{ attempt.personality.label }}</p>
-        @if (attempt.patient.speaker === 'mother') {
-          <p class="patient-context">History from the patient’s mother</p>
-        }
-      </div>
-      @if (compact()) {
-        <button pButton type="button" severity="secondary" [outlined]="true" (click)="toolsOpen.set(true)">
-          <i class="pi pi-file-edit" aria-hidden="true"></i> Notes and help
-        </button>
+@if (activeAttempt(); as attempt) {
+  <section class="room" aria-labelledby="room-patient">
+    <header class="room-header">
+      <h1 id="room-patient" class="patient">
+        <span class="name">{{ attempt.patient.doorNote.name }}</span>
+        <span class="tabular muted facts">{{ ageLabel(attempt.patient.doorNote.age) }} · {{ attempt.personality.label }}</span>
+      </h1>
+      @if (attempt.patient.speaker === 'mother') {
+        <span class="micro-label">History from the mother</span>
       }
-    </div>
+      <div class="status" [attr.data-state]="statusState()" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>{{ statusLabel() }}
+      </div>
+      <span class="tabular timer" role="timer" aria-label="Interview time">{{ elapsed() }}</span>
+      @if (call.status() === 'connected' || attempt.startedAt !== null) {
+        <button hlmBtn variant="outline" type="button" class="end" (click)="finish()">End interview</button>
+      }
+    </header>
 
-    <ng-template #workspace>
-      <p-tabs [value]="tab()" (valueChange)="tab.set($event ?? 'notes')">
-        <p-tablist>
-          <p-tab value="notes"><i class="pi pi-file-edit" aria-hidden="true"></i> Notes</p-tab>
-          <p-tab value="help"><i class="pi pi-list-check" aria-hidden="true"></i> Interview help</p-tab>
-        </p-tablist>
-        <p-tabpanels>
-          <p-tabpanel value="notes">
-            <label class="notes-label" for="interview-notes">Your interview notes</label>
-            <textarea pTextarea id="interview-notes" rows="10" [ngModel]="attempt.notes"
+    <div class="room-main">
+      <section class="stage" aria-label="Patient">
+        <app-realtime-avatar #avatar [preset]="attempt.avatar" [stream]="call.remoteStream()" [mood]="call.mood()" class="patient-stage" />
+        <!-- TODO(data): a caption with the patient's last sentence and a transcript toggle need the patient transcript, which the browser does not receive yet. -->
+        <div class="stage-controls">
+          @if (call.status() === 'connected') {
+            <button hlmBtn variant="ghost" size="icon-lg" type="button" class="stage-button"
+                    [attr.aria-label]="call.muted() ? 'Unmute microphone' : 'Mute microphone'"
+                    [attr.aria-pressed]="call.muted()" (click)="call.toggleMute()">
+              <ng-icon [name]="call.muted() ? 'lucideMicOff' : 'lucideMic'" aria-hidden="true" />
+            </button>
+          } @else if (call.status() === 'connecting') {
+            <button hlmBtn variant="ghost" size="lg" type="button" class="stage-button" (click)="call.end()">Cancel</button>
+          } @else {
+            <button hlmBtn size="lg" type="button" class="start" (click)="start(avatar)">
+              <ng-icon name="lucideMic" aria-hidden="true" /> {{ call.status() === 'error' ? 'Reconnect' : 'Start interview' }}
+            </button>
+          }
+          @if (call.error(); as error) {
+            <p class="call-error" role="alert">{{ error }}</p>
+          }
+        </div>
+      </section>
+
+      <aside class="panel rail" aria-label="Interview workspace">
+        <div hlmTabs class="workspace-tabs" [tab]="tab()" (tabActivated)="tab.set($event)">
+          <div hlmTabsList variant="line" aria-label="Interview workspace">
+            <button hlmTabsTrigger="notes"><ng-icon name="lucideNotebookPen" aria-hidden="true" /> Notes</button>
+            <button hlmTabsTrigger="help"><ng-icon name="lucideListChecks" aria-hidden="true" /> Interview help</button>
+          </div>
+          <div hlmTabsContent="notes" class="tab-panel notes-panel">
+            <label class="sr-only" for="interview-notes">Your interview notes</label>
+            <textarea hlmTextarea id="interview-notes" [ngModel]="attempt.notes"
                       (ngModelChange)="setNotes($event)" placeholder="Record what the patient tells you…"></textarea>
-            <p class="notes-footnote muted">Your notes appear in the review.</p>
-          </p-tabpanel>
-          <p-tabpanel value="help">
-            <p class="help-description muted">Mark topics as you explore them.</p>
+            <p class="micro-label">Your notes appear in the review</p>
+          </div>
+          <div hlmTabsContent="help" class="tab-panel help-panel">
+            <p class="micro-label">Mark topics as you explore them</p>
             <ul class="topic-list">
               @for (topic of topics; track topic.id) {
                 <li>
                   <div class="topic">
-                    <p-checkbox [inputId]="'topic-' + topic.id" [binary]="true"
-                                [ngModel]="attempt.topics.includes(topic.id)"
-                                (ngModelChange)="markTopic(topic.id, $event)" />
+                    <hlm-checkbox [inputId]="'topic-' + topic.id"
+                                  [checked]="attempt.topics.includes(topic.id)"
+                                  (checkedChange)="markTopic(topic.id, $event)" />
                     <label [for]="'topic-' + topic.id">{{ topic.label }}</label>
                   </div>
                   @if (hintsVisible() && !attempt.topics.includes(topic.id)) {
@@ -45,68 +70,20 @@
                 </li>
               }
             </ul>
-            <button pButton type="button" severity="secondary" [text]="true"
+            <button hlmBtn type="button" variant="ghost"
                     [attr.aria-expanded]="hintsVisible()" (click)="hintsVisible.set(!hintsVisible())">
-              <i class="pi pi-lightbulb" aria-hidden="true"></i> {{ hintsVisible() ? 'Hide hints' : 'Show hints' }}
+              <ng-icon name="lucideLightbulb" aria-hidden="true" /> {{ hintsVisible() ? 'Hide hints' : 'Show hints' }}
             </button>
-          </p-tabpanel>
-        </p-tabpanels>
-      </p-tabs>
-    </ng-template>
-
-    <div class="room-layout">
-      <section class="panel consultation" aria-label="Patient and call controls">
-        <app-realtime-avatar #avatar [preset]="attempt.avatar" [stream]="call.remoteStream()" [mood]="call.mood()" class="patient-stage" />
-        <div class="call-controls">
-          <div class="audio-status" aria-live="polite" [class.connected]="call.status() === 'connected' && !call.muted()">
-            <span class="status-dot" aria-hidden="true"></span>{{ statusLabel() }}
-          </div>
-          <div class="action-row">
-            @if (call.status() === 'connected') {
-              <button pButton type="button" severity="secondary" [outlined]="true"
-                      [attr.aria-label]="call.muted() ? 'Unmute microphone' : 'Mute microphone'"
-                      [attr.aria-pressed]="call.muted()" (click)="call.toggleMute()">
-                <i class="pi" [class.pi-microphone]="!call.muted()" [class.pi-volume-off]="call.muted()" aria-hidden="true"></i>
-              </button>
-              <button pButton type="button" severity="danger" [outlined]="true" (click)="finish()">
-                End interview
-              </button>
-            } @else if (call.status() === 'connecting') {
-              <button pButton type="button" severity="secondary" [outlined]="true" (click)="call.end()">
-                Cancel
-              </button>
-            } @else {
-              <button pButton type="button" (click)="start(avatar)">
-                <i class="pi pi-microphone" aria-hidden="true"></i> {{ call.status() === 'error' ? 'Reconnect' : 'Start interview' }}
-              </button>
-              @if (attempt.startedAt !== null) {
-                <button pButton type="button" severity="secondary" [outlined]="true" (click)="finish()">End interview</button>
-              }
-            }
           </div>
         </div>
-        @if (call.error(); as error) {
-          <p class="call-error" role="alert">{{ error }}</p>
-        }
-      </section>
-      @if (!compact()) {
-        <aside class="panel workspace" aria-label="Interview workspace">
-          <ng-container [ngTemplateOutlet]="workspace" />
-        </aside>
-      }
+      </aside>
     </div>
-
-    @if (compact()) {
-      <p-drawer header="Interview workspace" position="right" [visible]="toolsOpen()"
-                (visibleChange)="toolsOpen.set($event)" styleClass="interview-drawer">
-        <ng-container [ngTemplateOutlet]="workspace" />
-      </p-drawer>
-    }
-  } @else {
-    <div class="page-heading"><h1>Interview room</h1></div>
-    <div class="panel empty-state">
+  </section>
+} @else {
+  <section class="page">
+    <div class="panel state-panel">
       <p>Open the door note to start an interview.</p>
-      <a pButton [routerLink]="caseId() === null ? ['/consultation'] : ['/consultation', caseId()]">Open door note</a>
+      <a hlmBtn [routerLink]="caseId() === null ? ['/consultation'] : ['/consultation', caseId()]">Open door note</a>
     </div>
-  }
-</section>
+  </section>
+}

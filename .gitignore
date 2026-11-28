@@ -11,3 +11,7 @@ coverage/
 
 # Local practice cases
 /data/cases/created/
+.nx/
+
+# Local custom personalities
+/data/personalities/created/

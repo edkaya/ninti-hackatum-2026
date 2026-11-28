@@ -1,29 +1,26 @@
-<section class="page page--narrow">
-  <div class="page-heading">
-    <h1>Interview feedback</h1>
-    <p class="muted">Self-review</p>
-  </div>
+<section class="page" aria-labelledby="review-heading">
   @if (review(); as review) {
-    <article class="panel review">
-      <div class="review-context">
-        <div>
-          <h2>{{ review.attempt.patient.doorNote.name }}</h2>
-          <p class="muted">{{ review.attempt.patient.doorNote.reasonForVisit }} · played as {{ review.attempt.personality.label }}</p>
-        </div>
-        <p class="duration" aria-label="Interview duration">
-          <i class="pi pi-clock" aria-hidden="true"></i> {{ review.duration }}
-        </p>
+    @let note = review.attempt.patient.doorNote;
+    <header class="page-header review-header">
+      <img class="portrait" [src]="portraitUrl(review.attempt.avatar)" alt="" />
+      <div class="who">
+        <h1 id="review-heading"><span class="name">{{ note.name }}</span></h1>
+        <p class="muted secondary">{{ note.reasonForVisit }} · played as {{ review.attempt.personality.label }}</p>
       </div>
-      <div class="review-content">
+      <dl class="stats">
+        <div><dt class="micro-label">Duration</dt><dd class="tabular" aria-label="Interview duration">{{ review.duration }}</dd></div>
+        <div><dt class="micro-label">Topics marked</dt><dd class="tabular">{{ review.covered.length }}/{{ total }}</dd></div>
+      </dl>
+    </header>
+
+    <div class="review-grid">
+      <article class="panel review">
         <section aria-labelledby="covered-heading">
-          <div class="review-heading">
-            <h2 id="covered-heading">Topics you marked</h2>
-            <span class="muted">{{ review.covered.length }} of {{ total }}</span>
-          </div>
+          <h2 id="covered-heading" class="micro-label">Topics you marked</h2>
           @if (review.covered.length) {
             <ul class="covered-list">
               @for (topic of review.covered; track topic.id) {
-                <li><i class="pi pi-check" aria-hidden="true"></i> {{ topic.label }}</li>
+                <li><ng-icon name="lucideCheck" aria-hidden="true" /> {{ topic.label }}</li>
               }
             </ul>
           } @else {
@@ -32,42 +29,46 @@
         </section>
         @if (review.followUps.length) {
           <section aria-labelledby="follow-ups-heading">
-            <div class="review-heading"><h2 id="follow-ups-heading">Questions to try next time</h2></div>
+            <h2 id="follow-ups-heading" class="micro-label">Questions to try next time</h2>
             <ul class="follow-ups">
               @for (topic of review.followUps; track topic.id) {
-                <li><strong>{{ topic.label }}</strong><p class="muted">{{ topic.prompt }}</p></li>
+                <li><strong>{{ topic.label }}</strong><p class="quote">“{{ topic.prompt }}”</p></li>
               }
             </ul>
           </section>
         }
         <section aria-labelledby="notes-heading">
-          <div class="review-heading"><h2 id="notes-heading">Your notes</h2></div>
+          <h2 id="notes-heading" class="micro-label">Your notes</h2>
           @if (review.attempt.notes.trim()) {
             <p class="saved-notes">{{ review.attempt.notes }}</p>
           } @else {
             <p class="muted">You didn’t take any notes.</p>
           }
         </section>
-      </div>
-      <footer class="action-row">
-      <a pButton [routerLink]="review.attempt.caseId === null ? ['/consultation'] : ['/consultation', review.attempt.caseId]"><i class="pi pi-replay" aria-hidden="true"></i> Try again</a>
-      <a pButton severity="secondary" [outlined]="true" routerLink="/cases">Back to cases</a>
-      </footer>
-      @if (otherPersonalities().length) {
-        <nav class="retry-as" aria-label="Try the same case with another personality">
-          <span class="muted">Try again as</span>
-          @for (option of otherPersonalities(); track option.id) {
-            <a pButton size="small" severity="secondary" [outlined]="true"
-               [routerLink]="review.attempt.caseId === null ? ['/consultation'] : ['/consultation', review.attempt.caseId]"
-               [queryParams]="{ personality: option.id }">{{ option.label }}</a>
-          }
-        </nav>
-      }
-    </article>
+      </article>
+
+      <aside class="panel next" aria-labelledby="next-heading">
+        <h2 id="next-heading">Next</h2>
+        <a hlmBtn size="lg" [routerLink]="retryLink(review.attempt.caseId)"><ng-icon name="lucideRotateCcw" aria-hidden="true" /> Try again</a>
+        @if (otherPersonalities().length) {
+          <nav class="retry-as" aria-label="Try the same case with another personality">
+            <span class="micro-label">Try again as</span>
+            <div class="action-row">
+              @for (option of otherPersonalities(); track option.id) {
+                <a hlmBtn size="sm" variant="outline" [routerLink]="retryLink(review.attempt.caseId)"
+                   [queryParams]="{ personality: option.id }">{{ option.label }}</a>
+              }
+            </div>
+          </nav>
+        }
+        <a hlmBtn variant="ghost" routerLink="/cases">Back to cases</a>
+      </aside>
+    </div>
   } @else {
-    <div class="panel empty-state">
+    <h1 id="review-heading" class="sr-only">Feedback</h1>
+    <div class="panel state-panel">
       <p>Finish an interview to review your notes and topics.</p>
-      <a pButton routerLink="/cases">Back to cases</a>
+      <a hlmBtn routerLink="/cases">Back to cases</a>
     </div>
   }
 </section>

@@ -73,3 +73,8 @@ Fix: use `localhost:3000` in both the provider console and `.env`.
 
 ## Changing instructions mid-call: `session.updateAgent`, not `transport.updateSessionConfig` (2026-11-28)
 `RealtimeSession.updateAgent(agent)` rebuilds the `session.update` from the session's own config (audio, turn detection, voice) plus the agent's instructions and tools. `transport.updateSessionConfig(partial)` merges the partial with the SDK's *defaults*, which can silently reset turn detection or tools. Every instructions change resets the prompt cache, so do it only on a real mood change. Source: `node_modules/@openai/agents-realtime/dist/realtimeSession.js` (`updateAgent`, `#getSessionConfig`) and `openaiRealtimeBase.js` (`updateSessionConfig`), v0.22.0.
+
+## PrimeNG 22 is commercial ("Invalid PrimeUI License"); Spartan CLI setup (2026-11-28)
+- PrimeNG 22 and primeicons ship under the PrimeUI license (`node_modules/primeng/LICENSE.md`): a key is required, a missing key shows a red "Invalid PrimeUI License" banner (`primeng/license`), and removing the check is forbidden. Older majors carry the same license and don't support Angular 22. We moved to Spartan.
+- The Spartan CLI is an Nx generator run through the Angular CLI. Pass options in kebab-case (`--styles-entry-point`, not `--stylesEntryPoint`). Without `apps/web/components.json` the `ui` generator prompts interactively and hangs in a non-interactive shell. `init` pinned `@angular/cdk` to `22.0.0`; align it with Angular (`^22.3.0`).
+- Tailwind 4 does not process Sass, so its entry is a separate `src/tailwind.css` listed before `styles.scss` in `angular.json`. Preflight resets heading weights and list styles; app styles must set them explicitly.

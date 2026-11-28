@@ -1,62 +1,82 @@
-<section class="page page--narrow">
-  <div class="page-heading"><h1>Door note</h1></div>
+<section class="page" aria-label="Door note">
   @let result = state();
   @if (result.status === 'ready') {
     @let patient = result.patient;
-    <article class="panel brief" aria-labelledby="patient-name">
-      <div class="brief-body">
-        <div class="patient">
-          <img [src]="portraitUrl(avatar() ?? patient.defaults.avatar)" alt="" />
-          <div>
-            <h2 id="patient-name">{{ patient.doorNote.name }}</h2>
-            <p class="muted">{{ ageLabel(patient.doorNote.age) }}</p>
+    @let note = patient.doorNote;
+    <div class="door-note">
+      <article class="panel patient-card" aria-labelledby="patient-name">
+        <div class="portrait-frame">
+          <img [src]="portraitUrl(patient.defaults.avatar)" alt="" />
+        </div>
+        <div class="details">
+          <div class="identity">
+            <span class="micro-label">Door note</span>
+            <h1 id="patient-name">{{ note.name }}</h1>
+            <p class="muted">{{ note.sex === 'female' ? 'Female' : 'Male' }} · {{ ageLabel(note.age) }}</p>
           </div>
-        </div>
-        <dl>
-          <dt>Reason for visit</dt>
-          <dd>{{ patient.doorNote.reasonForVisit }}</dd>
-        </dl>
-        @if (patient.speaker === 'mother') {
-          <p class="muted">You’ll take the history from the patient’s mother.</p>
-        }
-        <div class="encounter">
-          <label>
-            Personality
-            <select [value]="personalityId()" (change)="choosePersonality($any($event.target).value)">
-              @for (option of personalities(); track option.id) {
-                <option [value]="option.id" [selected]="option.id === personalityId()">{{ option.label }}</option>
+          <div class="complaint">
+            <span class="micro-label">Reason for visit</span>
+            <p class="reason">{{ note.reasonForVisit }}</p>
+          </div>
+          @if (patient.speaker === 'mother' || patient.task || patient.timeLimitMinutes) {
+            <dl class="record">
+              @if (patient.speaker === 'mother') {
+                <div class="row"><dt class="micro-label">History from</dt><dd>The patient’s mother</dd></div>
               }
-            </select>
-          </label>
-          <label>
-            Avatar
-            <select [value]="avatar()" (change)="chooseAvatar($any($event.target).value, patient)">
-              @for (name of patient.compatibleAvatars; track name) {
-                <option [value]="name" [selected]="name === avatar()">{{ name }}</option>
+              @if (patient.task) {
+                <div class="row"><dt class="micro-label">Task</dt><dd>{{ patient.task }}</dd></div>
               }
-            </select>
-          </label>
-          @if (personality(); as chosen) {
-            <p class="muted encounter-hint">{{ chosen.description }} The case facts stay the same.</p>
+              @if (patient.timeLimitMinutes) {
+                <div class="row"><dt class="micro-label">Time limit</dt><dd class="tabular">{{ patient.timeLimitMinutes }} min</dd></div>
+              }
+            </dl>
           }
+          @if (vitals(); as list) {
+            <section class="vitals" aria-labelledby="vitals-heading">
+              <h2 id="vitals-heading" class="micro-label">Vitals</h2>
+              <dl class="vitals-grid">
+                @for (vital of list; track vital.name) {
+                  <div><dt class="micro-label">{{ vital.name }}</dt><dd class="tabular">{{ vital.value }}</dd></div>
+                }
+              </dl>
+            </section>
+          }
+          <p class="muted secondary briefing">Take a focused history. The patient only answers what you ask.</p>
         </div>
-      </div>
-      <footer class="brief-footer">
-        <p class="muted"><i class="pi pi-headphones" aria-hidden="true"></i> Use headphones and a microphone.</p>
-        <button pButton type="button" [disabled]="!personality() || !avatar()" (click)="enter(patient, result.caseId)">
-          Enter interview <i class="pi pi-arrow-right" aria-hidden="true"></i>
-        </button>
-      </footer>
-    </article>
+      </article>
+
+      <aside class="panel prepare" aria-labelledby="prepare-heading">
+        <h2 id="prepare-heading">Before you enter</h2>
+        <label class="field">
+          <span class="micro-label">Personality</span>
+          <select class="native-select" [value]="personalityId()" (change)="choosePersonality($any($event.target).value)">
+            @for (option of personalities(); track option.id) {
+              <option [value]="option.id" [selected]="option.id === personalityId()">{{ option.label }}</option>
+            }
+          </select>
+          @if (personality(); as chosen) {
+            <span class="secondary muted">{{ chosen.description }} The case facts stay the same.</span>
+          }
+        </label>
+        <app-microphone-check [(deviceId)]="microphoneId" />
+        <p class="secondary muted reminder"><ng-icon name="lucideHeadphones" aria-hidden="true" /> Use headphones so the patient’s voice doesn’t echo into your microphone.</p>
+        <div class="enter">
+          <button hlmBtn size="lg" type="button" [disabled]="!personality()" (click)="enter(patient, result.caseId)">
+            Enter interview <ng-icon name="lucideArrowRight" aria-hidden="true" />
+          </button>
+          <a hlmBtn variant="ghost" routerLink="/cases">Back to cases</a>
+        </div>
+      </aside>
+    </div>
   } @else {
-    <div class="panel state">
+    <div class="panel state-panel">
       @if (result.status === 'loading') {
         <p class="muted" role="status">Loading the door note…</p>
       } @else {
         <p role="alert">The door note could not be loaded.</p>
-        <button pButton severity="secondary" [outlined]="true" type="button" (click)="reload()">Try again</button>
+        <button hlmBtn variant="outline" type="button" (click)="reload()">Try again</button>
+        <a hlmBtn variant="ghost" routerLink="/cases">Back to cases</a>
       }
     </div>
   }
-  <a class="back-link" routerLink="/cases"><i class="pi pi-arrow-left" aria-hidden="true"></i> Back to cases</a>
 </section>

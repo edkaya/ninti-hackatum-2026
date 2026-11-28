@@ -1,68 +1,166 @@
-<section class="page" aria-labelledby="cases-heading">
+<section class="page" aria-labelledby="welcome-heading">
   @let entries = cases();
-  <div class="library-heading">
-    <div class="page-heading">
-      <h1 id="cases-heading">Case library</h1>
-      <p class="muted">Choose a case to practise taking a patient history.</p>
+  <div class="welcome">
+    <div class="welcome-text">
+      <p class="micro-label greeting">{{ greeting }}</p>
+      <h1 id="welcome-heading">Who are you seeing today?</h1>
+      <p class="muted lead">Pick a patient from the library, build your own, or walk in blind, the way a real clinic works.</p>
+      <div class="action-row">
+        <button hlmBtn size="lg" type="button" (click)="creator.open()">
+          <ng-icon name="lucideUserPlus" aria-hidden="true" /> Build a patient
+        </button>
+        <a hlmBtn size="lg" variant="outline" routerLink="/personalities">
+          <ng-icon name="lucideUsers" aria-hidden="true" /> Personalities
+        </a>
+      </div>
     </div>
-    @if (entries) {
-      <app-create-case (created)="addCase($event)" />
-    }
+    <aside class="panel mystery" aria-labelledby="mystery-heading">
+      <div class="mystery-head">
+        <span class="mystery-mark" aria-hidden="true">?</span>
+        <div>
+          <h2 id="mystery-heading">Mystery patient</h2>
+          <p class="muted secondary">Blind mode</p>
+        </div>
+      </div>
+      <p class="secondary">A random patient from the library. You walk in knowing only the door note, like a real clinic.</p>
+      <button hlmBtn variant="outline" size="lg" type="button" [disabled]="!entries?.length" (click)="walkInBlind()">
+        <ng-icon name="lucideShuffle" aria-hidden="true" /> Walk in blind
+      </button>
+    </aside>
   </div>
+  <app-create-case #creator (created)="addCase($event)" />
+
+  <header class="library-header" aria-labelledby="cases-heading">
+    <div class="title">
+      <h2 id="cases-heading">Patient library</h2>
+      @if (entries) {
+        <span class="muted count tabular" aria-live="polite">{{ countLabel() }}</span>
+      }
+    </div>
+    @if (entries?.length) {
+      <div class="filters" role="search" aria-label="Filter cases">
+        <label class="search">
+          <span class="sr-only">Search cases</span>
+          <ng-icon name="lucideSearch" aria-hidden="true" />
+          <input hlmInput type="search" placeholder="Search name or reason" [value]="query()" (input)="query.set($any($event.target).value)" />
+        </label>
+        <label>
+          <span class="sr-only">Age group</span>
+          <select class="native-select" [value]="ageGroup()" (change)="ageGroup.set($any($event.target).value)">
+            @for (group of ageGroups; track group.id) {
+              <option [value]="group.id">{{ group.label }}</option>
+            }
+          </select>
+        </label>
+        @if (difficulties().length) {
+          <label>
+            <span class="sr-only">Difficulty</span>
+            <select class="native-select" [value]="difficulty()" (change)="difficulty.set($any($event.target).value)">
+              <option value="">Any difficulty</option>
+              @for (level of difficulties(); track level) {
+                <option [value]="level">{{ difficultyLabel(level) }}</option>
+              }
+            </select>
+          </label>
+        }
+        @if (specialties().length) {
+          <label>
+            <span class="sr-only">Specialty</span>
+            <select class="native-select" [value]="specialty()" (change)="specialty.set($any($event.target).value)">
+              <option value="">All specialties</option>
+              @for (name of specialties(); track name) {
+                <option [value]="name">{{ name }}</option>
+              }
+            </select>
+          </label>
+        }
+      </div>
+    }
+  </header>
 
   @if (entries) {
     @if (deleteError(); as message) {
       <p class="catalog-error" role="alert">{{ message }}</p>
     }
-    @if (entries.length) {
-      <p class="case-count muted">{{ entries.length }} {{ entries.length === 1 ? 'case' : 'cases' }}</p>
-      <ul class="case-list">
-        @for (entry of entries; track entry.caseId) {
-          <li class="panel case-row">
-            <img class="case-portrait" [src]="portraitUrl(entry.defaults.avatar)" alt="" />
-            <div class="case-info">
-              <h2>{{ entry.doorNote.reasonForVisit }}</h2>
-              <p>{{ entry.doorNote.name }} <span aria-hidden="true">·</span> {{ ageLabel(entry.doorNote.age) }}
-                <span aria-hidden="true">·</span> {{ entry.doorNote.sex === 'female' ? 'Female' : 'Male' }}</p>
-              @if (entry.speaker === 'mother') {
-                <p>History from the patient’s mother</p>
-              }
-            </div>
-            <div class="case-actions">
-              <a pButton severity="secondary" [outlined]="true" [routerLink]="['/consultation', entry.caseId]"
-                 [attr.aria-label]="'Open case for ' + entry.doorNote.name">
-                Open case <i class="pi pi-arrow-right" aria-hidden="true"></i>
-              </a>
+    @if (visibleCases().length) {
+      <ul class="case-grid">
+        @for (entry of visibleCases(); track entry.caseId) {
+          <li hlmCard class="case-card">
+            @let note = entry.doorNote;
+            <div class="card-head">
+              <img class="portrait" [src]="portraitUrl(entry.defaults.avatar)" alt="" />
+              <div class="who">
+                <h2 class="patient-name">{{ note.name }}</h2>
+                <p class="muted secondary">{{ note.sex === 'female' ? 'Female' : 'Male' }} · {{ ageLabel(note.age) }}</p>
+              </div>
               <div class="case-settings" (click)="$event.stopPropagation()" (keydown.escape)="closeMenu(settings)">
-                <button #settings pButton class="case-settings-button" type="button" severity="secondary" [text]="true"
-                        [attr.aria-label]="'Case settings for ' + entry.doorNote.name"
+                <button #settings hlmBtn class="case-settings-button" type="button" variant="ghost" size="icon-sm"
+                        [attr.aria-label]="'Case settings for ' + note.name"
                         [attr.aria-expanded]="openMenu() === entry.caseId"
                         [disabled]="deleting() === entry.caseId"
                         (click)="toggleMenu(entry.caseId)">
-                  <i class="pi pi-ellipsis-v" aria-hidden="true"></i>
+                  <ng-icon name="lucideEllipsisVertical" aria-hidden="true" />
                 </button>
                 @if (openMenu() === entry.caseId) {
                   <div class="case-options">
-                    <button pButton type="button" severity="danger" [text]="true" [disabled]="deleting() !== null"
+                    <button hlmBtn type="button" variant="ghost" class="delete" [disabled]="deleting() !== null"
                             (click)="deleteCase(entry, settings)">
-                      <i class="pi pi-trash" aria-hidden="true"></i> Delete case
+                      <ng-icon name="lucideTrash2" aria-hidden="true" /> Delete case
                     </button>
                   </div>
                 }
               </div>
             </div>
+            <div class="complaint">
+              <span class="micro-label">Reason for visit</span>
+              <p class="reason">{{ note.reasonForVisit }}</p>
+              @if (entry.speaker === 'mother') {
+                <p class="muted secondary">History from the patient’s mother</p>
+              }
+              @if (entry.quote) {
+                <p class="quote">“{{ entry.quote }}”</p>
+              }
+            </div>
+            <footer class="card-footer">
+              <span hlmBadge variant="secondary">{{ personalityLabel(entry.defaults.personalityId) }}</span>
+              @if (entry.difficulty) {
+                <span hlmBadge variant="soft">{{ difficultyLabel(entry.difficulty) }}</span>
+              }
+              @if (entry.specialty) {
+                <span hlmBadge variant="secondary">{{ entry.specialty }}</span>
+              }
+              @if (entry.estimatedMinutes) {
+                <span class="muted secondary tabular">~{{ entry.estimatedMinutes }} min</span>
+              }
+              <a hlmBtn variant="ghost" size="sm" class="open-case" [routerLink]="['/consultation', entry.caseId]"
+                 [attr.aria-label]="'Open case: ' + note.name + ', ' + note.reasonForVisit">
+                Open case <ng-icon name="lucideArrowRight" aria-hidden="true" />
+              </a>
+            </footer>
           </li>
         }
+        <li class="build-card">
+          <button type="button" (click)="creator.open()">
+            <ng-icon name="lucidePlus" aria-hidden="true" />
+            <strong>Build a new patient</strong>
+            <span class="muted secondary">Name, reason for visit, what they say and which personality plays them.</span>
+          </button>
+        </li>
       </ul>
+    } @else if (entries.length) {
+      <div class="panel state-panel">
+        <p class="muted">No cases match these filters.</p>
+        <button hlmBtn variant="outline" type="button" (click)="clearFilters()">Clear filters</button>
+      </div>
     } @else {
-      <p class="panel state muted">No cases available.</p>
+      <p class="panel state-panel muted">No cases available.</p>
     }
   } @else if (failed()) {
-    <div class="panel state">
+    <div class="panel state-panel">
       <p role="alert">Cases could not be loaded.</p>
-      <button pButton severity="secondary" [outlined]="true" type="button" (click)="load()">Try again</button>
+      <button hlmBtn variant="outline" type="button" (click)="load()">Try again</button>
     </div>
   } @else {
-    <p class="panel state muted" role="status">Loading cases…</p>
+    <p class="panel state-panel muted" role="status">Loading cases…</p>
   }
 </section>

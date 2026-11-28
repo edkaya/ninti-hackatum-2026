@@ -1,23 +1,31 @@
 <a class="skip-link" href="#main-content">Skip to content</a>
 
-<ng-template #navigation>
-  <nav class="navigation-group" aria-label="Main navigation">
-    <p class="group-label">Library</p>
-    <a routerLink="/cases" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
-       ariaCurrentWhenActive="page" (click)="drawerOpen.set(false)">
-      <i class="pi pi-folder" aria-hidden="true"></i> Cases
+<ng-template #navigation let-rail="rail">
+  <nav class="nav-group" aria-label="Main navigation">
+    @if (!rail) { <p class="micro-label group-label">Library</p> }
+    <a class="nav-item" routerLink="/cases" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+       ariaCurrentWhenActive="page" [attr.title]="rail ? 'Cases' : null" (click)="drawerOpen.set(false)">
+      <ng-icon name="lucideFolder" aria-hidden="true" />
+      <span [class.sr-only]="rail">Cases</span>
+    </a>
+    <a class="nav-item" routerLink="/personalities" routerLinkActive="active"
+       ariaCurrentWhenActive="page" [attr.title]="rail ? 'Personalities' : null" (click)="drawerOpen.set(false)">
+      <ng-icon name="lucideUsers" aria-hidden="true" />
+      <span [class.sr-only]="rail">Personalities</span>
     </a>
   </nav>
   @let current = phase();
   @if (current !== undefined) {
-    <nav class="navigation-group" aria-label="Session progress">
-      <p class="group-label">Session</p>
-      <ol class="session-steps">
+    <nav class="nav-group" aria-label="Session progress">
+      @if (!rail) { <p class="micro-label group-label">Session</p> }
+      <ol class="stepper">
         @for (section of sections; track section; let index = $index) {
-          <li [attr.aria-current]="index === current ? 'step' : null">
-            <i class="pi" [class.pi-circle-fill]="index === current"
-               [class.pi-circle]="index !== current" aria-hidden="true"></i>
-            {{ section }}
+          <li class="step" [class.done]="index < current" [class.active]="index === current"
+              [attr.aria-current]="index === current ? 'step' : null" [attr.title]="rail ? section : null">
+            <span class="step-marker tabular" aria-hidden="true">
+              @if (index < current) { <ng-icon name="lucideCheck" /> } @else { {{ index + 1 }} }
+            </span>
+            <span [class.sr-only]="rail">{{ section }}@if (index < current) {<span class="sr-only"> (done)</span>}</span>
           </li>
         }
       </ol>
@@ -25,33 +33,34 @@
   }
 </ng-template>
 
-<div class="shell" [class.sidebar-visible]="!compact() && desktopExpanded()">
-  @if (!compact() && desktopExpanded()) {
+<div class="shell" [class.with-sidebar]="!compact()" [class.rail]="!compact() && collapsed()">
+  @if (!compact()) {
     <aside class="sidebar" id="desktop-navigation">
       <a class="brand" routerLink="/cases" aria-label="Ninti home">
-        <img class="brand-mark" src="ninti-logo.png" alt="" width="40" height="40" />
-        <span><strong>Ninti</strong><small>Patient simulator</small></span>
+        <img class="brand-mark" src="ninti-logo.png" alt="" width="28" height="28" />
+        @if (!collapsed()) { <span class="brand-name">Ninti</span> }
       </a>
-      <ng-container [ngTemplateOutlet]="navigation" />
+      <ng-container [ngTemplateOutlet]="navigation" [ngTemplateOutletContext]="{ rail: collapsed() }" />
     </aside>
   }
 
   <div class="main-column">
-    <header class="site-header">
-      <button type="button" class="navigation-toggle" [attr.aria-label]="sidebarOpen() ? 'Hide navigation' : 'Show navigation'"
+    <header class="top-bar">
+      <button hlmBtn variant="ghost" size="icon-sm" type="button" class="navigation-toggle"
+              [attr.aria-label]="sidebarOpen() ? 'Hide navigation' : 'Show navigation'"
               [attr.aria-expanded]="sidebarOpen()"
-              [attr.aria-controls]="!compact() && desktopExpanded() ? 'desktop-navigation' : null" (click)="toggleSidebar()">
-        <i class="pi" [class.pi-chevron-left]="sidebarOpen()" [class.pi-chevron-right]="!sidebarOpen()" aria-hidden="true"></i>
+              [attr.aria-controls]="compact() ? null : 'desktop-navigation'" (click)="toggleSidebar()">
+        <ng-icon [name]="sidebarOpen() ? 'lucidePanelLeftClose' : 'lucidePanelLeftOpen'" aria-hidden="true" />
       </button>
-      @if (compact() || !desktopExpanded()) {
-        <a class="header-brand" routerLink="/cases" aria-label="Ninti home">
-          <img src="ninti-logo.png" alt="" width="32" height="32" />
+      @if (back(); as target) {
+        <a hlmBtn variant="ghost" size="icon-sm" class="back-button" [routerLink]="target.link" [attr.aria-label]="'Back to ' + target.label">
+          <ng-icon name="lucideArrowLeft" aria-hidden="true" />
         </a>
       }
       <nav class="breadcrumb" aria-label="Breadcrumb">
         @if (phase() !== undefined) {
           <a routerLink="/cases">Cases</a>
-          <i class="pi pi-angle-right" aria-hidden="true"></i>
+          <ng-icon name="lucideChevronRight" aria-hidden="true" />
         }
         <span aria-current="page">{{ breadcrumb() }}</span>
       </nav>
@@ -62,8 +71,13 @@
 
 @if (compact()) {
   @defer (when compact()) {
-    <p-drawer header="Navigation" [visible]="drawerOpen()" (visibleChange)="drawerOpen.set($event)">
-      <ng-container [ngTemplateOutlet]="navigation" />
-    </p-drawer>
+    <hlm-sheet side="left" [state]="drawerOpen() ? 'open' : 'closed'" (closed)="drawerOpen.set(false)">
+      <hlm-sheet-content *hlmSheetPortal class="navigation-sheet">
+        <hlm-sheet-header><h2 hlmSheetTitle>Navigation</h2></hlm-sheet-header>
+        <div class="sheet-navigation">
+          <ng-container [ngTemplateOutlet]="navigation" [ngTemplateOutletContext]="{ rail: false }" />
+        </div>
+      </hlm-sheet-content>
+    </hlm-sheet>
   }
 }

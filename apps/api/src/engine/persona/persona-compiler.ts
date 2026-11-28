@@ -7,6 +7,18 @@ const speechLines: Record<PersonalityProfile['speech'], string> = {
   verbose: 'You tend to say a bit more than you were asked, but only about your feelings and everyday life.',
 };
 
+/** What a personality adds to the instructions, for the personality editor's preview. Same wording as below. */
+export function personalityLines(personality: PersonalityProfile): string[] {
+  return [
+    personality.behaviour,
+    `You come across as ${personality.affect}.`,
+    speechLines[personality.speech],
+    ...(personality.recall === 'vague' ? ['You are vague about exact dates, numbers and names of things.'] : []),
+    ...(personality.surfaceFirst ? ['Holds details back: each follow-up reveals one step more.'] : []),
+    `Starting trust ${personality.startingTrust} of 4${personality.startingMood === 'anxious' ? ', starts anxious' : ''}.`,
+  ];
+}
+
 export const moodDelivery: Record<Mood, string> = {
   neutral: 'even, matter-of-fact',
   anxious: 'a little fast and hesitant',

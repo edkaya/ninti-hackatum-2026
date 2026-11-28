@@ -1,15 +1,71 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
-import { providePrimeNG } from 'primeng/config';
+import { provideIcons } from '@ng-icons/core';
+import {
+  lucideArrowLeft,
+  lucideArrowRight,
+  lucideCheck,
+  lucideChevronLeft,
+  lucideChevronRight,
+  lucideCircle,
+  lucideCircleDot,
+  lucideClock,
+  lucideEllipsisVertical,
+  lucideFolder,
+  lucideHeadphones,
+  lucideLightbulb,
+  lucideListChecks,
+  lucideLoaderCircle,
+  lucideMic,
+  lucideMicOff,
+  lucideNotebookPen,
+  lucidePanelLeftClose,
+  lucidePanelLeftOpen,
+  lucideSearch,
+  lucidePlus,
+  lucideRotateCcw,
+  lucideTrash2,
+  lucideUsers,
+  lucideShuffle,
+  lucideUserPlus,
+} from '@ng-icons/lucide';
+import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 import { routes } from './app.routes';
-import { nintiPreset } from './ninti-preset';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideHttpClient(withFetch()),
-    providePrimeNG({ theme: { preset: nintiPreset, options: { darkModeSelector: false } } }),
+    provideSpartanHlm(),
+    provideIcons({
+      lucideArrowLeft,
+      lucideArrowRight,
+      lucideCheck,
+      lucideChevronLeft,
+      lucideChevronRight,
+      lucideCircle,
+      lucideCircleDot,
+      lucideClock,
+      lucideEllipsisVertical,
+      lucideFolder,
+      lucideHeadphones,
+      lucideLightbulb,
+      lucideListChecks,
+      lucideLoaderCircle,
+      lucideMic,
+      lucideMicOff,
+      lucideNotebookPen,
+      lucidePanelLeftClose,
+      lucidePanelLeftOpen,
+      lucideSearch,
+      lucidePlus,
+      lucideRotateCcw,
+      lucideTrash2,
+      lucideUsers,
+      lucideShuffle,
+      lucideUserPlus,
+    }),
   ],
 };

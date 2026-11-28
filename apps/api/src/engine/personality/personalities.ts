@@ -1,6 +1,9 @@
-import type { Mood, PersonalityId, PersonalitySummary } from '@ninti/shared';
+import type { BuiltInPersonalityId, Mood, PersonalitySummary, PersonalityTraits, SpeakingStyle } from '@ninti/shared';
 
-export interface PersonalityProfile extends PersonalitySummary {
+export interface PersonalityProfile {
+  id: string;
+  label: string;
+  description: string;
   /** How the patient behaves, written for the voice model. */
   behaviour: string;
   affect: string;
@@ -13,7 +16,13 @@ export interface PersonalityProfile extends PersonalitySummary {
 }
 
 // Conversational styles in the spirit of Patient-Ψ and PatientSim: behaviour only, never medical content.
-const profiles: Record<PersonalityId, PersonalityProfile> = {
+/** A built-in: handwritten behaviour, plus the traits a custom personality can start from. */
+export interface BuiltInPersonality extends PersonalityProfile {
+  traits: PersonalityTraits;
+  speakingStyle: SpeakingStyle;
+}
+
+const profiles: Record<BuiltInPersonalityId, BuiltInPersonality> = {
   neutral: {
     id: 'neutral',
     label: 'Neutral',
@@ -25,6 +34,8 @@ const profiles: Record<PersonalityId, PersonalityProfile> = {
     startingTrust: 3,
     startingMood: 'neutral',
     surfaceFirst: false,
+    traits: { anxiety: 1, talkativeness: 2, openness: 3, trustAtStart: 3, healthLiteracy: 2, humour: 1 },
+    speakingStyle: 'plain',
   },
   anxious: {
     id: 'anxious',
@@ -37,6 +48,8 @@ const profiles: Record<PersonalityId, PersonalityProfile> = {
     startingTrust: 2,
     startingMood: 'anxious',
     surfaceFirst: false,
+    traits: { anxiety: 4, talkativeness: 3, openness: 3, trustAtStart: 2, healthLiteracy: 2, humour: 0 },
+    speakingStyle: 'soft',
   },
   downplaying: {
     id: 'downplaying',
@@ -49,6 +62,8 @@ const profiles: Record<PersonalityId, PersonalityProfile> = {
     startingTrust: 2,
     startingMood: 'neutral',
     surfaceFirst: true,
+    traits: { anxiety: 1, talkativeness: 1, openness: 0, trustAtStart: 2, healthLiteracy: 1, humour: 2 },
+    speakingStyle: 'plain',
   },
   chatty: {
     id: 'chatty',
@@ -61,6 +76,8 @@ const profiles: Record<PersonalityId, PersonalityProfile> = {
     startingTrust: 3,
     startingMood: 'neutral',
     surfaceFirst: false,
+    traits: { anxiety: 1, talkativeness: 4, openness: 4, trustAtStart: 3, healthLiteracy: 2, humour: 3 },
+    speakingStyle: 'warm',
   },
   reserved: {
     id: 'reserved',
@@ -73,6 +90,8 @@ const profiles: Record<PersonalityId, PersonalityProfile> = {
     startingTrust: 2,
     startingMood: 'neutral',
     surfaceFirst: true,
+    traits: { anxiety: 2, talkativeness: 0, openness: 1, trustAtStart: 2, healthLiteracy: 2, humour: 0 },
+    speakingStyle: 'soft',
   },
   irritable: {
     id: 'irritable',
@@ -85,6 +104,8 @@ const profiles: Record<PersonalityId, PersonalityProfile> = {
     startingTrust: 2,
     startingMood: 'irritated',
     surfaceFirst: false,
+    traits: { anxiety: 1, talkativeness: 1, openness: 2, trustAtStart: 2, healthLiteracy: 2, humour: 0 },
+    speakingStyle: 'brisk',
   },
   distrustful: {
     id: 'distrustful',
@@ -97,22 +118,24 @@ const profiles: Record<PersonalityId, PersonalityProfile> = {
     startingTrust: 1,
     startingMood: 'neutral',
     surfaceFirst: true,
+    traits: { anxiety: 2, talkativeness: 1, openness: 1, trustAtStart: 1, healthLiteracy: 3, humour: 0 },
+    speakingStyle: 'gruff',
   },
 };
 
-export const personalityIds = Object.keys(profiles) as PersonalityId[];
+export const builtInPersonalityIds = Object.keys(profiles) as BuiltInPersonalityId[];
 
-export function isPersonalityId(value: unknown): value is PersonalityId {
+export function isBuiltInPersonalityId(value: unknown): value is BuiltInPersonalityId {
   return typeof value === 'string' && Object.hasOwn(profiles, value);
 }
 
-export function personality(id: PersonalityId): PersonalityProfile {
+export function builtInPersonality(id: BuiltInPersonalityId): BuiltInPersonality {
   return profiles[id];
 }
 
-export function personalitySummaries(): PersonalitySummary[] {
-  return personalityIds.map((id) => {
-    const { label, description } = profiles[id];
-    return { id, label, description };
+export function builtInSummaries(): PersonalitySummary[] {
+  return builtInPersonalityIds.map((id) => {
+    const { label, description, traits, speakingStyle } = profiles[id];
+    return { id, label, description, builtIn: true, traits, speakingStyle };
   });
 }

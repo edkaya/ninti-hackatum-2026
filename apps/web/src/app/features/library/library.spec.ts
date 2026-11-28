@@ -5,6 +5,8 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
 
+const personalities = [{ id: 'neutral', label: 'Neutral', description: '', builtIn: true, speakingStyle: 'plain', traits: { anxiety: 1, talkativeness: 2, openness: 3, trustAtStart: 3, healthLiteracy: 2, humour: 1 } }];
+
 describe('Case routes', () => {
   it('opens the catalog at home and requests a selected door note from its URL', async () => {
     TestBed.configureTestingModule({
@@ -13,6 +15,7 @@ describe('Case routes', () => {
 
     const harness = await RouterTestingHarness.create('/');
     const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/personalities').flush(personalities);
     http.expectOne('/api/cases').flush([
       {
         caseId: 'agentclinic-medqa-extended-001',
@@ -35,9 +38,10 @@ describe('Case routes', () => {
     await harness.fixture.whenStable();
     harness.detectChanges();
     expect(TestBed.inject(Router).url).toBe('/cases');
-    expect(harness.routeNativeElement?.textContent).toContain('Maya Reed · 35 years old');
-    expect(harness.routeNativeElement?.textContent).toContain('Leo Shaw · 8 months old');
-    const href = harness.routeNativeElement?.querySelector('a')?.getAttribute('href');
+    expect(harness.routeNativeElement?.textContent).toContain('Female · 35 years old');
+    expect(harness.routeNativeElement?.textContent).toContain('Male · 8 months old');
+    expect(harness.routeNativeElement?.textContent).toContain('Who are you seeing today?');
+    const href = harness.routeNativeElement?.querySelector('.case-card a')?.getAttribute('href');
     expect(href).toBe('/consultation/agentclinic-medqa-extended-001');
 
     await harness.navigateByUrl(href!);
@@ -45,7 +49,6 @@ describe('Case routes', () => {
       status: 404,
       statusText: 'Not Found',
     });
-    http.expectOne('/api/personalities').flush([]);
     harness.detectChanges();
     expect(harness.routeNativeElement?.querySelector('[role=alert]')?.textContent).toContain(
       'could not be loaded',
@@ -62,6 +65,7 @@ describe('Case routes', () => {
     });
     const harness = await RouterTestingHarness.create('/cases');
     const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/personalities').flush(personalities);
     http.expectOne('/api/cases').flush([]);
     await harness.fixture.whenStable();
     harness.detectChanges();
@@ -70,7 +74,7 @@ describe('Case routes', () => {
     const dialog = root.querySelector<HTMLDialogElement>('dialog')!;
     dialog.showModal = vi.fn();
     dialog.close = vi.fn();
-    root.querySelector<HTMLButtonElement>('app-create-case .create')!.click();
+    [...root.querySelectorAll<HTMLButtonElement>('button')].find((button) => button.textContent?.includes('Build a patient'))!.click();
     expect(dialog.showModal).toHaveBeenCalledOnce();
     harness.detectChanges();
     const values = {
@@ -115,7 +119,7 @@ describe('Case routes', () => {
     harness.detectChanges();
     expect(dialog.close).toHaveBeenCalledOnce();
     const card = root.querySelector('a[href="/consultation/created-example"]')?.closest('li');
-    expect(card?.textContent).toContain('Example Patient · 59 years old');
+    expect(card?.textContent).toContain('Female · 59 years old');
     expect(root.textContent).not.toContain('Private diagnosis');
     http.verify();
   });
@@ -126,6 +130,7 @@ describe('Case routes', () => {
     });
     const harness = await RouterTestingHarness.create('/cases');
     const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/personalities').flush(personalities);
     http.expectOne('/api/cases').flush([
       {
         caseId: 'created-example',

@@ -87,18 +87,16 @@ describe('interview flow', () => {
     http.expectOne('/api/personalities').flush(personalities);
     await settle();
     expect(harness.routeNativeElement?.querySelector('img')?.getAttribute('src')).toBe('avatars/portraits/Jane-transparent.png');
-    const [personalitySelect, avatarSelect] = harness.routeNativeElement!.querySelectorAll('select');
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Test patient');
+    const [personalitySelect] = harness.routeNativeElement!.querySelectorAll('select');
     personalitySelect.value = 'anxious';
     personalitySelect.dispatchEvent(new Event('change'));
-    avatarSelect.value = 'Nicole';
-    avatarSelect.dispatchEvent(new Event('change'));
     await settle();
-    expect(harness.routeNativeElement?.querySelector('img')?.getAttribute('src')).toContain('portraits/Nicole');
     await click('Enter interview');
     expect(router.url).toBe('/interview/test');
-    expect(initializeAvatar).toHaveBeenCalledWith(expect.any(HTMLElement), 'Nicole');
+    expect(initializeAvatar).toHaveBeenCalledWith(expect.any(HTMLElement), 'Jane');
     await click('Start interview');
-    expect(call.start).toHaveBeenCalledWith('Nicole', 'test', 'anxious');
+    expect(call.start).toHaveBeenCalledWith('Jane', 'test', 'anxious', undefined);
 
     const notes = harness.routeNativeElement!.querySelector('textarea')!;
     notes.value = 'Ask about daily activities.';

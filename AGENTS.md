@@ -16,7 +16,7 @@ Built for the Avelios challenge at HackaTUM 2026: [docs/challenge.md](docs/chall
 Read [docs/architecture.md](docs/architecture.md) (especially **Decisions**) before changing anything in `realtime/`, `engine/` or `gate/`.
 
 ## Stack & commands
-NestJS 12 (`apps/api`, ESM, Vitest, oxlint) · Angular 22 (`apps/web`, standalone, Vitest) · shared TS contract types (`packages/shared`, types only, no build) · npm workspaces · Node 26 / npm 12.
+NestJS 12 (`apps/api`, ESM, Vitest, oxlint) · Angular 22 (`apps/web`, standalone, Vitest, Spartan UI + Tailwind 4) · shared TS contract types (`packages/shared`, types only, no build) · npm workspaces · Node 26 / npm 12.
 Text-LLM calls use the official `openai` SDK (no LangChain/LangGraph). Voice uses the OpenAI Realtime API (WebRTC + sideband via `@openai/agents-realtime`); calls are created server-side, so the browser never holds a token.
 
 | Task | Make | npm |

@@ -1,0 +1,53 @@
+<section class="page" aria-labelledby="personalities-heading">
+  <header class="page-header">
+    <h1 id="personalities-heading">Personalities</h1>
+    <span class="muted count tabular">{{ list().length }} total · {{ customCount() }} custom</span>
+    <p class="muted intro">How a patient behaves, independent of the case. Pick one on any door note or as a new case’s default.</p>
+  </header>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <div class="layout">
+    <ul class="cards">
+      @for (personality of list(); track personality.id) {
+        <li class="panel card">
+          <div class="card-head">
+            <h2>{{ personality.label }}</h2>
+            <span hlmBadge [variant]="personality.builtIn ? 'secondary' : 'soft'">{{ personality.builtIn ? 'Built-in' : 'Custom' }}</span>
+          </div>
+          @if (personality.description) {
+            <p class="muted secondary">{{ personality.description }}</p>
+          }
+          <dl class="traits">
+            @for (scale of scales; track scale.key) {
+              <div class="trait">
+                <dt>{{ scale.label }}</dt>
+                <dd [attr.aria-label]="personality.traits[scale.key] + ' of 4'">
+                  @for (level of levels; track level) {
+                    <span class="pip" [class.on]="personality.traits[scale.key] > level"></span>
+                  }
+                </dd>
+              </div>
+            }
+          </dl>
+          <footer class="card-footer">
+            <span class="muted secondary">{{ styleLabel(personality.speakingStyle) }}</span>
+            <button hlmBtn variant="ghost" size="sm" type="button" (click)="startFrom(personality, editorPanel)">Start from this</button>
+            @if (!personality.builtIn) {
+              <button hlmBtn variant="ghost" size="icon-sm" type="button" class="delete"
+                      [attr.aria-label]="'Delete ' + personality.label" [disabled]="deleting() !== null"
+                      (click)="remove(personality)">
+                <ng-icon name="lucideTrash2" aria-hidden="true" />
+              </button>
+            }
+          </footer>
+        </li>
+      }
+    </ul>
+    <aside #editorPanel class="panel editor-panel">
+      <app-personality-editor [seed]="seed()" />
+    </aside>
+  </div>
+</section>

@@ -5,6 +5,18 @@ import { CaseEngineService } from '../case-engine/case-engine.service.js';
 import { AppConfig } from '../config/app-config.js';
 import { GateService } from '../gate/gate.service.js';
 import { EngineService } from './engine.service.js';
+import { PersonalitiesService } from './personalities.service.js';
+import { PersonalityRepository, type StoredPersonality } from './personality.repository.js';
+
+function memoryPersonalities() {
+  const stored = new Map<string, StoredPersonality>();
+  return {
+    list: () => [...stored.values()],
+    get: (id: string) => stored.get(id),
+    save: (personality: StoredPersonality) => stored.set(personality.id, personality),
+    delete: (id: string) => stored.delete(id),
+  };
+}
 
 async function startPatient() {
   const moduleRef = await Test.createTestingModule({
@@ -14,6 +26,8 @@ async function startPatient() {
       CaseEngineService,
       { provide: CaseEngineRepository, useValue: { get: () => undefined, isDeleted: () => false } },
       { provide: AppConfig, useValue: { patient: { caseId: 'avelios-fatigue' } } },
+      PersonalitiesService,
+      { provide: PersonalityRepository, useValue: memoryPersonalities() },
     ],
   }).compile();
   const engine = moduleRef.get(EngineService);
@@ -23,7 +37,7 @@ async function startPatient() {
     engine.studentSaid('session-1', question);
     return JSON.parse((await recall.invoke(undefined as never, JSON.stringify({ question }))) as string);
   };
-  return { engine, patient, ask };
+  return { engine, patient, ask, personalities: moduleRef.get(PersonalitiesService) };
 }
 
 describe('EngineService (engine + gate, fixture case)', () => {
@@ -99,6 +113,33 @@ describe('EngineService (engine + gate, fixture case)', () => {
     expect(anxious.answers).toEqual(neutral.answers);
     expect(chatty.answers).toEqual(neutral.answers);
     expect(anxious.instructions).not.toEqual(neutral.instructions);
+  });
+
+  it('plays a teacher-made personality with its own behaviour and trust, and the same facts', async () => {
+    const { engine, personalities } = await startPatient();
+    const frank = personalities.create({
+      label: 'Frank',
+      traits: { anxiety: 0, talkativeness: 0, openness: 1, trustAtStart: 0, healthLiteracy: 1, humour: 3 },
+      speakingStyle: 'gruff',
+    });
+    const patient = engine.start('custom', { personalityId: frank.id });
+    expect(patient.personalityId).toBe(frank.id);
+    expect(patient.instructions).toContain('dry humour');
+    expect(patient.instructions).toContain('gruff and clipped');
+    expect(patient.instructions).not.toContain('Frank,');
+
+    const recall = patient.tools.find((tool) => tool.name === 'recall') as unknown as FunctionTool;
+    engine.studentSaid('custom', 'Do you smoke?');
+    expect(JSON.parse((await recall.invoke(undefined as never, JSON.stringify({ question: 'Do you smoke?' }))) as string).you_can_say).toEqual(['Now and then.']);
+    // Trust 0 is below the smoking fact's threshold, so the amount stays back.
+    engine.studentSaid('custom', 'How much do you smoke?');
+    const guarded = JSON.parse((await recall.invoke(undefined as never, JSON.stringify({ question: 'How much do you smoke?' }))) as string);
+    expect(guarded.holding_back).toEqual(expect.any(String));
+  });
+
+  it('rejects an unknown chosen personality', async () => {
+    const { engine } = await startPatient();
+    expect(() => engine.start('x', { personalityId: 'custom-missing' })).toThrow('Unknown personality');
   });
 
   it('rejects an avatar that does not fit the case before anything starts', async () => {
