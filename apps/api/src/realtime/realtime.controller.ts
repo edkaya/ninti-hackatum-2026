@@ -9,7 +9,7 @@ export class RealtimeController {
 
   @Post()
   start(@Body() offer: RealtimeCallOfferDto): Promise<RealtimeCallAnswer> {
-    return this.realtime.startCall(offer.offerSdp);
+    return this.realtime.startCall(offer.offerSdp, offer.avatar);
   }
 
   @Post(':sessionId/greeting')

@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { BadRequestException, Injectable, Logger, NotFoundException, type OnModuleDestroy } from '@nestjs/common';
 import { RealtimeAgent, RealtimeSession, type TransportEvent } from '@openai/agents-realtime';
-import type { RealtimeCallAnswer } from '@ninti/shared';
+import type { AvatarName, RealtimeCallAnswer } from '@ninti/shared';
 import { AppConfig } from '../config/app-config.js';
 import { EngineService, type PatientAgentConfig } from '../engine/engine.service.js';
 import { OpenAiCallsClient } from './clients/openai-calls.client.js';
 import { SidebandTransport } from './clients/sideband-transport.js';
+import { avatarVoice } from './persona/avatar-voice.js';
 import { assertAudioOnlySdp, SdpPolicyError } from './sdp/sdp-policy.js';
 import { isBackchannel } from './turns/backchannel.js';
 import { speakGreeting } from './turns/greeting-guard.js';
@@ -32,7 +33,7 @@ export class RealtimeService implements OnModuleDestroy {
     private readonly engine: EngineService,
   ) {}
 
-  async startCall(offerSdp: string): Promise<RealtimeCallAnswer> {
+  async startCall(offerSdp: string, avatar?: AvatarName): Promise<RealtimeCallAnswer> {
     try {
       assertAudioOnlySdp(offerSdp);
     } catch (error) {
@@ -42,11 +43,13 @@ export class RealtimeService implements OnModuleDestroy {
 
     const sessionId = randomUUID();
     const patient = this.engine.start(sessionId);
+    // The voice must match the face the student sees; the case persona's voice is the fallback.
+    const voice = avatar === undefined ? patient.voice : avatarVoice(avatar);
     let callId: string | undefined;
     try {
-      const call = await this.openaiCalls.create(offerSdp, patient.voice);
+      const call = await this.openaiCalls.create(offerSdp, voice);
       callId = call.callId;
-      const session = this.createSession(sessionId, patient);
+      const session = this.createSession(sessionId, patient, voice);
       this.calls.set(sessionId, { callId, session, patient });
       await this.attachSideband(session, callId, patient.instructions);
       this.logger.log(`Call ${callId} ready (session ${sessionId}, ${this.config.patient.caseId}/${this.config.patient.personaId})`);
@@ -103,7 +106,7 @@ export class RealtimeService implements OnModuleDestroy {
     });
   }
 
-  private createSession(sessionId: string, patient: PatientAgentConfig): RealtimeSession {
+  private createSession(sessionId: string, patient: PatientAgentConfig, voice: string): RealtimeSession {
     const { model, transcriptionModel, transcriptionDelay, reasoningEffort, noiseReduction, logEvents, bargeIn } = this.config.realtime;
     const agent = new RealtimeAgent({ name: 'patient', instructions: patient.instructions, tools: patient.tools });
     const session = new RealtimeSession(agent, {
@@ -120,7 +123,7 @@ export class RealtimeService implements OnModuleDestroy {
             noiseReduction: noiseReduction === 'off' ? null : { type: noiseReduction },
             turnDetection: this.turnDetection(),
           },
-          output: { voice: patient.voice },
+          output: { voice },
         },
       },
     });

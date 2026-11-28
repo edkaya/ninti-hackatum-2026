@@ -1,3 +1,4 @@
+export type * from './avatar-name.js';
 export type * from './case-sheet.js';
 export type * from './gate-decision.js';
 export type * from './realtime-call-answer.js';

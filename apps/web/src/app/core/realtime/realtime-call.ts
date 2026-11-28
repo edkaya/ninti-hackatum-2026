@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
-import type { RealtimeCallAnswer, RealtimeCallOffer } from '@ninti/shared';
+import type { AvatarName, RealtimeCallAnswer, RealtimeCallOffer } from '@ninti/shared';
 import { firstValueFrom } from 'rxjs';
 
 export type CallStatus = 'idle' | 'connecting' | 'connected' | 'ended' | 'error';
@@ -18,7 +18,7 @@ export class RealtimeCall {
   /** The patient's voice. The avatar's lip sync will consume this stream. */
   readonly remoteStream = signal<MediaStream | null>(null);
 
-  async start(): Promise<void> {
+  async start(avatar: AvatarName): Promise<void> {
     if (this.status() === 'connecting' || this.status() === 'connected') return;
     this.status.set('connecting');
     this.error.set(null);
@@ -34,7 +34,7 @@ export class RealtimeCall {
       for (const track of this.microphone.getAudioTracks()) peer.addTrack(track, this.microphone);
 
       await peer.setLocalDescription(await peer.createOffer());
-      const offer: RealtimeCallOffer = { offerSdp: peer.localDescription?.sdp ?? '' };
+      const offer: RealtimeCallOffer = { offerSdp: peer.localDescription?.sdp ?? '', avatar };
       const answer = await firstValueFrom(this.http.post<RealtimeCallAnswer>('/api/realtime/calls', offer));
       this.sessionId = answer.sessionId;
       await peer.setRemoteDescription({ type: 'answer', sdp: answer.answerSdp });

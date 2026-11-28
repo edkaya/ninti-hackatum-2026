@@ -90,5 +90,7 @@ Field definitions: [contracts.md](contracts.md) (TBD).
 - **Deployment (future):** Railway, long-lived services with no serverless cold starts
 
 ## Environment variables (server only)
-Defined in `.env.example` at the repo root and read only by `AppConfig` (`apps/api/src/config/app-config.ts`): `OPENAI_API_KEY` (required), `PATIENT_CASE_ID`, `PATIENT_PERSONA_ID`, `OPENAI_REALTIME_MODEL`, `OPENAI_TRANSCRIPTION_MODEL`, `OPENAI_TRANSCRIPTION_DELAY`, `OPENAI_REALTIME_REASONING_EFFORT`, `TURN_DETECTION`, `VAD_THRESHOLD`, `VAD_SILENCE_MS`, `OPENAI_TURN_EAGERNESS`, `BARGE_IN`, `OPENAI_NOISE_REDUCTION`, `REALTIME_LOG_EVENTS`, `PORT`. The voice comes from the case persona. Planned: `OPENAI_TEXT_MODEL`, `OPENAI_EMBEDDING_MODEL`. In development the Angular dev server proxies `/api` to the API, so no CORS setup is needed.
+Defined in `.env.example` at the repo root and read only by `AppConfig` (`apps/api/src/config/app-config.ts`): `OPENAI_API_KEY` (required), `PATIENT_CASE_ID`, `PATIENT_PERSONA_ID`, `OPENAI_REALTIME_MODEL`, `OPENAI_TRANSCRIPTION_MODEL`, `OPENAI_TRANSCRIPTION_DELAY`, `OPENAI_REALTIME_REASONING_EFFORT`, `TURN_DETECTION`, `VAD_THRESHOLD`, `VAD_SILENCE_MS`, `OPENAI_TURN_EAGERNESS`, `BARGE_IN`, `OPENAI_NOISE_REDUCTION`, `REALTIME_LOG_EVENTS`, `PORT`. Planned: `OPENAI_TEXT_MODEL`, `OPENAI_EMBEDDING_MODEL`. In development the Angular dev server proxies `/api` to the API, so no CORS setup is needed.
+The consultation includes its selected avatar in the SDP offer request. The API uses that avatar's voice (gender and age) so voice and face match; offers without an avatar use the case persona's voice.
+
 The browser never receives a key, token or call ID: calls are created server-side (see Decisions).

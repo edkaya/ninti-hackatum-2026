@@ -1,6 +1,6 @@
 # Patient Engine
 
-**Owner:** Ege Dogu Kaya · **Code:** `apps/api/src/engine/` · **Status:** task 1 of [plan 0003](../plans/0003-patient-engine.md) built: persona compiler, `recall` handler with envelope, session state and ledger, minimal gate, fixture case. Trust, mood, events and verifier are planned.
+**Owner:** Ege Dogu Kaya · **Code:** `apps/api/src/engine/` · **Status:** task 1 of [plan 0004](../plans/0004-patient-engine.md) built: persona compiler, `recall` handler with envelope, session state and ledger, minimal gate, fixture case. Trust, mood, events and verifier are planned.
 
 The core of Ninti. For each call it holds the session state (case, persona, trust, mood, ledger) and turns the case into the patient: her character goes into the voice model's instructions, and her facts come out through the `recall` tool, one gate decision at a time. Every turn is logged for feedback. It never sends a full case to the voice model or the browser.
 

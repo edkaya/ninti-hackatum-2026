@@ -21,7 +21,7 @@
       "Uncover medication non-adherence",
       "Quantify smoking history"
     ],
-    "notes": "Engine tracer fixture (plan 0003). Contains only the Avelios example facts. Demographics and diagnosis are placeholders until a case author completes the case."
+    "notes": "Engine tracer fixture (plan 0004). Contains only the Avelios example facts. Demographics and diagnosis are placeholders until a case author completes the case."
   },
   "doorNote": {
     "name": "Alex Weber",

@@ -45,7 +45,7 @@ function numberBetween(name: string, min: number, max: number, fallback: number)
 export class AppConfig {
   readonly port = Number(process.env.PORT ?? 3000);
   readonly openaiApiKey = required('OPENAI_API_KEY');
-  // Until the web app sends a case (plan 0003, task 6): which seed case and persona every call plays.
+  // Until the web app sends a case (plan 0004, task 6): which seed case and persona every call plays.
   readonly patient = {
     caseId: process.env.PATIENT_CASE_ID ?? 'avelios-fatigue',
     personaId: process.env.PATIENT_PERSONA_ID ?? 'downplaying',

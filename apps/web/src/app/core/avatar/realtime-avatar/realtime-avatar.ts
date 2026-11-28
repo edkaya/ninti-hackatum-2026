@@ -2,6 +2,7 @@ import {
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   ElementRef,
   inject,
@@ -23,6 +24,8 @@ export class RealtimeAvatar {
   readonly inCall = input(false);
 
   protected readonly viewer = inject(AvatarViewer);
+  readonly selectedAvatar = this.viewer.selected.asReadonly();
+  readonly switchingAvatar = computed(() => this.viewer.canSelect() && this.viewer.loading());
   protected readonly options = avatarOptions;
   private readonly container = viewChild.required<ElementRef<HTMLDivElement>>('container');
 

@@ -1,4 +1,4 @@
-// Tracer matcher (plan 0003): word overlap with each fact's trigger questions. The real gate replaces
+// Tracer matcher (plan 0004): word overlap with each fact's trigger questions. The real gate replaces
 // this with embedding similarity (docs/modules/gate-engine.md) behind the same decide() signature.
 const stopWords = new Set(
   'a an and any anything are be been but by can could did do does else for from had has have how i if in is it its me more my of on or so tell than that the there this to was we were what when where which who why will with would you your about some ever'.split(
