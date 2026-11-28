@@ -13,6 +13,7 @@ function setup(now?: () => number) {
   };
   attachTurnLoop(session, {
     instructionsFor: (transcript) => `reply to: ${transcript}`,
+    shouldInterrupt: (partial) => !/^m+hm$/i.test(partial),
     onTurnCompleted: (turn) => completed.push(turn),
     now,
   });
@@ -94,15 +95,6 @@ describe('attachTurnLoop', () => {
     expect(completed.map((turn) => turn.transcript)).toEqual(['Hi']);
   });
 
-  it('cancels a reply that is still active before answering the new turn', () => {
-    const { emit, utterance, sent } = setup();
-
-    emit({ type: 'response.created', response: { id: 'greeting' } });
-    emit(...utterance('a', 'Hi'));
-
-    expect(sent.map((event) => event.type)).toEqual(['response.cancel', 'response.create']);
-  });
-
   it('stays silent when shouldReply rejects the turn', () => {
     let listener: (event: TransportEvent) => void = () => {};
     const sent: RealtimeClientMessage[] = [];
@@ -121,6 +113,78 @@ describe('attachTurnLoop', () => {
     }
 
     expect(sent).toEqual([]);
+  });
+
+  describe('interruptions', () => {
+    const delta = (itemId: string, text: string): TransportEvent => ({
+      type: 'conversation.item.input_audio_transcription.delta',
+      item_id: itemId,
+      delta: text,
+    });
+
+    it('keeps talking through a cough: sound without words', () => {
+      const { emit, sent } = setup();
+      emit({ type: 'response.created', response: { id: 'r1' } }, { type: 'output_audio_buffer.started' });
+      emit(
+        { type: 'input_audio_buffer.speech_started' },
+        { type: 'input_audio_buffer.speech_stopped' },
+        { type: 'input_audio_buffer.committed', item_id: 'cough' },
+        { type: 'conversation.item.input_audio_transcription.completed', item_id: 'cough', transcript: '' },
+      );
+
+      expect(sent).toEqual([]);
+    });
+
+    it('keeps talking through an acknowledgement', () => {
+      const { emit, sent } = setup();
+      emit({ type: 'response.created', response: { id: 'r1' } });
+      emit({ type: 'input_audio_buffer.speech_started' }, delta('b', 'Mhm'));
+
+      expect(sent).toEqual([]);
+    });
+
+    it('stops as soon as the student says real words', () => {
+      const { emit, sent } = setup();
+      emit({ type: 'response.created', response: { id: 'r1' } }, { type: 'output_audio_buffer.started' });
+      emit({ type: 'input_audio_buffer.speech_started' }, delta('b', 'Wait,'), delta('b', ' sorry'));
+
+      expect(sent.map((event) => event.type)).toEqual(['response.cancel', 'output_audio_buffer.clear']);
+    });
+
+    it('stops playback that continues after the reply finished generating', () => {
+      const { emit, sent } = setup();
+      emit(
+        { type: 'response.created', response: { id: 'r1' } },
+        { type: 'output_audio_buffer.started' },
+        { type: 'response.done', response: { id: 'r1', status: 'completed' } },
+        { type: 'input_audio_buffer.speech_started' },
+        delta('b', 'Hold on'),
+      );
+
+      expect(sent.map((event) => event.type)).toEqual(['output_audio_buffer.clear']);
+    });
+
+    it('does not start over after an interruption without new words', () => {
+      const { emit, utterance, sent, created } = setup();
+      emit(...utterance('a', 'What brings you in?'), { type: 'response.created', response: { id: 'r1' } });
+      emit({ type: 'response.done', response: { id: 'r1', status: 'cancelled' } });
+      emit(
+        { type: 'input_audio_buffer.speech_started' },
+        { type: 'input_audio_buffer.speech_stopped' },
+        { type: 'input_audio_buffer.committed', item_id: 'noise' },
+        { type: 'conversation.item.input_audio_transcription.completed', item_id: 'noise', transcript: '' },
+      );
+
+      expect(created(sent)).toHaveLength(1);
+    });
+
+    it('cancels each reply only once', () => {
+      const { emit, utterance, sent } = setup();
+      emit({ type: 'response.created', response: { id: 'greeting' } });
+      emit(...utterance('a', 'Hi there'));
+
+      expect(sent.map((event) => event.type)).toEqual(['response.cancel', 'output_audio_buffer.clear', 'response.create']);
+    });
   });
 
   it('ignores empty transcripts', () => {
@@ -142,7 +206,7 @@ describe('attachTurnLoop', () => {
     expect(completed).toEqual([
       {
         transcript: 'Hello',
-        timings: { speechStopped: 10, transcriptCompleted: 20, gateDone: 30, responseSent: 40, firstAudio: 50 },
+        timings: { speechStopped: 20, transcriptCompleted: 30, gateDone: 40, responseSent: 50, firstAudio: 60 },
       },
     ]);
   });

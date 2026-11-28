@@ -4,9 +4,19 @@ import { RealtimeAgent, RealtimeSession, type TransportEvent } from '@openai/age
 import type { RealtimeCallAnswer } from '@ninti/shared';
 import { AppConfig } from '../config/app-config.js';
 import { OpenAiCallsClient } from './clients/openai-calls.client.js';
+import { SidebandTransport } from './clients/sideband-transport.js';
 import { isBackchannel } from './turns/backchannel.js';
 import { assertAudioOnlySdp, SdpPolicyError } from './sdp/sdp-policy.js';
-import { testPersonaGreeting, testPersonaSessionInstructions, testPersonaTurn } from './persona/test-persona.js';
+import {
+  testPersonaGreeting,
+  testPersonaSessionInstructions,
+  testPersonaSupervisorInstructions,
+  testPersonaTurn,
+} from './persona/test-persona.js';
+import { createPatientTools } from './supervisor/patient-tools.js';
+import { speakGreeting } from './turns/greeting-guard.js';
+import { attachInterruptionGuard } from './turns/interruption-guard.js';
+import { turnDetectionConfig } from './turns/turn-detection.js';
 import { attachTurnLoop, type TurnTimings } from './turns/turn-loop.js';
 
 interface ActiveCall {
@@ -39,19 +49,32 @@ export class RealtimeService implements OnModuleDestroy {
     const session = this.createSession(sessionId);
     this.calls.set(sessionId, { callId, session });
     try {
-      await this.attachSideband(session, callId);
+      await this.attachSideband(session, callId, this.sessionInstructions());
     } catch (error) {
       await this.endCall(sessionId);
       throw error;
     }
-    this.logger.log(`Call ${callId} ready (session ${sessionId})`);
+    this.logger.log(`Call ${callId} ready (session ${sessionId}, ${this.config.realtime.turnMode} mode)`);
     return { sessionId, answerSdp };
   }
 
   greet(sessionId: string): void {
-    this.activeCall(sessionId).session.transport.sendEvent({
-      type: 'response.create',
-      response: { instructions: testPersonaGreeting() },
+    speakGreeting(this.activeCall(sessionId).session, {
+      instructions: testPersonaGreeting(),
+      turnDetection: this.turnDetection(),
+      onRestored: () => this.logger.log(`Greeting done, listening (session ${sessionId})`),
+    });
+  }
+
+  private turnDetection(): Record<string, unknown> {
+    const { turnDetection, vadThreshold, vadSilenceMs, turnEagerness, turnMode, bargeIn } = this.config.realtime;
+    return turnDetectionConfig({
+      type: turnDetection,
+      threshold: vadThreshold,
+      silenceDurationMs: vadSilenceMs,
+      eagerness: turnEagerness,
+      createResponse: turnMode === 'supervisor',
+      bargeIn,
     });
   }
 
@@ -78,28 +101,62 @@ export class RealtimeService implements OnModuleDestroy {
     return call;
   }
 
+  private sessionInstructions(): string {
+    return this.config.realtime.turnMode === 'supervisor' ? testPersonaSupervisorInstructions : testPersonaSessionInstructions;
+  }
+
+  private createAgent(sessionId: string): RealtimeAgent {
+    if (this.config.realtime.turnMode === 'gated') {
+      return new RealtimeAgent({ name: 'patient', instructions: testPersonaSessionInstructions });
+    }
+    const tools = createPatientTools((question, { facts }) =>
+      this.logger.log(`Recall (session ${sessionId}) "${question}" → [${facts.map((fact) => fact.topic).join(', ')}]`),
+    );
+    return new RealtimeAgent({ name: 'patient', instructions: testPersonaSupervisorInstructions, tools });
+  }
+
   private createSession(sessionId: string): RealtimeSession {
-    const { model, voice, transcriptionModel, reasoningEffort, turnEagerness } = this.config.realtime;
-    const session = new RealtimeSession(new RealtimeAgent({ name: 'patient', instructions: testPersonaSessionInstructions }), {
-      transport: 'websocket',
+    const { model, voice, transcriptionModel, transcriptionDelay, reasoningEffort, noiseReduction, logEvents, turnMode, bargeIn } =
+      this.config.realtime;
+    const session = new RealtimeSession(this.createAgent(sessionId), {
+      transport: new SidebandTransport(),
       model,
       config: {
         reasoning: { effort: reasoningEffort },
         audio: {
           input: {
-            transcription: { model: transcriptionModel },
-            turnDetection: { type: 'semantic_vad', eagerness: turnEagerness, createResponse: false, interruptResponse: true },
+            transcription:
+              transcriptionModel === 'gpt-realtime-whisper'
+                ? { model: transcriptionModel, delay: transcriptionDelay }
+                : { model: transcriptionModel },
+            noiseReduction: noiseReduction === 'off' ? null : { type: noiseReduction },
+            turnDetection: this.turnDetection(),
           },
           output: { voice },
         },
       },
     });
 
-    attachTurnLoop(session, {
-      instructionsFor: testPersonaTurn,
-      shouldReply: (transcript) => !isBackchannel(transcript),
-      onTurnCompleted: ({ transcript, timings }) => this.logTurn(sessionId, transcript, timings),
-    });
+    const onInterrupted = ({ generating, playing, msSinceSpeechStarted }: { generating: boolean; playing: boolean; msSinceSpeechStarted: number }) =>
+      this.logger.log(`Interrupted (session ${sessionId}) after ${msSinceSpeechStarted}ms generating=${generating} playing=${playing}`);
+    if (turnMode === 'supervisor') {
+      attachInterruptionGuard(session, {
+        ownsInterruptions: bargeIn === 'words',
+        shouldInterrupt: (partial) => !isBackchannel(partial),
+        onInterrupted,
+        onIgnored: (reason, text) => this.logger.log(`Ignored barge-in (session ${sessionId}) ${reason}: "${text}"`),
+        onReplyStarted: (ms) => this.logger.log(`Reply (session ${sessionId}) firstAudio=${ms}ms after speech stopped`),
+      });
+    } else {
+      attachTurnLoop(session, {
+        instructionsFor: testPersonaTurn,
+        shouldReply: (transcript) => !isBackchannel(transcript),
+        shouldInterrupt: (partial) => bargeIn === 'words' && !isBackchannel(partial),
+        onInterrupted,
+        onTurnCompleted: ({ transcript, timings }) => this.logTurn(sessionId, transcript, timings),
+      });
+    }
+    if (logEvents) this.logEventTimeline(session, sessionId);
     session.on('error', (error) => this.logger.error(`Session ${sessionId}: ${JSON.stringify(error.error)}`));
     // The SDK does not reliably report a closed browser call on the sideband (openai-agents-js#684), so clean up on any disconnect.
     session.transport.on('connection_change', (status) => {
@@ -108,16 +165,26 @@ export class RealtimeService implements OnModuleDestroy {
     return session;
   }
 
-  private async attachSideband(session: RealtimeSession, callId: string): Promise<void> {
+  private async attachSideband(session: RealtimeSession, callId: string, instructions: string): Promise<void> {
+    const expectAutoResponse = this.config.realtime.turnMode === 'supervisor';
+    const expectedTools = expectAutoResponse ? ['recall', 'wait_for_user'] : [];
     let onEvent: (event: TransportEvent) => void = () => {};
     const ready = new Promise<void>((resolve, reject) => {
       const timeout = setTimeout(() => reject(new Error('Timed out waiting for the sideband session config.')), SIDEBAND_READY_TIMEOUT_MS);
       onEvent = (event) => {
-        if (event.type !== 'session.updated' || event.session?.instructions !== testPersonaSessionInstructions) return;
+        if (event.type !== 'session.updated' || event.session?.instructions !== instructions) return;
         clearTimeout(timeout);
-        // If auto-response were on, the model would answer without passing through the gate.
-        if (event.session?.audio?.input?.turn_detection?.create_response !== false) {
-          reject(new Error('Realtime session did not confirm create_response: false.'));
+        // In gated mode an auto-response would answer without passing through the gate.
+        if (event.session?.audio?.input?.turn_detection?.create_response !== expectAutoResponse) {
+          reject(new Error(`Realtime session did not confirm create_response: ${expectAutoResponse}.`));
+          return;
+        }
+        const tools: unknown[] = Array.isArray(event.session?.tools) ? event.session.tools : [];
+        const registered = new Set(tools.map((tool) => (tool as { name?: string }).name));
+        const missing = expectedTools.filter((name) => !registered.has(name));
+        // Without `recall`, the patient could only guess about her health.
+        if (missing.length > 0) {
+          reject(new Error(`Realtime session is missing tools: ${missing.join(', ')}.`));
           return;
         }
         resolve();
@@ -129,6 +196,21 @@ export class RealtimeService implements OnModuleDestroy {
     } finally {
       session.off('transport_event', onEvent);
     }
+  }
+
+  private logEventTimeline(session: RealtimeSession, sessionId: string): void {
+    const startedAt = performance.now();
+    const loggedDeltaItems = new Set<string>();
+    session.on('transport_event', (event) => {
+      if (!/^(input_audio_buffer|conversation\.item\.input_audio_transcription|response\.(created|done)|output_audio_buffer)/.test(event.type)) return;
+      if (event.type.endsWith('transcription.delta')) {
+        const itemId = 'item_id' in event ? String(event.item_id) : '';
+        if (loggedDeltaItems.has(itemId)) return;
+        loggedDeltaItems.add(itemId);
+      }
+      const ms = Math.round(performance.now() - startedAt);
+      this.logger.log(`[${sessionId.slice(0, 8)}] +${ms}ms ${event.type}${event.type.endsWith('.delta') ? ' (first)' : ''}`);
+    });
   }
 
   private logTurn(sessionId: string, transcript: string, timings: TurnTimings): void {

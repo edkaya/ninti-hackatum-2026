@@ -9,6 +9,11 @@ if (existsSync(rootEnvFile)) {
 
 type ReasoningEffort = 'minimal' | 'low' | 'medium' | 'high';
 type TurnEagerness = 'low' | 'medium' | 'high' | 'auto';
+type NoiseReduction = 'near_field' | 'far_field' | 'off';
+type TranscriptionDelay = 'minimal' | 'low' | 'medium' | 'high' | 'xhigh';
+export type TurnMode = 'gated' | 'supervisor';
+export type TurnDetectionType = 'server_vad' | 'semantic_vad';
+export type BargeIn = 'server' | 'words';
 
 function required(name: string): string {
   const value = process.env[name];
@@ -27,6 +32,16 @@ function oneOf<T extends string>(name: string, allowed: readonly T[], fallback: 
   return value as T;
 }
 
+function numberBetween(name: string, min: number, max: number, fallback: number): number {
+  const value = process.env[name];
+  if (!value) return fallback;
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed < min || parsed > max) {
+    throw new Error(`${name} must be a number between ${min} and ${max}.`);
+  }
+  return parsed;
+}
+
 @Injectable()
 export class AppConfig {
   readonly port = Number(process.env.PORT ?? 3000);
@@ -34,9 +49,24 @@ export class AppConfig {
   readonly realtime = {
     model: process.env.OPENAI_REALTIME_MODEL ?? 'gpt-realtime-2.1-mini',
     voice: process.env.OPENAI_REALTIME_VOICE ?? 'marin',
-    transcriptionModel: process.env.OPENAI_TRANSCRIPTION_MODEL ?? 'gpt-4o-mini-transcribe',
+    // Streams partial transcripts while the student speaks, which interruptions rely on. `delay` only applies to it.
+    transcriptionModel: process.env.OPENAI_TRANSCRIPTION_MODEL ?? 'gpt-realtime-whisper',
+    transcriptionDelay: oneOf<TranscriptionDelay>('OPENAI_TRANSCRIPTION_DELAY', ['minimal', 'low', 'medium', 'high', 'xhigh'], 'minimal'),
     reasoningEffort: oneOf<ReasoningEffort>('OPENAI_REALTIME_REASONING_EFFORT', ['minimal', 'low', 'medium', 'high'], 'low'),
-    // Students pause and think aloud mid-question; low eagerness waits longer before ending their turn.
+    // server_vad has a loudness threshold, which OpenAI recommends raising for noisy rooms; semantic_vad has none.
+    turnDetection: oneOf<TurnDetectionType>('TURN_DETECTION', ['server_vad', 'semantic_vad'], 'server_vad'),
+    vadThreshold: numberBetween('VAD_THRESHOLD', 0, 1, 0.8),
+    // Longer than OpenAI's 500 ms default so students can pause to think mid-question.
+    vadSilenceMs: numberBetween('VAD_SILENCE_MS', 200, 3000, 700),
+    // server: OpenAI stops the patient when speech starts (it knows what was played over WebRTC).
+    // words: our guard stops her only on real words (plan 0001). Compared by ear.
+    bargeIn: oneOf<BargeIn>('BARGE_IN', ['server', 'words'], 'server'),
+    // Students pause and think aloud mid-question; low eagerness waits longer before ending their turn (semantic_vad).
     turnEagerness: oneOf<TurnEagerness>('OPENAI_TURN_EAGERNESS', ['low', 'medium', 'high', 'auto'], 'low'),
+    // near_field for headsets, far_field for laptop or room microphones (OpenAI docs).
+    noiseReduction: oneOf<NoiseReduction>('OPENAI_NOISE_REDUCTION', ['near_field', 'far_field', 'off'], 'far_field'),
+    logEvents: process.env.REALTIME_LOG_EVENTS === 'true',
+    // gated: the backend triggers every reply. supervisor: the model replies itself and gets facts via `recall` (plan 0001 spike).
+    turnMode: oneOf<TurnMode>('TURN_MODE', ['gated', 'supervisor'], 'supervisor'),
   };
 }
