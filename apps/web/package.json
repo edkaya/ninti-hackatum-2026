@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
+    "prestart": "node prepare-talkinghead.mjs",
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
@@ -16,9 +17,12 @@
     "@angular/forms": "^22.3.0",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
+    "@met4citizen/headaudio": "1.1.0",
+    "@met4citizen/talkinghead": "1.8.2",
+    "@ninti/shared": "*",
     "rxjs": "~7.8.0",
-    "tslib": "^2.3.0",
-    "@ninti/shared": "*"
+    "three": "0.186.0",
+    "tslib": "^2.3.0"
   },
   "devDependencies": {
     "@angular/build": "^22.3.0",

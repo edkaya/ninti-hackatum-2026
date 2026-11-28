@@ -1,0 +1,23 @@
+<label class="picker">
+  Patient avatar
+  <select
+    #picker
+    [disabled]="!viewer.canSelect() || viewer.loading() || inCall()"
+    (change)="viewer.select(picker.value)"
+  >
+    @for (name of options; track name) {
+      <option [value]="name" [selected]="name === viewer.selected()">{{ name }}</option>
+    }
+  </select>
+</label>
+
+<div
+  #container
+  class="viewer"
+  role="img"
+  [attr.aria-label]="viewer.selected() + ', 3D patient avatar'"
+></div>
+
+@if (viewer.message(); as message) {
+  <p class="status" role="status">{{ message }}</p>
+}

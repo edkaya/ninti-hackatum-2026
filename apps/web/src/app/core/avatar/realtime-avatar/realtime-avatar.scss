@@ -1,0 +1,29 @@
+:host {
+  display: grid;
+  gap: 0.5rem;
+  width: min(30rem, calc(100vw - 2rem));
+}
+
+.picker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+select {
+  padding: 0.35rem 0.5rem;
+  font: inherit;
+}
+
+.viewer {
+  height: clamp(14rem, 48dvh, 28rem);
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--surface-strong);
+}
+
+.status {
+  margin: 0;
+  color: var(--text-muted);
+}

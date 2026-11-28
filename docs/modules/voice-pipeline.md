@@ -41,7 +41,7 @@ Backend paths are relative to `apps/api/src/realtime/`.
 | Test persona (until the gate exists): a fact-free character for the greeting and session, plus the surface answers from the Avelios example for answering turns, mentioned only when asked. Stays in character for off-topic questions and avoids assistant phrases. | `persona/test-persona.ts` |
 | Pure acknowledgements ("ok", "mhm", "I see", no question mark) get no reply. Temporary; moves into the gate's classifier. | `turns/backchannel.ts` |
 | Browser: mic, audio-only `RTCPeerConnection`, playback, `remoteStream` signal for the avatar | `apps/web/src/app/core/realtime/realtime-call.ts` |
-| "Knock and enter" page | `apps/web/src/app/features/interview/` |
+| Consultation room with a [lip-synced avatar](realtime-avatar.md) and call controls | `apps/web/src/app/features/interview/` |
 
 The greeting is requested by the browser once its peer connection reports `connected`, so it isn't spoken into a half-open connection.
 
