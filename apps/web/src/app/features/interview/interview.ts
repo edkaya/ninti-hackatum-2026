@@ -57,6 +57,7 @@ export class Interview {
     return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
   });
 
+  protected readonly coachCollapsed = signal(false);
   protected readonly ageLabel = patientAgeLabel;
   protected readonly moodLabels: Record<Mood, string> = { neutral: 'Calm', anxious: 'Anxious', sad: 'Low', irritated: 'Irritated', relieved: 'Relieved' };
   private readonly trustLabels = ['Wary', 'Guarded', 'Neutral', 'Open', 'Trusting'];

@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, model, signal } from '@angular/core';
 import type { StudentSignal } from '@ninti/shared';
-import { NgIcon } from '@ng-icons/core';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucidePanelRightClose, lucidePanelRightOpen } from '@ng-icons/lucide';
 import { coverageAreas, liveSignals, signalCopy } from '../../../core/attempt/coverage-areas';
 import { RealtimeCall } from '../../../core/realtime/realtime-call';
 
@@ -8,12 +9,15 @@ import { RealtimeCall } from '../../../core/realtime/realtime-call';
 @Component({
   selector: 'app-interview-panel',
   imports: [NgIcon],
+  viewProviders: [provideIcons({ lucidePanelRightClose, lucidePanelRightOpen })],
   templateUrl: './interview-panel.html',
   styleUrl: './interview-panel.scss',
-  host: { 'aria-label': 'Your interview', role: 'complementary' },
+  host: { 'aria-label': 'Live coach', role: 'complementary', '[class.collapsed]': 'collapsed()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InterviewPanel {
+  /** Folded to a slim strip so the avatar and notes get the full width; the coach keeps tracking meanwhile. */
+  readonly collapsed = model(false);
   protected readonly call = inject(RealtimeCall);
   protected readonly areas = coverageAreas;
   protected readonly stateLabel = { notYet: 'Not yet', asked: 'Asked', followedUp: 'Followed up' } as const;

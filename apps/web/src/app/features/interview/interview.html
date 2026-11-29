@@ -17,7 +17,7 @@
       }
     </header>
 
-    <div class="room-main">
+    <div class="room-main" [class.coach-collapsed]="coachCollapsed()">
       <div class="left">
         <section class="stage" aria-label="Patient">
           <div class="stage-view">
@@ -80,7 +80,7 @@
         </section>
       </div>
 
-      <app-interview-panel class="help" />
+      <app-interview-panel class="help" [(collapsed)]="coachCollapsed" />
     </div>
   </section>
 } @else {

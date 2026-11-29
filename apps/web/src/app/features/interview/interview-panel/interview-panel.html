@@ -1,4 +1,19 @@
-<section class="panel coverage" aria-labelledby="coverage-heading">
+@if (collapsed()) {
+  <button type="button" class="coach-rail" aria-label="Show the live coach" title="Show the live coach" (click)="collapsed.set(false)">
+    <ng-icon name="lucidePanelRightOpen" aria-hidden="true" />
+    <span class="rail-label">Live coach</span>
+    <span class="rail-count tabular" aria-hidden="true">{{ coveredCount() }}/{{ areas.length }}</span>
+  </button>
+} @else {
+<header class="coach-head">
+  <h2 class="coach-title"><ng-icon name="lucideSparkles" aria-hidden="true" /> Live coach</h2>
+  <span class="coach-sub">Updates as you talk</span>
+  <button type="button" class="coach-toggle" aria-label="Hide the live coach" title="Hide the live coach" (click)="collapsed.set(true)">
+    <ng-icon name="lucidePanelRightClose" aria-hidden="true" />
+  </button>
+</header>
+
+<section class="section coverage" aria-labelledby="coverage-heading">
   <div class="box-head">
     <h2 id="coverage-heading"><ng-icon name="lucideListChecks" aria-hidden="true" /> Coverage</h2>
     <span class="muted tabular small">{{ coveredCount() }} of {{ areas.length }} areas</span>
@@ -17,7 +32,7 @@
   </ul>
 </section>
 
-<section class="panel communication" aria-labelledby="communication-heading">
+<section class="section communication" aria-labelledby="communication-heading">
   <div class="box-head">
     <h2 id="communication-heading"><ng-icon name="lucideMessageCircle" aria-hidden="true" /> Behaviour</h2>
     @if (filter()) {
@@ -51,3 +66,4 @@
     }
   </ol>
 </section>
+}
