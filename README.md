@@ -74,5 +74,5 @@ docs/              challenge, architecture (incl. decisions), modules, contracts
 ## Team
 | Member | Modules |
 |---|---|
-| Ege Dogu Kaya | Voice Pipeline, Patient Engine, Gate Engine |
+| Ege Dogu Kaya | Voice Pipeline, Patient Engine, Gate Engine, Live Coach |
 | Burak Ayaz | Realtime 3D Avatar, Case Engine, Feedback Engine |
