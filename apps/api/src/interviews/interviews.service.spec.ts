@@ -5,7 +5,7 @@ import { InterviewsService } from './interviews.service.js';
 
 const record = (id: string, caseId: string, finishedAt: string) =>
   ({
-    id, caseId, finishedAt, startedAt: finishedAt, avatar: 'Harold', patient: { doorNote: { name: 'Alex Weber', reasonForVisit: 'Feeling tired' } }, notes: '', personality: { id: 'neutral', label: 'Neutral' },
+    id, caseId, finishedAt, startedAt: finishedAt, coverage: { complaint: 'asked' }, avatar: 'Harold', patient: { doorNote: { name: 'Alex Weber', reasonForVisit: 'Feeling tired' } }, notes: '', personality: { id: 'neutral', label: 'Neutral' },
     feedback: { coverage: { revealed: 3, fullyRevealed: 2, total: 10, weightedPercent: 25 }, diagnosis: { expected: 'x', outcome: 'considered' }, transcript: [{ speaker: 'student', text: 'What brings you in?' }, { speaker: 'patient', text: 'I feel tired.' }] },
   }) as InterviewRecord;
 
@@ -19,7 +19,7 @@ describe('InterviewsService', () => {
     expect(history.map((entry) => entry.id)).toEqual(['b', 'a']);
     expect(history[0]).toEqual({
       id: 'b', caseId: 'case-1', patientName: 'Alex Weber', reasonForVisit: 'Feeling tired', avatar: 'Harold', personalityLabel: 'Neutral', startedAt: '2026-11-29T10:00:00.000Z',
-      finishedAt: '2026-11-29T10:00:00.000Z', factsRevealed: 3, factsTotal: 10, weightedPercent: 25, diagnosis: 'considered',
+      finishedAt: '2026-11-29T10:00:00.000Z', factsRevealed: 3, factsTotal: 10, weightedPercent: 25, diagnosis: 'considered', coverage: { complaint: 'asked' },
     });
     expect((await interviews.history()).map((entry) => entry.id)).toEqual(['c', 'b', 'a']);
     await expect(interviews.get('missing')).rejects.toThrow('Interview not found.');

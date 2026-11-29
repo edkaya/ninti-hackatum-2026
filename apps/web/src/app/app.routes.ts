@@ -13,6 +13,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/homepage/homepage').then((module) => module.Homepage),
   },
   {
+    path: 'home',
+    title: 'Home · Ninti',
+    data: { crumb: 'Home' },
+    loadComponent: () => import('./features/home/home').then((module) => module.Home),
+  },
+  {
     path: 'core',
     title: 'How Ninti works',
     data: { fullScreen: true },

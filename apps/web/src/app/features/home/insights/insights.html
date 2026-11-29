@@ -1,0 +1,47 @@
+@let dx = diagnosis();
+@let spots = blindSpots();
+@if (spots.total) {
+  <section class="insights" aria-labelledby="insights-heading">
+    <h2 id="insights-heading" class="section-title">Your insights</h2>
+    <div class="grid">
+      <article class="panel card dx" [class]="'tone-' + dx.tone">
+        <span class="micro-label">Diagnosis found</span>
+        @if (dx.assessed) {
+          <div class="dx-body">
+          <div class="dial-wrap">
+            <svg class="dial" viewBox="0 0 120 120" role="img" [attr.aria-label]="'Diagnosis identified in ' + dx.identified + ' of ' + dx.assessed + ' interviews'">
+              <circle class="track" cx="60" cy="60" [attr.r]="radius" />
+              <circle class="value" cx="60" cy="60" [attr.r]="radius"
+                      [attr.stroke-dasharray]="circumference"
+                      [attr.stroke-dashoffset]="circumference * (1 - dx.percent / 100)" />
+            </svg>
+            <span class="dial-label tabular">{{ dx.percent }}%</span>
+          </div>
+          <p class="caption">Identified in <strong>{{ dx.identified }} of {{ dx.assessed }}</strong> interviews@if (dx.considered) {, considered in {{ dx.considered }}}.</p>
+          </div>
+        } @else {
+          <p class="caption muted">State your diagnosis before ending an interview to track it here.</p>
+        }
+      </article>
+
+      <article class="panel card spots">
+        <div class="spots-head">
+          <span class="micro-label">Your blind spots</span>
+          <span class="muted small">Share of your {{ spots.total }} interviews that covered each area</span>
+        </div>
+        <ul class="bars">
+          @for (area of spots.areas; track area.id) {
+            <li [class]="'tone-' + area.tone">
+              <span class="bar-label">{{ area.label }}</span>
+              <span class="bar" aria-hidden="true"><span class="fill" [style.width.%]="area.percent"></span></span>
+              <span class="bar-value tabular">{{ area.percent }}%</span>
+            </li>
+          }
+        </ul>
+        @if (spots.weakest && spots.weakest.percent < 67) {
+          <p class="tip">Practise next: <strong>{{ spots.weakest.label }}</strong>, e.g. “{{ spots.weakest.prompt }}”</p>
+        }
+      </article>
+    </div>
+  </section>
+}

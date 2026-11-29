@@ -42,5 +42,6 @@ function toSummary(record: InterviewRecord): InterviewRecordSummary {
     factsTotal: coverage.total,
     weightedPercent: coverage.weightedPercent,
     diagnosis: diagnosis.outcome,
+    coverage: record.coverage,
   };
 }

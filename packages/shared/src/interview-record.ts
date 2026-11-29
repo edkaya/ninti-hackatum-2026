@@ -37,4 +37,6 @@ export interface InterviewRecordSummary {
   factsTotal: number;
   weightedPercent: number | null;
   diagnosis: InterviewFeedback['diagnosis']['outcome'];
+  /** Which history areas the student reached, for blind spots across interviews. */
+  coverage: Record<CoverageAreaId, CoverageState>;
 }

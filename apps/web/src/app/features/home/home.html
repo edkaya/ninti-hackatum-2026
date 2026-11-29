@@ -1,0 +1,34 @@
+<section class="page" aria-labelledby="home-title">
+  @let stats = metrics();
+  <div class="brand-band">
+    <div class="band-text">
+      <p class="eyebrow">{{ greeting }}</p>
+      <h1 id="home-title">Welcome to Ninti</h1>
+      <p class="band-lead">Practise history-taking with patients who only tell you what you ask.</p>
+    </div>
+    <dl class="band-metrics">
+      <div><dt>Interviews this week</dt><dd class="tabular">{{ stats.interviews }}</dd></div>
+      <div><dt>Practice time this week</dt><dd class="tabular">{{ stats.minutes }} min</dd></div>
+    </dl>
+  </div>
+
+  <app-progress-strip [cases]="cases()" [interviews]="interviews()" />
+  <app-insights [interviews]="interviews()" />
+
+  <h2 class="section-title">Where to next</h2>
+  <ul class="areas">
+    @for (area of areas(); track area.link) {
+      <li>
+        <a class="area" [routerLink]="area.link">
+          <span class="area-icon" aria-hidden="true"><ng-icon [name]="area.icon" /></span>
+          <span class="area-title">{{ area.title }}</span>
+          <span class="area-text">{{ area.text }}</span>
+          <span class="area-foot">
+            <span class="area-metric tabular">{{ area.metric }}</span>
+            <ng-icon class="area-go" name="lucideArrowRight" aria-hidden="true" />
+          </span>
+        </a>
+      </li>
+    }
+  </ul>
+</section>

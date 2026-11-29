@@ -1,0 +1,57 @@
+@if (latest(); as last) {
+  <h2 class="section-title" id="practice-heading">Your practice</h2>
+  <section class="strip" aria-labelledby="practice-heading">
+    <article class="panel tile" [class]="'tone-' + tone(last.weightedPercent ?? 0, 100)">
+      <span class="micro-label">Continue where you left off</span>
+      <div class="who">
+        <img class="portrait" [src]="portraitUrl(last.avatar)" alt="" />
+        <div>
+          <strong>{{ last.patientName }} · {{ last.reasonForVisit }}</strong>
+          <span class="muted small">{{ when(last.finishedAt) }} · {{ last.personalityLabel }}</span>
+        </div>
+      </div>
+      <div class="score-line">
+        <span class="score tabular">{{ last.weightedPercent === null ? '–' : last.weightedPercent + '%' }}</span>
+        <span class="bar" aria-hidden="true"><span class="fill" [style.width.%]="last.weightedPercent ?? 0"></span></span>
+      </div>
+      <div class="actions">
+        <a class="action primary" [routerLink]="['/feedback', last.id]">View feedback</a>
+        <a class="action" [routerLink]="['/consultation', last.caseId]"><ng-icon name="lucideRotateCcw" aria-hidden="true" /> Try again</a>
+      </div>
+    </article>
+
+    @let stats = progress();
+    <article class="panel tile">
+      <span class="micro-label">Your progress</span>
+      <dl class="stats">
+        <div><dt>Interviews</dt><dd class="tabular">{{ stats.count }}</dd></div>
+        <div><dt>Average</dt><dd class="tabular">{{ stats.average === null ? '–' : stats.average + '%' }}</dd></div>
+        <div><dt>Best</dt><dd class="tabular">{{ stats.best === null ? '–' : stats.best + '%' }}</dd></div>
+      </dl>
+      @if (stats.trend && !stats.single) {
+        <svg class="trend" viewBox="0 0 100 32" preserveAspectRatio="none" role="img" aria-label="Score trend over your recent interviews">
+          <polyline [attr.points]="stats.trend" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round" />
+        </svg>
+        <span class="muted small">Score trend, last {{ stats.count < 10 ? stats.count : 10 }} interviews</span>
+      } @else {
+        <span class="muted small">Do a few more interviews to see your trend.</span>
+      }
+    </article>
+
+    @if (next(); as suggestion) {
+      <article class="panel tile">
+        <span class="micro-label">Suggested next</span>
+        <div class="who">
+          <img class="portrait" [src]="portraitUrl(suggestion.patient.defaults.avatar)" alt="" />
+          <div>
+            <strong>{{ suggestion.patient.doorNote.name }} · {{ suggestion.patient.doorNote.reasonForVisit }}</strong>
+            <span class="muted small">{{ suggestion.reason }}</span>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="action primary" [routerLink]="['/consultation', suggestion.patient.caseId]">Open case <ng-icon name="lucideArrowRight" aria-hidden="true" /></a>
+        </div>
+      </article>
+    }
+  </section>
+}

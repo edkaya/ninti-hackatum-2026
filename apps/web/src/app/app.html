@@ -3,6 +3,11 @@
 <ng-template #navigation let-rail="rail">
   <nav class="nav-group" aria-label="Main navigation">
     @if (!rail) { <p class="micro-label group-label">Library</p> }
+    <a class="nav-item" routerLink="/home" routerLinkActive="active"
+       ariaCurrentWhenActive="page" [attr.title]="rail ? 'Home' : null" (click)="drawerOpen.set(false)">
+      <ng-icon name="lucideHouse" aria-hidden="true" />
+      <span [class.sr-only]="rail">Home</span>
+    </a>
     <a class="nav-item" routerLink="/cases" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
        ariaCurrentWhenActive="page" [attr.title]="rail ? 'Cases' : null" (click)="drawerOpen.set(false)">
       <ng-icon name="lucideFolder" aria-hidden="true" />
@@ -42,7 +47,7 @@
   @if (!fullScreen() && !compact()) {
     <aside class="sidebar" id="desktop-navigation">
       <div class="sidebar-head">
-        <a class="brand" routerLink="/cases" aria-label="Ninti cases">
+        <a class="brand" routerLink="/home" aria-label="Ninti home">
           <img class="brand-mark" src="ninti-logo.png" alt="" width="28" height="28" />
           @if (!collapsed()) { <span class="brand-name">Ninti</span> }
         </a>
