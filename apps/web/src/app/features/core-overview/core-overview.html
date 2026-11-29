@@ -1,0 +1,74 @@
+<main class="slide" aria-labelledby="core-heading">
+  <header class="slide-head">
+    <a routerLink="/cases" class="brand" aria-label="Back to the app"><img src="ninti-logo.png" alt="" width="32" height="32" /> Ninti</a>
+    <h1 id="core-heading">How Ninti works</h1>
+  </header>
+
+  <div class="flow">
+    <section class="stage plan" aria-labelledby="plan-heading">
+      <p class="step-label">1 · Before</p>
+      <h2 id="plan-heading">Plan the case</h2>
+      <div class="node">
+        <ng-icon name="lucideFileText" aria-hidden="true" />
+        <div><strong>Case source</strong><span>Real MedQA case or a teacher's form</span></div>
+      </div>
+      <ng-icon class="down" name="lucideArrowDown" aria-hidden="true" />
+      <div class="node">
+        <ng-icon name="lucideBrain" aria-hidden="true" />
+        <div><strong>Case planner</strong><span>Reasoning model splits it into facts, stages and trust levels</span></div>
+      </div>
+      <ng-icon class="down" name="lucideArrowDown" aria-hidden="true" />
+      <div class="node">
+        <ng-icon name="lucideDatabase" aria-hidden="true" />
+        <div><strong>Interview sheet</strong><span>Every fact quotes its source: nothing invented</span></div>
+      </div>
+    </section>
+
+    <ng-icon class="between" name="lucideArrowRight" aria-hidden="true" />
+
+    <section class="stage live" aria-labelledby="live-heading">
+      <p class="step-label">2 · During</p>
+      <h2 id="live-heading">The interview, every turn</h2>
+      <div class="loop">
+        <div class="node voice">
+          <ng-icon name="lucideMic" aria-hidden="true" />
+          <div><strong>Voice model</strong><span>OpenAI Realtime: talks, listens, never sees the case</span></div>
+        </div>
+        <div class="node">
+          <ng-icon name="lucideRoute" aria-hidden="true" />
+          <div><strong>Patient Engine + router</strong><span>Decisions API: which fact was asked, how deep, and the student's manner</span></div>
+        </div>
+        <div class="node gate">
+          <ng-icon name="lucideShieldCheck" aria-hidden="true" />
+          <div><strong>Gate</strong><span>Plain code: trust and what's been told decide what may be said</span></div>
+        </div>
+        <div class="node">
+          <ng-icon name="lucideSmile" aria-hidden="true" />
+          <div><strong>3D avatar</strong><span>Lip sync, face follows mood and trust</span></div>
+        </div>
+      </div>
+      <p class="loop-note"><ng-icon name="lucideAudioLines" aria-hidden="true" /> Student speaks → router judges → gate releases only allowed facts → patient answers</p>
+    </section>
+
+    <ng-icon class="between" name="lucideArrowRight" aria-hidden="true" />
+
+    <section class="stage after" aria-labelledby="after-heading">
+      <p class="step-label">3 · After</p>
+      <h2 id="after-heading">Feedback</h2>
+      <div class="node">
+        <ng-icon name="lucideClipboardCheck" aria-hidden="true" />
+        <div><strong>Feedback Engine</strong><span>Facts reached and missed, question precision, diagnosis, written summary</span></div>
+      </div>
+      <ng-icon class="down" name="lucideArrowDown" aria-hidden="true" />
+      <div class="node">
+        <ng-icon name="lucideHistory" aria-hidden="true" />
+        <div><strong>History</strong><span>Every interview saved, transcripts export to Excel</span></div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="invariant">
+    <ng-icon name="lucideLock" aria-hidden="true" />
+    <p><strong>The voice model never sees the full case.</strong> It only gets the facts the gate releases, so the patient can't overshare.</p>
+  </footer>
+</main>
