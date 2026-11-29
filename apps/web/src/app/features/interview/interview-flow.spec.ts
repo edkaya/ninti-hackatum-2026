@@ -50,13 +50,13 @@ describe('interview flow', () => {
       end: vi.fn(() => status.set('ended')),
       finish: vi.fn(async () => {
         status.set('ended');
-        return {
+        return { id: 'interview-1', feedback: {
           coverage: { revealed: 1, fullyRevealed: 0, total: 1, weightedPercent: 50 },
           facts: [{ id: 'fact', category: 'hpi', text: 'Example clue', status: 'partial', released: ['First clue'], remaining: ['Deeper clue'], askedButWithheld: true, critical: true }],
           precision: 'mixed',
           diagnosis: { expected: 'Example diagnosis', outcome: 'considered' },
           transcript: [{ speaker: 'student', text: 'What brought you in?' }],
-        };
+        } };
       }),
     };
 
@@ -168,6 +168,7 @@ describe('interview flow', () => {
     expect(facts.textContent).toContain('Deeper clue');
     const retry = harness.routeNativeElement!.querySelector('a[href="/consultation/test"]');
     expect(retry?.textContent).toContain('Try again');
+    expect(harness.routeNativeElement!.querySelector('a[href="/api/interviews/interview-1/transcript.xlsx"]')).not.toBeNull();
     await harness.navigateByUrl('/consultation/test');
     http.expectOne('/api/cases/test/door-note').flush(patient);
     await settle();

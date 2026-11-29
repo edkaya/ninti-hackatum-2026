@@ -14,7 +14,7 @@ export class PersonalitiesController {
   }
 
   @Post()
-  create(@Body() request: CreatePersonalityDto): PersonalitySummary {
+  create(@Body() request: CreatePersonalityDto): Promise<PersonalitySummary> {
     return this.personalities.create(request);
   }
 
@@ -26,7 +26,7 @@ export class PersonalitiesController {
 
   @Delete(':id')
   @HttpCode(204)
-  delete(@Param('id') id: string): void {
-    this.personalities.delete(id);
+  delete(@Param('id') id: string): Promise<void> {
+    return this.personalities.delete(id);
   }
 }

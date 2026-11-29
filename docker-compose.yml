@@ -1,0 +1,21 @@
+# Local Postgres for development (`make db`). The API and web app run with `make api` / `make web`; their Dockerfiles
+# are for deployment (Railway).
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ninti
+      POSTGRES_PASSWORD: ninti
+      POSTGRES_DB: ninti
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ninti -d ninti"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  db-data:

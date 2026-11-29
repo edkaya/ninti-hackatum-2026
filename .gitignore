@@ -7,11 +7,12 @@ dist/
 .DS_Store
 *.log
 *.tsbuildinfo
-coverage/
+/coverage/
+/apps/*/coverage/
 
-# Local practice cases
-/data/cases/created/
 .nx/
 
-# Local custom personalities
+
+# Legacy local JSON stores (before Postgres)
+/data/cases/created/
 /data/personalities/created/

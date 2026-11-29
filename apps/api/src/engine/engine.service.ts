@@ -22,7 +22,9 @@ import type { RoutedTurn } from './matching/routing-context.js';
 export interface PatientAgentConfig {
   instructions: string;
   greetingInstructions: string;
+  caseId: string;
   personalityId: PersonalityId;
+  personalityLabel: string;
   avatar: AvatarName;
   voice: string;
   tools: ReturnType<typeof createPatientTools>;
@@ -129,7 +131,9 @@ export class EngineService {
     return {
       instructions,
       greetingInstructions: compileGreeting(instructions),
+      caseId: caseSheet.id,
       personalityId: encounter.personality.id,
+      personalityLabel: encounter.personality.label,
       avatar: encounter.avatar,
       voice: avatarVoice(encounter.avatar),
       tools: createPatientTools((question) => this.recall(sessionId, question)),

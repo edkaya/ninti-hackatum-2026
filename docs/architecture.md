@@ -42,15 +42,13 @@ Cross-cutting choices and why. Agents: don't reverse one of these without the us
 | **Interview sheets are planned offline by a reasoning model; matching is by meaning:** a case (form or MedQA row) is only an overview; `gpt-5.5` turns it once into an interview sheet (split facts, stages, trust gates, key facts, about 12 phrasings each), validated (verbatim source quote, no diagnosis words) and stored. The Patient Engine scores each question against the phrasings with embeddings plus "not in case" anchors and passes the scores to the pure gate ([spike 001](../spikes/001-case-interview-planner/README.md)) | One question per fact was fragile (42% on held-out phrasings); planned sheet + embeddings + anchors reached 92% with no invented facts. No LLM in the turn loop; scoring takes about 180 ms and falls back to word overlap after 500 ms | A model deciding reveals live each turn (latency, drift, untestable); more hand-written triggers (doesn't scale); embeddings without anchors (answers out-of-case questions with the nearest wrong fact) |
 | **Personalities are trait sets, compiled by plain code:** custom personalities are six 0–4 traits plus a speaking style, compiled into the same profile as the 7 handwritten built-ins; the teacher's free text never reaches the voice model ([plan 0012](plans/0012-custom-personalities.md)) | Teachers can make their own without prompt-injection or invented-fact risk; the engine and gate treat built-in and custom alike | Free-text persona prompts (unsafe, untestable); generating behaviour with an LLM (drift, cost) |
 | **Case × Personality × Avatar:** a case holds clinical content (facts, demographics, ICE, who speaks); 7 reusable personalities hold behaviour (tone, verbosity, starting trust and mood, `surfaceFirst` disclosure); avatars hold look and voice and must fit the case's sex and age (±15 years, or the mother's for infants). The student picks personality and avatar on the door note ([plan 0009](plans/0009-case-personality-avatar.md)) | Any case can show "two patients with the same disease feel different"; the gate keeps facts identical across personalities (tested) | Personas embedded per case; attaching cases to avatars (inverts the case-first flow and ignores that age and sex are medical facts) |
-| Hand-written cases live in `data/cases/*.json` as seed data. The Case Engine loads them into the database, and the app reads cases only from the database. | Demo patients are reviewed and versioned like code; tests and evals load the JSON directly without a database; demo patients survive an empty database | Cases only in the database; reading JSON and database side by side at runtime |
+| Seed cases live in `data/cases/planned/*.json` (one planned sheet per avatar, 7 in all). At startup the Case Engine inserts any missing seed into the database; the app then reads cases only from the database. A deleted seed stays deleted (soft delete) | Demo patients are reviewed and versioned like code and survive an empty database | Cases only in the database; reading JSON and database side by side at runtime |
+| **Postgres through TypeORM** (`@nestjs/typeorm`, hand-written migrations run at startup, `synchronize` off). Case sheets, custom personalities and finished interviews are stored as JSONB rows (`cases`, `personalities`, `interviews`). Without `DATABASE_URL` the repositories keep everything in memory (tests, quick runs) | Persistence for deployment (Railway: Postgres + API + web); JSONB because the gate and planner work on whole sheets; one Nest-native ORM the team knows | File storage (lost on redeploy, one machine); normalised case tables (no reader needs them); Drizzle or raw `pg` (the team chose TypeORM) |
+| **Cases and personalities are cached in memory, written through to Postgres** | A call start looks up the case and personality; a database round trip there would add latency on a judged path. Holds for one API instance | Reading Postgres on every lookup; a shared cache (Redis) for several instances |
 
 ### Open decisions
 | Topic | Status |
 |---|---|
-| Database (likely Postgres) | TBD |
-| ORM / query layer | TBD |
-| What gets persisted besides cases (session logs, feedback?) | TBD |
-| Seeding mechanism (on startup vs. a seed command) | TBD |
 | Case authoring: hybrid (hand-written seeds + schema-constrained LLM generation + validators + critic + teacher review) | Proposed in [case-engine](modules/case-engine.md), pending Burak |
 
 When one is decided, move it into the Decisions table and add any env vars (e.g. a connection URL) to `.env.example` and the env var list below.
@@ -68,7 +66,13 @@ When one is decided, move it into the Decisions table and add any env vars (e.g.
 | Angular screens / app shell | TBD | `apps/web/src/app/features/` | [frontend](modules/frontend.md) |
 | Evaluation + Inspector view | TBD | `data/evals/` | TBD |
 
-The Case Engine currently serves the ten MedQA drafts and the configured local fixture from `data/cases/`. The catalog and consultation use browser-safe patient summaries. The existing gate handles disclosure for all cases. User-authored drafts are written to local JSON files under `data/cases/created/` until the database is implemented.
+**Storage:** Postgres (`DATABASE_URL`, optional `DATABASE_SSL=true`) through TypeORM; `apps/api/src/database/` holds the module and migrations. Tables: `cases` (Case Engine), `personalities` (Patient Engine), `interviews` (Interviews module). The library is 7 seed cases, one per avatar, plus created cases. The catalog and consultation use browser-safe patient summaries; the gate handles disclosure for all cases.
+
+**Interviews:** `POST /api/realtime/calls/:id/finish` evaluates the call and stores an `InterviewRecord` (door note snapshot, personality, coverage, communication moments, notes, feedback with transcript). `GET /api/interviews` lists them newest first, `GET /api/interviews/:id` returns one, and `GET /api/interviews/transcripts.xlsx` / `:id/transcript.xlsx` export transcripts as Excel.
+
+**Local:** `docker-compose.yml` runs only Postgres (`make db`); the API and web app run with `make api` / `make web`.
+
+**Deployment (Railway):** one service plus Railway Postgres. The root `Dockerfile` builds the API and the Angular app; the API serves the build from `WEB_DIST` with an `index.html` fallback for app routes (`serve-web.ts`), so the browser talks to one origin. `railway.json` sets the Dockerfile builder and the `/api/health` check. Service variables: `OPENAI_API_KEY`, `DATABASE_URL` (reference to the Postgres service), plus any optional ones from `.env.example`.
 
 ## Data flow per turn
 1. The student speaks. GPT Realtime runs semantic VAD and transcribes the turn.

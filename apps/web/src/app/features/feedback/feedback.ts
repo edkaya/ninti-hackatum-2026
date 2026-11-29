@@ -1,8 +1,12 @@
+import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import type { InterviewRecord } from '@ninti/shared';
+import { catchError, map, of, startWith, switchMap } from 'rxjs';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { InterviewAttempt } from '../../core/attempt/interview-attempt';
+import { InterviewAttempt, type ReviewedAttempt } from '../../core/attempt/interview-attempt';
 import { coverageAreas, signalCopy, signalOrder } from '../../core/attempt/coverage-areas';
 import { avatarPortraitUrl } from '../../core/avatar/avatar-presets';
 
@@ -15,9 +19,28 @@ import { avatarPortraitUrl } from '../../core/avatar/avatar-presets';
 })
 export class Feedback {
   private readonly attempts = inject(InterviewAttempt);
-  protected readonly review = computed(() => {
+  private readonly http = inject(HttpClient);
+  /** `/feedback/:interviewId` shows a stored interview from the door note's history; `/feedback` the one just finished. */
+  private readonly stored = toSignal(inject(ActivatedRoute).paramMap.pipe(
+    map((params) => params.get('interviewId')),
+    switchMap((id) => id === null ? of({ status: 'none' as const }) : this.http.get<InterviewRecord>(`/api/interviews/${encodeURIComponent(id)}`).pipe(
+      map((record) => ({ status: 'ready' as const, attempt: fromRecord(record) })),
+      catchError(() => of({ status: 'error' as const })),
+      startWith({ status: 'loading' as const }),
+    )),
+  ), { initialValue: { status: 'none' as const } });
+  protected readonly loadState = computed(() => this.stored().status);
+  private readonly reviewed = computed((): ReviewedAttempt | null => {
+    const stored = this.stored();
+    if (stored.status === 'ready') return stored.attempt;
+    if (stored.status !== 'none') return null;
     const attempt = this.attempts.attempt();
     if (!attempt || attempt.startedAt === null || attempt.finishedAt === null) return null;
+    return { ...attempt, startedAt: attempt.startedAt, finishedAt: attempt.finishedAt };
+  });
+  protected readonly review = computed(() => {
+    const attempt = this.reviewed();
+    if (!attempt) return null;
 
     const seconds = Math.round(Math.max(0, attempt.finishedAt - attempt.startedAt) / 1000);
     return {
@@ -62,7 +85,7 @@ export class Feedback {
   protected readonly total = coverageAreas.length;
   /** Missed first: that is what the student can act on next time. */
   protected readonly factFilter = signal<'missed' | 'partial' | 'revealed' | 'all'>('missed');
-  private readonly facts = computed(() => this.attempts.attempt()?.feedback?.facts ?? []);
+  private readonly facts = computed(() => this.reviewed()?.feedback?.facts ?? []);
   protected readonly factFilters = computed(() => {
     const facts = this.facts();
     const count = (status: string) => facts.filter((fact) => fact.status === status).length;
@@ -85,4 +108,21 @@ export class Feedback {
   protected retryLink(caseId: string | null): string[] {
     return caseId === null ? ['/consultation'] : ['/consultation', caseId];
   }
+}
+
+function fromRecord(record: InterviewRecord): ReviewedAttempt {
+  return {
+    patient: record.patient,
+    caseId: record.caseId,
+    avatar: record.avatar,
+    personality: record.personality,
+    notes: record.notes,
+    coverage: record.coverage,
+    communication: record.communication,
+    moments: record.moments,
+    feedback: record.feedback,
+    interviewId: record.id,
+    startedAt: Date.parse(record.startedAt),
+    finishedAt: Date.parse(record.finishedAt),
+  };
 }

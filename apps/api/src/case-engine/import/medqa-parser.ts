@@ -37,17 +37,20 @@ function demographics(
   return { age: years, sex };
 }
 
+const sourceRow = (index: number) => draftProfiles[index].row;
+const medqaCaseId = (index: number) => `agentclinic-medqa-extended-${String(sourceRow(index)).padStart(3, '0')}`;
+
 export function parseMedqaCases(input: string): CaseSheet[] {
   const rows = input.trim().split(/\r?\n/);
   if (rows.length !== draftProfiles.length)
     throw new Error(`Expected ${draftProfiles.length} MedQA rows`);
 
   return rows.map((line, index) => {
-    const row = index + 1;
+    const profile = draftProfiles[index];
+    const row = sourceRow(index);
     try {
       const { OSCE_Examination: source } = record.parse(JSON.parse(line));
-      const profile = draftProfiles[index];
-      const id = `agentclinic-medqa-extended-${String(row).padStart(3, '0')}`;
+      const id = medqaCaseId(index);
       const facts: Fact[] = [
         {
           id: 'opening.complaint',
@@ -122,7 +125,7 @@ export function parseMedqaCases(input: string): CaseSheet[] {
 export function medqaPatientActors(input: string): Map<string, unknown> {
   return new Map(
     input.trim().split(/\r?\n/).map((line, index) => [
-      `agentclinic-medqa-extended-${String(index + 1).padStart(3, '0')}`,
+      medqaCaseId(index),
       (JSON.parse(line) as { OSCE_Examination: { Patient_Actor: unknown } }).OSCE_Examination.Patient_Actor,
     ]),
   );

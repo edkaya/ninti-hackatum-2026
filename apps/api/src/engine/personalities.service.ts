@@ -26,7 +26,7 @@ export class PersonalitiesService {
     return stored && compile(stored);
   }
 
-  create(request: CreatePersonalityRequest): PersonalitySummary {
+  async create(request: CreatePersonalityRequest): Promise<PersonalitySummary> {
     const stored: StoredPersonality = {
       id: `custom-${randomUUID()}`,
       label: request.label.trim(),
@@ -35,7 +35,7 @@ export class PersonalitiesService {
       speakingStyle: request.speakingStyle,
       createdAt: new Date().toISOString(),
     };
-    this.custom.save(stored);
+    await this.custom.save(stored);
     return toSummary(stored);
   }
 
@@ -43,10 +43,10 @@ export class PersonalitiesService {
     return { lines: personalityLines(compilePersonality({ id: 'preview', label: '', description: '' }, request.traits, request.speakingStyle)) };
   }
 
-  delete(id: string): void {
+  async delete(id: string): Promise<void> {
     if (isBuiltInPersonalityId(id)) throw new BadRequestException('Built-in personalities cannot be deleted.');
     if (!this.custom.get(id)) throw new NotFoundException('Personality not found.');
-    this.custom.delete(id);
+    await this.custom.delete(id);
   }
 }
 

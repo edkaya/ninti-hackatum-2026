@@ -8,6 +8,8 @@ type DraftFact = readonly [
 ];
 
 interface DraftProfile {
+  /** The line in the full AgentClinic dataset; the snapshot keeps only the rows we use, in this order. */
+  row: number;
   name: string;
   complaint: string;
   avatar: AvatarName;
@@ -19,9 +21,10 @@ interface DraftProfile {
 
 export const draftProfiles: readonly DraftProfile[] = [
   {
+    row: 1,
     name: 'Maya Reed',
     complaint: 'Double vision',
-    avatar: 'Nicole',
+    avatar: 'Victoria',
     system: 'neurology',
     opening: 'I’ve been seeing double.',
     facts: [
@@ -61,109 +64,7 @@ export const draftProfiles: readonly DraftProfile[] = [
     ],
   },
   {
-    name: 'Eva Cole',
-    complaint: 'Difficulty walking',
-    avatar: 'Nicole',
-    system: 'neurology',
-    opening: 'I’ve been having trouble walking lately.',
-    facts: [
-      [
-        'hpi',
-        'People have told me I look unsteady when I walk.',
-        [
-          'Are you unsteady?',
-          'Any balance problems?',
-          'Describe your walking.',
-        ],
-      ],
-      [
-        'pmh',
-        'I was diagnosed with Crohn’s disease about two years ago.',
-        [
-          'Any past illnesses?',
-          'Do you have Crohn’s?',
-          'What medical conditions do you have?',
-        ],
-      ],
-      [
-        'medication',
-        'I’ve been taking natalizumab for about a year.',
-        [
-          'What medication do you take?',
-          'Any regular medicines?',
-          'Are you taking natalizumab?',
-        ],
-      ],
-    ],
-  },
-  {
-    name: 'Leo Shaw',
-    complaint: 'Feeding difficulties',
-    avatar: 'Jane',
-    system: 'gastrointestinal',
-    mother: true,
-    opening: 'My son hasn’t been feeding as much as usual.',
-    facts: [
-      [
-        'hpi',
-        'He’s been less interested in feeding for the last few days.',
-        [
-          'How long has feeding been difficult?',
-          'When did it start?',
-          'How is he feeding?',
-        ],
-      ],
-      [
-        'hpi',
-        'I think he’s still been putting on weight.',
-        ['Any weight changes?', 'Has he gained weight?', 'How is he growing?'],
-      ],
-      [
-        'ros',
-        'He hasn’t been vomiting.',
-        ['Has he vomited?', 'Any vomiting?', 'Has he been throwing up?'],
-        false,
-      ],
-    ],
-  },
-  {
-    name: 'Mark Ellis',
-    complaint: 'Fatigue and abdominal pain',
-    avatar: 'Harold',
-    system: 'haematology',
-    opening: 'I’ve been tired and my belly has been hurting.',
-    facts: [
-      [
-        'hpi',
-        'My belly pain has been getting worse over the past four weeks.',
-        [
-          'When did the pain start?',
-          'How long has your belly hurt?',
-          'Has the abdominal pain worsened?',
-        ],
-      ],
-      [
-        'ros',
-        'I’ve been sweating a lot at night.',
-        ['Any night sweats?', 'Do you sweat at night?', 'Waking up sweaty?'],
-      ],
-      [
-        'hpi',
-        'I’ve lost about twelve pounds.',
-        [
-          'Any weight loss?',
-          'Has your weight changed?',
-          'Have you lost weight?',
-        ],
-      ],
-      [
-        'social',
-        'I’ve smoked a pack a day for about thirty years.',
-        ['Do you smoke?', 'How much tobacco?', 'Do you use cigarettes?'],
-      ],
-    ],
-  },
-  {
+    row: 5,
     name: 'Helen Ford',
     complaint: 'Fever and side pain',
     avatar: 'Angela',
@@ -201,6 +102,7 @@ export const draftProfiles: readonly DraftProfile[] = [
     ],
   },
   {
+    row: 6,
     name: 'Nora Bell',
     complaint: 'Knee pain',
     avatar: 'Jane',
@@ -237,82 +139,7 @@ export const draftProfiles: readonly DraftProfile[] = [
     ],
   },
   {
-    name: 'Sam Ward',
-    complaint: 'Fainting',
-    avatar: 'Harold',
-    system: 'cardiovascular',
-    opening: 'I passed out about an hour ago.',
-    facts: [
-      [
-        'hpi',
-        'It happened just after I went to pee. My wife found me on the bathroom floor.',
-        [
-          'What were you doing just before?',
-          'Were you in the bathroom?',
-          'Had you just urinated?',
-        ],
-      ],
-      [
-        'hpi',
-        'I came round after about thirty seconds and didn’t feel confused.',
-        [
-          'How long were you out?',
-          'When did you wake up?',
-          'Were you confused afterward?',
-        ],
-      ],
-      [
-        'medication',
-        'I don’t take any regular medicines.',
-        [
-          'Any regular medication?',
-          'Do you take tablets?',
-          'What medicines do you take?',
-        ],
-        false,
-      ],
-    ],
-  },
-  {
-    name: 'Iris Lane',
-    complaint: 'Newborn assessment',
-    avatar: 'Jane',
-    system: 'paediatrics',
-    mother: true,
-    opening: 'I’m here with my newborn daughter.',
-    facts: [
-      [
-        'pmh',
-        'She was born at full term and weighed about three kilos.',
-        [
-          'Was she born at term?',
-          'What was her birth weight?',
-          'Tell me about the delivery.',
-        ],
-      ],
-      [
-        'pmh',
-        'I didn’t have prenatal care during this pregnancy.',
-        [
-          'Did you have prenatal care?',
-          'Any antenatal appointments?',
-          'Did you have pregnancy checkups?',
-        ],
-        false,
-      ],
-      [
-        'pmh',
-        'I don’t have her vaccination records.',
-        [
-          'Do you have vaccination records?',
-          'Any immunization records?',
-          'Do you have her vaccine record?',
-        ],
-        false,
-      ],
-    ],
-  },
-  {
+    row: 9,
     name: 'Anna Moss',
     complaint: 'Breast lump',
     avatar: 'Nicole',
@@ -347,9 +174,10 @@ export const draftProfiles: readonly DraftProfile[] = [
     ],
   },
   {
+    row: 10,
     name: 'Ruby Kent',
     complaint: 'Lower abdominal tenderness after delivery',
-    avatar: 'Jane',
+    avatar: 'Lily',
     system: 'obstetrics',
     opening: 'My lower belly has been tender since I had my baby.',
     facts: [
@@ -381,5 +209,14 @@ export const draftProfiles: readonly DraftProfile[] = [
         ],
       ],
     ],
+  },
+  {
+    row: 131,
+    name: 'Daniel Price',
+    complaint: 'Trouble concentrating and tiredness',
+    avatar: 'Conor',
+    system: 'psychiatry',
+    opening: 'I can’t concentrate at work, and I’m tired all the time.',
+    facts: [],
   },
 ];

@@ -23,6 +23,7 @@ Text-LLM calls use the official `openai` SDK (no LangChain/LangGraph). Voice use
 | Task | Make | npm |
 |---|---|---|
 | Install | `make install` | `npm install` (repo root only) |
+| Local Postgres (Docker) | `make db` / `make down` | `docker compose up -d` / `docker compose down` |
 | Dev API (port 3000) | `make api` | `npm run dev:api` |
 | Dev web (port 4200) | `make web` | `npm run dev:web` |
 | Test (api + web, single run) | `make test` | `npm test` |
@@ -39,8 +40,8 @@ Env vars: copy `.env.example` to `.env`. All keys are **server only**; the brows
 
 ## Repo map
 ```
-apps/api/src/      realtime/ engine/ gate/ case-engine/ coach/ feedback/ events/ session-log/
-apps/web/src/app/  features/ (library, builder, door-note, interview, feedback), core/ (realtime, avatar, events)
+apps/api/src/      realtime/ engine/ gate/ case-engine/ feedback/ interviews/ database/
+apps/web/src/app/  features/ (library, personalities, history, door-note, interview, feedback), core/
 packages/shared/   contract types shared by api + web
 data/cases/        hand-written case sheets (JSON), seed data loaded into the database
 data/evals/        scripted test conversations
@@ -75,7 +76,7 @@ Properly layered, modular code that's easy to change, without enterprise extras.
 
 **Scope**
 - No auth, user accounts, role-based access, Swagger or API versioning. The challenge doesn't need them. Add one only if the team decides to, and record it in Decisions.
-- A database is expected, but the database and ORM aren't chosen yet (see Open decisions in `docs/architecture.md`). Don't pick one on your own.
+- Database: Postgres through TypeORM (Decisions in `docs/architecture.md`). Schema changes go in a new migration in `apps/api/src/database/migrations/`; `synchronize` stays off.
 - Backend layering: controller/gateway (transport) → service (logic) → repository (data access). Each table is owned by one module's repository; other modules go through that module's service. Details in the `nestjs` skill.
 - Don't build abstractions speculatively. Add a layer or interface when it earns its place, not "for later".
 - No coverage targets. Test logic that can be wrong: gate rules, prompt composer, verifier, contract validation.

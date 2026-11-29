@@ -6,19 +6,19 @@ Owns patient cases: their data model, authoring, generation, validation and stor
 
 ## Implemented
 
-The Case Engine validates the first ten pinned AgentClinic MedQA Extended records in `data/cases/` and combines them with authored, source-backed lay wording and question triggers to create draft `CaseSheet` values. The catalog at `/cases` opens the door note at `/consultation/:caseId`, followed by the live room at `/interview/:caseId`. The bare `/consultation` route uses the configured patient.
+The seed library is 7 planned interview sheets in `data/cases/planned/`, one per avatar (Victoria, Angela, Jane, Nicole, Lily, Conor, Harold): six AgentClinic MedQA Extended rows (1, 5, 6, 9, 10, 131, pinned in `agentclinic-medqa-extended.selected.jsonl` with their draft profiles) plus the Avelios fixture. The catalog at `/cases` opens the door note at `/consultation/:caseId`, followed by the live room at `/interview/:caseId`. The bare `/consultation` route uses the configured patient.
 
-The browser receives only `PatientSummary` projections from `/api/cases` and `/api/cases/:caseId/door-note`. The existing Patient Engine and gate own disclosure. The two pediatric cases are played by the patient's mother. The existing numeric door-note age is in years, with a fraction for the eight-month-old and zero for the newborn.
+The browser receives only `PatientSummary` projections from `/api/cases` and `/api/cases/:caseId/door-note`. The existing Patient Engine and gate own disclosure. The mother-as-speaker path still works for created cases, but no seed case uses it now.
 
-The store reads local seed files while the database decision is pending. Full-record debug access and publication are outside this starter.
+Cases are rows in the Postgres `cases` table (`case.entity.ts`: id, origin `seed`/`created`, the whole sheet as JSONB, soft delete). `CaseEngineRepository` loads them at startup, inserts missing seeds, serves reads from memory and writes through. Without `DATABASE_URL` it runs in memory only.
 
 ## Create a practice case
 
 Use **Create case** on `/cases` to open the form. Enter the patient details, public reason for visit, private diagnosis, avatar preset, and at least one symptom with a lay answer and matching questions. The API validates the request and saves a draft through `POST /api/cases`. Saved cases appear in the catalog and use the existing consultation gate.
 
-Each case card has a settings menu with **Delete case**. Deletion records a local marker, so the case disappears from the catalog and its consultation URL becomes unavailable. The original case data stays on disk.
+Each case card has a settings menu with **Delete case**. Deletion sets `deleted_at`, so the case disappears from the catalog and its consultation URL becomes unavailable; the row stays, and a deleted seed is not re-inserted.
 
-Created cases are stored in `data/cases/created/`, outside version control, and survive API restarts on the same filesystem. The creation response and subsequent browser reads return only a patient summary. The local authoring route has no login, consistent with the current prototype.
+Created cases are stored in Postgres and survive restarts and redeploys. The creation response and subsequent browser reads return only a patient summary. The local authoring route has no login, consistent with the current prototype.
 
 ## Decision summary
 **Hybrid: hand-written seed cases plus LLM generation inside a fixed schema, with deterministic validators, an LLM critic and teacher approval.** No database alone gives us usable patient scripts, and an unconstrained LLM invents and contradicts. Details in [Alternatives](#alternatives).
@@ -232,7 +232,6 @@ apps/api/src/case-engine/
 
 ## Open questions
 - `CaseSheet` contract details with Ege: trust scale, how stages advance, embedding model and when triggers are embedded (on publish, then cached).
-- Database and ORM (Open decisions in `docs/architecture.md`): JSON columns for `facts` and `persona`, or normalised tables?
 - Our own difficulty definition, for example: 1 = forthcoming persona, few `onlyIfAsked` facts; 3 = reserved or distrustful, several trust-gated facts.
 - Who reviews generated cases at the hackathon (the teacher role = us)? Is a medical student on the team available to check the seeds?
 - Language: English only for now; personas could later vary `languageProficiency` (PatientSim axis).
@@ -242,7 +241,7 @@ A case (MedQA row or the creation form) is only an overview. `planning/` turns i
 - `case-brief.ts` builds the input: door note, what the patient knows (the raw MedQA `Patient_Actor` section, or the case's facts) and the hidden diagnosis (only so it stays out of the patient's words). Exam findings and tests are never given.
 - `plan-interview.ts` makes one Responses API call (`OPENAI_TEXT_MODEL`, default `gpt-5.5`, reasoning medium, strict JSON schema in `interview-plan.ts`). About 30–75 s and 4k tokens per case.
 - `to-interview-sheet.ts` (pure) validates and maps it: each fact must quote its source verbatim and must not name the diagnosis, otherwise it is dropped; the source's opening fact is kept if none survives; a written patient view is kept. Stages → `lay`, phrasings → `triggers`, key → `checklist.critical`.
-- Seed cases: `npm run plan:cases -w @ninti/api` writes `data/cases/planned/`, which the service serves instead of the source facts. Created cases are planned before they are saved (`POST /api/cases` waits about 40 s; `PLAN_CREATED_CASES=false` skips it, and a failed plan keeps the form's sheet), because a background plan let a test interview start on the unplanned sheet. Results across the 11 seeds: 9–24 facts per case, every fact traceable.
+- Seed cases: `npm run plan:cases -w @ninti/api` writes `data/cases/planned/`, which the service serves instead of the source facts. Created cases are planned before they are saved (`POST /api/cases` waits about 40 s; `PLAN_CREATED_CASES=false` skips it, and a failed plan keeps the form's sheet), because a background plan let a test interview start on the unplanned sheet. Results across the seeds: 9–24 facts per case, every fact traceable (row 131 for Conor: 21).
 - **Safe normals:** for everyday topics the source doesn't cover and that can't mislead about the diagnosis or its look-alikes, the planner adds a normal answer as a fact marked `normal: true` ("I sleep fine"). Topics related to the diagnosis stay unsure.
 - **Review** (`review-sheet.ts`, Decisions API, one call): report only, run by hand with `npm run plan:cases -w @ninti/api -- --review`; planning no longer calls it. Dropping proved harmful: it removed real clues and harmless normals ("no allergies" in a reflux case), which made the patient sound evasive. `npm run plan:cases -w @ninti/api -- --review` reports; add `--apply` to write; `--no-review` plans without it.
 - **Diagnosis-word check** skips family history ("my father had lung cancer" is a clue, not a leak).

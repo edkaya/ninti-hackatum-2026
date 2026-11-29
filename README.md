@@ -10,9 +10,12 @@ The patient has a medical background story, a distinct personality and emotion i
 ```bash
 make install
 cp .env.example .env   # fill in OPENAI_API_KEY etc.
+make db                # Postgres in Docker; seed cases load on the API's first start
 make api               # backend,  http://localhost:3000
 make web               # frontend, http://localhost:4200 (second terminal)
 ```
+Deploy: Railway, one service from the root `Dockerfile` (API serving the web build) plus Postgres; see [architecture](docs/architecture.md).
+
 All commands: [AGENTS.md → Stack & commands](AGENTS.md#stack--commands). Requires Node 26 and npm 12.
 
 Open the web app to browse and manage cases. Open a case to read its door note, enter the interview room, and review your notes afterward. See [Frontend](docs/modules/frontend.md) for the routes and UI setup (Spartan + Tailwind).
@@ -22,7 +25,7 @@ Open the web app to browse and manage cases. Open a case to read its door note, 
 apps/api/          NestJS backend (realtime, patient engine, gate, case, coach, feedback)
 apps/web/          Angular frontend (interview UI, 3D avatar)
 packages/shared/   TypeScript contracts shared by api + web
-data/cases/        patient case sheets (JSON)
+data/cases/        seed case sheets (JSON, loaded into Postgres)
 data/evals/        scripted test conversations
 docs/              challenge, architecture (incl. decisions), modules, contracts, plans
 ```

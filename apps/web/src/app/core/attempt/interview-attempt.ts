@@ -2,7 +2,7 @@ import { Injectable, signal } from '@angular/core';
 import type { AvatarName, CoverageAreaId, CoverageState, CueEvent, InterviewFeedback, PatientSummary, PersonalitySummary, StudentSignal } from '@ninti/shared';
 import { noCoverage, noTally } from './coverage-areas';
 
-interface Attempt {
+export interface Attempt {
   patient: PatientSummary;
   caseId: string | null;
   avatar: AvatarName;
@@ -16,7 +16,16 @@ interface Attempt {
   startedAt: number | null;
   finishedAt: number | null;
   feedback?: InterviewFeedback | null;
+  /** The stored interview, once the server saved it (also the history id). */
+  interviewId?: string;
 }
+
+/** What the feedback page shows: the live attempt, or a stored interview from the history. */
+export type ReviewedAttempt = Pick<Attempt, 'patient' | 'caseId' | 'avatar' | 'notes' | 'coverage' | 'communication' | 'moments' | 'feedback' | 'interviewId'> & {
+  personality: { label: string };
+  startedAt: number;
+  finishedAt: number;
+};
 
 @Injectable({ providedIn: 'root' })
 export class InterviewAttempt {
@@ -50,8 +59,8 @@ export class InterviewAttempt {
     return completed;
   }
 
-  setFeedback(attempt: Attempt, feedback: InterviewFeedback | null): void {
-    if (this.current() === attempt) this.current.set({ ...attempt, feedback });
+  setFeedback(attempt: Attempt, feedback: InterviewFeedback | null, interviewId?: string): void {
+    if (this.current() === attempt) this.current.set({ ...attempt, feedback, interviewId });
   }
 
   abandon(): void {

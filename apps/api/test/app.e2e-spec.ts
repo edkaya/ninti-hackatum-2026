@@ -4,12 +4,9 @@ import type { INestApplication } from '@nestjs/common';
 import type { FunctionTool } from '@openai/agents-realtime';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import type { CaseSheet } from '@ninti/shared';
-import { CaseEngineRepository } from '../src/case-engine/case-engine.repository.js';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/configure-app.js';
 import { EngineService } from '../src/engine/engine.service.js';
-import { PersonalityRepository, type StoredPersonality } from '../src/engine/personality.repository.js';
 
 describe('Realtime calls API (e2e)', () => {
   let app: INestApplication<App>;
@@ -19,26 +16,7 @@ describe('Realtime calls API (e2e)', () => {
     // Never call OpenAI from tests: word-overlap matching, no background planning.
     process.env.GATE_MATCHING = 'words';
     process.env.PLAN_CREATED_CASES = 'false';
-    const localCases = new Map<string, CaseSheet>();
-    const deleted = new Set<string>();
-    const personalities = new Map<string, StoredPersonality>();
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-      .overrideProvider(CaseEngineRepository)
-      .useValue({
-        list: () => [...localCases.values()],
-        get: (id: string) => localCases.get(id),
-        save: (sheet: CaseSheet) => localCases.set(sheet.id, sheet),
-        isDeleted: (id: string) => deleted.has(id),
-        markDeleted: (id: string) => deleted.add(id),
-      })
-      .overrideProvider(PersonalityRepository)
-      .useValue({
-        list: () => [...personalities.values()],
-        get: (id: string) => personalities.get(id),
-        save: (personality: StoredPersonality) => personalities.set(personality.id, personality),
-        delete: (id: string) => personalities.delete(id),
-      })
-      .compile();
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = configureApp(moduleRef.createNestApplication());
     await app.init();
   });
@@ -53,11 +31,12 @@ describe('Realtime calls API (e2e)', () => {
     expect(JSON.stringify(response.body)).not.toMatch(/facts|pack a day|blood pressure/);
   });
 
-  it('serves ten safe case summaries and rejects unknown cases', async () => {
+  it('serves seven safe case summaries, one per avatar, and rejects unknown cases', async () => {
     const http = request(app.getHttpServer());
     await http.get('/api/cases').expect(200).expect(({ body }) => {
-      expect(body).toHaveLength(10);
-      expect(body[0]).toMatchObject({ caseId: 'agentclinic-medqa-extended-001', defaults: { avatar: 'Nicole' } });
+      expect(body).toHaveLength(7);
+      expect(new Set(body.map((entry: { defaults: { avatar: string } }) => entry.defaults.avatar)).size).toBe(7);
+      expect(body[0]).toMatchObject({ caseId: 'agentclinic-medqa-extended-001', defaults: { avatar: 'Victoria' } });
       expect(body[0]).not.toHaveProperty('facts');
       expect(body[0]).not.toHaveProperty('meta');
     });
@@ -100,7 +79,7 @@ describe('Realtime calls API (e2e)', () => {
     expect(JSON.parse(response as string).you_can_say).toEqual([input.history.presentingComplaint]);
     engine.end(sessionId);
     await http.get('/api/cases').expect(200).expect(({ body }) => {
-      expect(body).toHaveLength(11);
+      expect(body).toHaveLength(8);
       expect(body).toContainEqual(created.body);
     });
   });
@@ -112,12 +91,22 @@ describe('Realtime calls API (e2e)', () => {
     await http.delete(`/api/cases/${id}`).expect(204);
     await http.delete('/api/cases/missing').expect(404);
     await http.get('/api/cases').expect(200).expect(({ body }) => {
-      expect(body).toHaveLength(9);
+      expect(body).toHaveLength(6);
       expect(body).not.toContainEqual(expect.objectContaining({ caseId: id }));
     });
     await http.get(`/api/cases/${id}/door-note`).expect(404);
     const offerSdp = ['v=0', 's=-', 'm=audio 9 UDP/TLS/RTP/SAVPF 111'].join('\r\n');
     await http.post('/api/realtime/calls').send({ offerSdp, caseId: id }).expect(404);
+  });
+
+  it('serves an empty interview history and 404 for an unknown interview', async () => {
+    const http = request(app.getHttpServer());
+    await http.get('/api/interviews?caseId=avelios-fatigue').expect(200, []);
+    await http.get(`/api/interviews/${randomUUID()}`).expect(404);
+    await http.get('/api/interviews/not-a-uuid').expect(400);
+    await http.get('/api/interviews').expect(200, []);
+    await http.get('/api/interviews/transcripts.xlsx').expect(200).expect('Content-Type', /spreadsheetml/);
+    await http.get(`/api/interviews/${randomUUID()}/transcript.xlsx`).expect(404);
   });
 
   it('lists the personalities without behaviour internals', async () => {

@@ -1,11 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { BadRequestException, Injectable, Logger, NotFoundException, type OnModuleDestroy } from '@nestjs/common';
 import { RealtimeAgent, RealtimeSession, type TransportEvent } from '@openai/agents-realtime';
-import type { AvatarName, CallEvent, CoverageEvent, CueEvent, InterviewFeedback, MoodEvent, PersonalityId, RealtimeCallAnswer, TranscriptEvent } from '@ninti/shared';
+import type { AvatarName, CallEvent, CoverageAreaId, CoverageEvent, CoverageState, CueEvent, InterviewRecord, MoodEvent, PersonalityId, RealtimeCallAnswer, TranscriptEvent } from '@ninti/shared';
 import { BehaviorSubject, merge, type Observable, Subject } from 'rxjs';
+import { CaseEngineService } from '../case-engine/case-engine.service.js';
 import { AppConfig } from '../config/app-config.js';
 import { EngineService, type MoodChange, type PatientAgentConfig } from '../engine/engine.service.js';
 import { FeedbackService } from '../feedback/feedback.service.js';
+import { InterviewsService } from '../interviews/interviews.service.js';
+import { coverageStates, emptyTally } from '../engine/coverage/coverage.js';
 import { OpenAiCallsClient } from './clients/openai-calls.client.js';
 import { SidebandTransport } from './clients/sideband-transport.js';
 import { assertAudioOnlySdp, SdpPolicyError } from './sdp/sdp-policy.js';
@@ -20,6 +23,9 @@ interface ActiveCall {
   patient: PatientAgentConfig;
   moods: BehaviorSubject<MoodEvent>;
   transcripts: Subject<TranscriptEvent | CoverageEvent | CueEvent>;
+  startedAt: Date;
+  coverage: Record<CoverageAreaId, CoverageState>;
+  moments: CueEvent[];
 }
 
 const SIDEBAND_READY_TIMEOUT_MS = 10_000;
@@ -35,6 +41,8 @@ export class RealtimeService implements OnModuleDestroy {
     private readonly openaiCalls: OpenAiCallsClient,
     private readonly engine: EngineService,
     private readonly feedback: FeedbackService,
+    private readonly cases: CaseEngineService,
+    private readonly interviews: InterviewsService,
   ) {}
 
   async startCall(
@@ -58,8 +66,11 @@ export class RealtimeService implements OnModuleDestroy {
       const session = this.createSession(sessionId, patient, voice);
       this.engine.onMoodChange(sessionId, (change) => this.changeMood(sessionId, change));
       const moods = new BehaviorSubject<MoodEvent>({ type: 'mood', mood: this.engine.mood(sessionId) ?? 'neutral' });
-      this.calls.set(sessionId, { callId, session, patient, moods, transcripts: new Subject<TranscriptEvent | CoverageEvent | CueEvent>() });
-      this.engine.onCallEvent(sessionId, (event) => this.calls.get(sessionId)?.transcripts.next(event));
+      this.calls.set(sessionId, {
+        callId, session, patient, moods, transcripts: new Subject<TranscriptEvent | CoverageEvent | CueEvent>(),
+        startedAt: new Date(), coverage: coverageStates({}), moments: [],
+      });
+      this.engine.onCallEvent(sessionId, (event) => this.onCallEvent(sessionId, event));
       await this.attachSideband(session, callId, patient.instructions);
       this.logger.log(
         `Call ${callId} ready (session ${sessionId}, ${encounter.caseId ?? this.config.patient.caseId}, ${patient.personalityId}, ${patient.avatar})`,
@@ -87,13 +98,44 @@ export class RealtimeService implements OnModuleDestroy {
     return merge(call.moods.asObservable(), call.transcripts.asObservable());
   }
 
-  async finishCall(sessionId: string, notes: string): Promise<InterviewFeedback> {
-    this.activeCall(sessionId);
+  /** Ends the call, evaluates it and stores the interview for the case's history. */
+  async finishCall(sessionId: string, notes: string): Promise<InterviewRecord> {
+    const call = this.activeCall(sessionId);
     const evidence = this.engine.feedbackEvidence(sessionId);
     if (!evidence) throw new NotFoundException('Interview evidence is unavailable.');
+    const finishedAt = new Date();
     const closing = this.endCall(sessionId);
-    const [report] = await Promise.all([this.feedback.evaluate(evidence, notes), closing]);
-    return report;
+    const [feedback] = await Promise.all([this.feedback.evaluate(evidence, notes), closing]);
+    const { patient } = call;
+    const record: InterviewRecord = {
+      id: sessionId,
+      caseId: patient.caseId,
+      patient: this.cases.summary(patient.caseId),
+      avatar: patient.avatar,
+      personality: { id: patient.personalityId, label: patient.personalityLabel },
+      startedAt: call.startedAt.toISOString(),
+      finishedAt: finishedAt.toISOString(),
+      notes,
+      coverage: call.coverage,
+      communication: call.moments.at(-1)?.tally ?? emptyTally(),
+      moments: call.moments,
+      feedback,
+    };
+    try {
+      await this.interviews.save(record);
+    } catch (error) {
+      // The student still gets the feedback; only the history entry is lost.
+      this.logger.error(`Saving interview ${sessionId} failed: ${String(error)}`);
+    }
+    return record;
+  }
+
+  private onCallEvent(sessionId: string, event: TranscriptEvent | CoverageEvent | CueEvent): void {
+    const call = this.calls.get(sessionId);
+    if (!call) return;
+    if (event.type === 'coverage') call.coverage = event.areas;
+    if (event.type === 'cue') call.moments.push(event);
+    call.transcripts.next(event);
   }
 
   async endCall(sessionId: string): Promise<void> {

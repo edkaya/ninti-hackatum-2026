@@ -2,23 +2,20 @@ import { CaseEngineRepository } from './case-engine.repository.js';
 import { CaseEngineService } from './case-engine.service.js';
 
 describe('CaseEngineService', () => {
-  const repository = new CaseEngineRepository();
-  const cases = new CaseEngineService(repository);
-  beforeEach(() => {
-    vi.spyOn(repository, 'list').mockReturnValue([]);
-    vi.spyOn(repository, 'isDeleted').mockReturnValue(false);
+  // No DataSource: the repository keeps the seeded library in memory.
+  let repository: CaseEngineRepository;
+  let cases: CaseEngineService;
+  beforeEach(async () => {
+    repository = new CaseEngineRepository();
+    await repository.onModuleInit();
+    cases = new CaseEngineService(repository);
   });
   afterEach(() => vi.restoreAllMocks());
 
-  it('lists ten draft patients in source order with no clinical facts or diagnoses', () => {
+  it('seeds seven planned patients, each with its own avatar and no clinical facts in the summary', () => {
     const summaries = cases.listSummaries();
-    expect(summaries.map((entry) => entry.caseId)).toEqual(
-      Array.from(
-        { length: 10 },
-        (_, index) =>
-          `agentclinic-medqa-extended-${String(index + 1).padStart(3, '0')}`,
-      ),
-    );
+    expect(summaries).toHaveLength(7);
+    expect(new Set(summaries.map((entry) => entry.defaults.avatar)).size).toBe(7);
     for (const summary of summaries) {
       const caseSheet = cases.getCase(summary.caseId);
       expect(caseSheet.facts.length).toBeGreaterThan(1);
@@ -29,16 +26,16 @@ describe('CaseEngineService', () => {
     }
   });
 
-  it('preserves the infant patient and the caregiver role', () => {
-    expect(cases.summary('agentclinic-medqa-extended-003')).toMatchObject({
-      doorNote: { age: 8 / 12, sex: 'male' },
-      defaults: { avatar: 'Jane' },
-      speaker: 'mother',
-    });
+  it('hides a deleted case and lists created cases after the seeds', async () => {
+    await cases.delete('agentclinic-medqa-extended-001');
+    expect(() => cases.getCase('agentclinic-medqa-extended-001')).toThrow('Case not found.');
+    const created = await cases.create({ name: 'Example Patient', age: 59, sex: 'female', reasonForVisit: 'Cough', diagnosis: 'Private diagnosis', avatar: 'Angela', history: { presentingComplaint: 'It’s worse at night.' } });
+    expect(cases.listSummaries().map((entry) => entry.caseId).at(-1)).toBe(created.caseId);
+    expect(cases.listSummaries()).toHaveLength(7);
   });
 
   it('creates a case with private diagnosis and gate facts', async () => {
-    const save = vi.spyOn(repository, 'save').mockImplementation(() => {});
+    const save = vi.spyOn(repository, 'save').mockResolvedValue();
     const summary = await cases.create({
       name: 'Example Patient',
       age: 59,

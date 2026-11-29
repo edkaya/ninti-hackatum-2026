@@ -10,7 +10,7 @@ import { caseBrief } from '../src/case-engine/planning/case-brief.js';
 
 const cases = new URL('../../../data/cases/', import.meta.url);
 const planned = new URL('planned/', cases);
-const medqa = readFileSync(new URL('agentclinic-medqa-extended.first-ten.jsonl', cases), 'utf8');
+const medqa = readFileSync(new URL('agentclinic-medqa-extended.selected.jsonl', cases), 'utf8');
 const actors = medqaPatientActors(medqa);
 const sources: CaseSheet[] = [
   JSON.parse(readFileSync(new URL('avelios-fatigue.json', cases), 'utf8')) as CaseSheet,

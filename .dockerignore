@@ -1,0 +1,10 @@
+**/node_modules
+**/dist
+**/.angular
+**/*.tsbuildinfo
+.env
+.env.*
+.git
+spikes
+data/cases/created
+data/personalities/created

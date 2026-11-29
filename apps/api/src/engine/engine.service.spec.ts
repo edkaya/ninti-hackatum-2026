@@ -11,22 +11,12 @@ import { EngineService } from './engine.service.js';
 import { PersonalitiesService } from './personalities.service.js';
 import { FactMatcher } from './matching/fact-matcher.js';
 import { FactRouter } from './matching/fact-router.js';
-import { PersonalityRepository, type StoredPersonality } from './personality.repository.js';
+import { PersonalityRepository } from './personality.repository.js';
 
 // Gate mechanics are tested on the hand-written fixture, not on its planned sheet (model output that can be re-planned).
 const fixture = JSON.parse(
   readFileSync(resolve(import.meta.dirname, '../../../../data/cases/avelios-fatigue.json'), 'utf8'),
 ) as CaseSheet;
-
-function memoryPersonalities() {
-  const stored = new Map<string, StoredPersonality>();
-  return {
-    list: () => [...stored.values()],
-    get: (id: string) => stored.get(id),
-    save: (personality: StoredPersonality) => stored.set(personality.id, personality),
-    delete: (id: string) => stored.delete(id),
-  };
-}
 
 async function startPatient() {
   const moduleRef = await Test.createTestingModule({
@@ -34,14 +24,15 @@ async function startPatient() {
       EngineService,
       GateService,
       CaseEngineService,
-      { provide: CaseEngineRepository, useValue: { get: () => undefined, isDeleted: () => false } },
+      CaseEngineRepository,
       { provide: AppConfig, useValue: { patient: { caseId: 'avelios-fatigue' } } },
       PersonalitiesService,
       FactMatcher,
       FactRouter,
-      { provide: PersonalityRepository, useValue: memoryPersonalities() },
+      PersonalityRepository,
     ],
   }).compile();
+  await moduleRef.init();
   const cases = moduleRef.get(CaseEngineService);
   const getCase = cases.getCase.bind(cases);
   vi.spyOn(cases, 'getCase').mockImplementation((id) => (id === 'avelios-fatigue' ? fixture : getCase(id)));
@@ -113,7 +104,7 @@ describe('EngineService (engine + gate, fixture case)', () => {
   it('recalls only the selected imported case’s facts', async () => {
     const { engine } = await startPatient();
     const patient = engine.start('imported', { caseId: 'agentclinic-medqa-extended-001' });
-    expect(patient.avatar).toBe('Nicole');
+    expect(patient.avatar).toBe('Victoria');
     expect(patient.instructions).not.toContain('seeing double');
     const recall = patient.tools.find((tool) => tool.name === 'recall') as unknown as FunctionTool;
     const question = 'What brings you in today?';
@@ -123,8 +114,6 @@ describe('EngineService (engine + gate, fixture case)', () => {
     );
     expect(envelope.you_can_say.join(' ')).toMatch(/double/);
     expect(JSON.stringify(envelope)).not.toContain('Myasthenia');
-    const infant = engine.start('infant', { caseId: 'agentclinic-medqa-extended-008' });
-    expect(infant.instructions).toContain('the mother of Iris Lane');
   });
 
   it('reveals identical facts whichever personality plays the case', async () => {
@@ -147,7 +136,7 @@ describe('EngineService (engine + gate, fixture case)', () => {
 
   it('plays a teacher-made personality with its own behaviour and trust, and the same facts', async () => {
     const { engine, personalities } = await startPatient();
-    const frank = personalities.create({
+    const frank = await personalities.create({
       label: 'Frank',
       traits: { anxiety: 0, talkativeness: 0, openness: 1, trustAtStart: 0, healthLiteracy: 1, humour: 3 },
       speakingStyle: 'gruff',

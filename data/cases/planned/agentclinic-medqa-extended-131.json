@@ -1,0 +1,637 @@
+{
+  "id": "agentclinic-medqa-extended-131",
+  "version": 2,
+  "status": "draft",
+  "source": {
+    "kind": "imported",
+    "author": "AgentClinic",
+    "attribution": [
+      "https://github.com/SamuelSchmidgall/AgentClinic/blob/b6fbe22300e99a267a7ac94eaa465ab552eef741/agentclinic_medqa_extended.jsonl#L131"
+    ]
+  },
+  "meta": {
+    "title": "Trouble concentrating and tiredness",
+    "learnerLevel": "clinical",
+    "difficulty": 1,
+    "system": "psychiatry",
+    "diagnosis": "Major depressive disorder",
+    "differentials": [],
+    "learningObjectives": [
+      "Assess and diagnose the patient presenting with changes in mood, energy, and interest in activities."
+    ],
+    "notes": "Interview sheet planned by gpt-5.5."
+  },
+  "doorNote": {
+    "age": 34,
+    "sex": "male",
+    "name": "Daniel Price",
+    "setting": "History-taking consultation",
+    "reasonForVisit": "Trouble concentrating and tiredness"
+  },
+  "patient": {
+    "ice": {
+      "ideas": "not sure what it is",
+      "concerns": "losing your job because you are not performing well",
+      "expectations": "to understand why you cannot concentrate and feel so tired"
+    }
+  },
+  "defaults": {
+    "personalityId": "neutral",
+    "avatar": "Conor"
+  },
+  "facts": [
+    {
+      "id": "opening.trouble-concentrating-tiredness",
+      "category": "opening",
+      "subcategory": "main reason for visit",
+      "clinical": "Trouble concentrating and tiredness",
+      "lay": [
+        "I've been having trouble concentrating, and I feel tired."
+      ],
+      "disclosure": "opening",
+      "present": true,
+      "triggers": [
+        "What brings you in today?",
+        "How can I help you today?",
+        "What made you decide to come in?",
+        "Tell me what has been going on.",
+        "What is the main problem you wanted to discuss?",
+        "What have you been struggling with lately?",
+        "What symptoms are bothering you most?",
+        "Why did you book this appointment?",
+        "Can you start by telling me your main concern?",
+        "What would you like help with today?",
+        "What is troubling you at the moment?",
+        "Could you describe what has changed for you recently?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.difficulty-concentrating",
+      "category": "hpi",
+      "subcategory": "concentration",
+      "clinical": "difficulty concentrating at work",
+      "lay": [
+        "I find it hard to focus.",
+        "It's especially a problem at work."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Can you tell me more about the trouble concentrating?",
+        "What do you mean by difficulty focusing?",
+        "Are you finding it hard to pay attention?",
+        "How has your concentration been?",
+        "Do you get distracted more easily than usual?",
+        "Is it difficult to complete tasks?",
+        "Where do you notice the concentration problem most?",
+        "Is your focus affected at home, at work, or both?",
+        "Have you been able to concentrate on your work?",
+        "Are you having trouble keeping your mind on things?",
+        "Does your mind wander when you are trying to do something?",
+        "How is your attention during the day?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.symptom-duration-two-months",
+      "category": "hpi",
+      "subcategory": "duration",
+      "clinical": "a 2-month history",
+      "lay": [
+        "It's been going on for about two months."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "How long has this been happening?",
+        "When did these problems start?",
+        "How far back do the symptoms go?",
+        "Has this been days, weeks, or months?",
+        "When did you first notice the tiredness and poor focus?",
+        "Can you remember when it began?",
+        "Has this been a recent change?",
+        "For what length of time have you felt this way?",
+        "Did it start suddenly or has it been building over time?",
+        "How many weeks have you been struggling with this?",
+        "When did your concentration first become a problem?",
+        "How long have you been feeling unusually tired?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.work-performance-concern",
+      "category": "hpi",
+      "subcategory": "impact at work",
+      "clinical": "fearing job loss due to poor performance",
+      "lay": [
+        "I'm worried my work is suffering.",
+        "I'm scared I could lose my job because I'm not performing well."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "triggers": [
+        "How is this affecting your job?",
+        "Has this changed your performance at work?",
+        "Are you worried about consequences at work?",
+        "Have there been any problems with your employer?",
+        "Is your work output different from usual?",
+        "Do you feel at risk of losing your job?",
+        "Has anyone at work commented on your performance?",
+        "What impact has this had professionally?",
+        "Are you making mistakes or falling behind at work?",
+        "Has your concentration affected your employment?",
+        "What are you most worried about with work?",
+        "Do these symptoms interfere with your daily responsibilities?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "hpi.constant-tiredness",
+      "category": "hpi",
+      "subcategory": "tiredness",
+      "clinical": "feeling constantly tired",
+      "lay": [
+        "I feel tired all the time."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Tell me about the tiredness.",
+        "Do you feel tired during the day?",
+        "How much energy do you have?",
+        "Are you fatigued most of the time?",
+        "Is the tiredness constant or does it come and go?",
+        "Do you feel drained?",
+        "How are your energy levels compared with usual?",
+        "Are you waking up refreshed or still tired?",
+        "Does the tiredness last through the day?",
+        "Have you been feeling unusually worn out?",
+        "Would you say your energy has dropped?",
+        "How severe is the fatigue?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.early-waking",
+      "category": "hpi",
+      "subcategory": "sleep pattern",
+      "clinical": "despite getting up early and being unable to fall back to sleep",
+      "lay": [
+        "I wake up early.",
+        "Once I'm awake, I can't get back to sleep."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "How have you been sleeping?",
+        "Have your sleep patterns changed?",
+        "Do you wake up earlier than you want to?",
+        "What time of night or morning is the sleep problem?",
+        "Can you get back to sleep after waking?",
+        "Are you having insomnia?",
+        "Do you have trouble staying asleep?",
+        "Do you wake in the early morning?",
+        "Once you wake up, what happens?",
+        "Is your sleep broken?",
+        "Are you sleeping less than usual?",
+        "Does poor sleep contribute to feeling tired?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.decreased-appetite",
+      "category": "hpi",
+      "subcategory": "appetite",
+      "clinical": "noticed a decreased appetite",
+      "lay": [
+        "My appetite is down.",
+        "My spouse has noticed it too."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "How has your appetite been?",
+        "Are you eating normally?",
+        "Have you felt less hungry?",
+        "Any change in how much you eat?",
+        "Have meals been harder to finish?",
+        "Has anyone noticed a change in your eating?",
+        "Do you have much of an appetite lately?",
+        "Are you skipping food because you do not feel hungry?",
+        "Compared with usual, are you eating more or less?",
+        "Has your interest in food changed?",
+        "Do you feel like eating during the day?",
+        "Has your spouse noticed anything about your appetite?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.slowed-speech-observed",
+      "category": "hpi",
+      "subcategory": "slowed speech",
+      "clinical": "The patient's spouse has observed him speaking more slowly than usual",
+      "lay": [
+        "My spouse says I'm talking more slowly than I used to."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "triggers": [
+        "Has anyone said you seem slowed down?",
+        "Have people noticed changes in how you speak?",
+        "Is your speech slower than usual?",
+        "Has your spouse noticed anything different about you?",
+        "Do you feel like you are moving or talking more slowly?",
+        "Have others commented that you are not yourself?",
+        "Any change in the pace of your talking?",
+        "Have you been speaking less quickly than normal?",
+        "Do conversations feel slower for you?",
+        "Has anyone close to you pointed out changes in your behavior?",
+        "Have there been any changes other people can see?",
+        "Has your partner mentioned that you seem slower?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "hpi.loss-of-interest-dance",
+      "category": "hpi",
+      "subcategory": "loss of interest",
+      "clinical": "lost interest in previously enjoyed activities such as dance classes",
+      "lay": [
+        "I don't really feel interested in things I used to enjoy.",
+        "For example, I used to enjoy dance classes, but I've lost interest in them."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Are you still enjoying your usual activities?",
+        "Have you lost interest in hobbies?",
+        "Do things that used to be fun still feel enjoyable?",
+        "What do you do for enjoyment now?",
+        "Have you stopped doing anything you used to like?",
+        "Any change in your motivation for activities?",
+        "Do you still go to dance classes?",
+        "Have your interests changed recently?",
+        "Are you avoiding social or recreational activities?",
+        "Do you feel less pleasure in things?",
+        "What activities have you given up lately?",
+        "Is there anything you used to enjoy that you no longer want to do?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "social.married",
+      "category": "social",
+      "subcategory": "relationship status",
+      "clinical": "Married.",
+      "lay": [
+        "I'm married."
+      ],
+      "disclosure": "onTopic",
+      "present": true,
+      "triggers": [
+        "Do you have a partner?",
+        "Are you married?",
+        "Who do you live with or rely on?",
+        "Can you tell me about your relationship status?",
+        "Is there someone close to you at home?",
+        "Do you have a spouse?",
+        "Who is your main support?",
+        "Are you in a long-term relationship?",
+        "Is your partner involved in what has been going on?",
+        "Who has noticed these changes in you?",
+        "Do you have anyone at home supporting you?",
+        "Can I ask about your home situation?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "social.veteran",
+      "category": "social",
+      "subcategory": "military background",
+      "clinical": "He is a veteran",
+      "lay": [
+        "I'm a veteran."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "triggers": [
+        "Have you served in the military?",
+        "Can you tell me about your occupational background?",
+        "Were you ever in the armed forces?",
+        "Do you have any military service history?",
+        "Have you been a service member?",
+        "What kind of work have you done in the past?",
+        "Is there anything in your background that feels relevant?",
+        "Have you ever been deployed through the military?",
+        "Are you ex-military?",
+        "Did you serve before your current job?",
+        "Can I ask about any service history?",
+        "Have you had any veteran status or military involvement?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "social.deployment-afghanistan-two-years-ago",
+      "category": "social",
+      "subcategory": "deployment history",
+      "clinical": "returned from a deployment to Afghanistan 2 years ago",
+      "lay": [
+        "I was deployed to Afghanistan.",
+        "I got back about two years ago."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "triggers": [
+        "Were you deployed anywhere?",
+        "Where were you deployed?",
+        "When did you return from deployment?",
+        "Have you been overseas with the military?",
+        "Did you serve in Afghanistan?",
+        "How long ago did you come back from deployment?",
+        "Can you tell me about any recent deployments?",
+        "Was your military service abroad?",
+        "Where did your service take you?",
+        "Have you returned from a conflict area?",
+        "When was your last deployment?",
+        "Did anything major happen in your life a couple of years ago?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "ros.fever-denied",
+      "category": "ros",
+      "subcategory": "fever",
+      "clinical": "Denies recent fever",
+      "lay": [
+        "No, I haven't had a recent fever."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Have you had any fever recently?",
+        "Any high temperatures?",
+        "Have you felt feverish?",
+        "Have you had chills or sweats with a fever?",
+        "Have you been unwell with a temperature?",
+        "Any recent infection symptoms like fever?",
+        "Have you checked your temperature lately?",
+        "Have you been hot and shivery?",
+        "Any episodes of feeling febrile?",
+        "Have you had a recent illness with fever?",
+        "Do you think you have had a temperature?",
+        "Any signs of being physically sick, such as fever?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "ros.weight-loss-denied",
+      "category": "ros",
+      "subcategory": "weight loss",
+      "clinical": "Denies recent fever, weight loss",
+      "lay": [
+        "No, I haven't lost weight recently."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Have you lost any weight recently?",
+        "Has your weight changed?",
+        "Are your clothes fitting more loosely?",
+        "Any unintentional weight loss?",
+        "Have you noticed weight dropping?",
+        "Has anyone commented that you look thinner?",
+        "Have you weighed yourself recently?",
+        "Despite eating less, has your weight gone down?",
+        "Any unexplained change in weight?",
+        "Have you had recent weight loss without trying?",
+        "Is your weight stable?",
+        "Have you been losing weight over these two months?"
+      ],
+      "checklist": {
+        "weight": 3,
+        "critical": true
+      }
+    },
+    {
+      "id": "ros.no-extra-stressors",
+      "category": "ros",
+      "subcategory": "stress outside work performance",
+      "clinical": "Denies recent fever, weight loss, or increases in stress outside of concern for work performance.",
+      "lay": [
+        "No, there hasn't been more stress apart from worrying about my work performance."
+      ],
+      "disclosure": "onTopic",
+      "present": false,
+      "triggers": [
+        "Have there been any new stresses in your life?",
+        "Anything else stressful happening recently?",
+        "Apart from work performance, has stress increased?",
+        "Have there been changes at home causing stress?",
+        "Any recent major life events?",
+        "Are there other pressures contributing to this?",
+        "Has something happened recently to trigger these symptoms?",
+        "Do you feel under more stress than usual?",
+        "Besides job worries, is anything weighing on you?",
+        "Have there been any new personal problems?",
+        "Any outside stressors I should know about?",
+        "Is work the only area causing worry right now?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.allergies",
+      "category": "allergy",
+      "subcategory": "allergies",
+      "clinical": "Not in the case; safe normal answer about allergies.",
+      "lay": [
+        "I don't have any allergies that I know of."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Do you have any allergies?",
+        "Are you allergic to any medicines?",
+        "Any food allergies?",
+        "Do you have latex allergies?",
+        "Have you ever had an allergic reaction?",
+        "Any allergies I should record?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.bowel-habit",
+      "category": "ros",
+      "subcategory": "bowel habit",
+      "clinical": "Not in the case; safe normal answer about bowel habit.",
+      "lay": [
+        "My bowels are normal for me."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "How are your bowels?",
+        "Any diarrhea or constipation?",
+        "Have your bowel habits changed?",
+        "Any problems opening your bowels?",
+        "Are you going to the toilet normally for bowel movements?",
+        "Any abdominal or bowel concerns?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.urination",
+      "category": "ros",
+      "subcategory": "urination",
+      "clinical": "Not in the case; safe normal answer about urination.",
+      "lay": [
+        "I'm passing urine normally."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Any problems passing urine?",
+        "Are you peeing normally?",
+        "Any pain when you urinate?",
+        "Are you going more often than usual?",
+        "Any change in your waterworks?",
+        "Have you noticed blood in your urine?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.pain",
+      "category": "ros",
+      "subcategory": "pain",
+      "clinical": "Not in the case; safe normal answer about pain.",
+      "lay": [
+        "I don't have any pain."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Do you have any pain anywhere?",
+        "Any aches or pains?",
+        "Are you experiencing discomfort?",
+        "Is anything hurting?",
+        "Do you have headaches or body pain?",
+        "Any pain symptoms with this?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.breathing",
+      "category": "ros",
+      "subcategory": "breathing",
+      "clinical": "Not in the case; safe normal answer about breathing.",
+      "lay": [
+        "My breathing is fine."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Any shortness of breath?",
+        "How is your breathing?",
+        "Do you get breathless?",
+        "Any cough or breathing problems?",
+        "Are you wheezy?",
+        "Any chest tightness or trouble breathing?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    },
+    {
+      "id": "normal.skin",
+      "category": "ros",
+      "subcategory": "skin",
+      "clinical": "Not in the case; safe normal answer about skin.",
+      "lay": [
+        "I haven't noticed any skin problems."
+      ],
+      "disclosure": "onlyIfAsked",
+      "present": true,
+      "normal": true,
+      "triggers": [
+        "Any rashes?",
+        "Have you noticed any skin changes?",
+        "Any itching?",
+        "Any new lumps or skin marks?",
+        "Any problems with your skin?",
+        "Have you had a rash recently?"
+      ],
+      "checklist": {
+        "weight": 1,
+        "critical": false
+      }
+    }
+  ],
+  "fallbacks": {
+    "medicalNotInCase": "unsure",
+    "personalNotInCase": "improviseConsistent"
+  },
+  "communication": {
+    "iceToElicit": [],
+    "mustAskPatientQuestions": []
+  }
+}

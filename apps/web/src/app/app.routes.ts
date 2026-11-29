@@ -1,6 +1,7 @@
 import type { Routes } from '@angular/router';
 
 const doorNote = () => import('./features/door-note/door-note').then((module) => module.DoorNote);
+const feedback = () => import('./features/feedback/feedback').then((module) => module.Feedback);
 const interview = () => import('./features/interview/interview').then((module) => module.Interview);
 
 export const routes: Routes = [
@@ -22,16 +23,18 @@ export const routes: Routes = [
     data: { crumb: 'Personalities' },
     loadComponent: () => import('./features/personalities/personality-library').then((module) => module.PersonalityLibrary),
   },
+  {
+    path: 'history',
+    title: 'History · Ninti',
+    data: { crumb: 'History' },
+    loadComponent: () => import('./features/history/history').then((module) => module.History),
+  },
   { path: 'consultation/:caseId', title: 'Door note · Ninti', data: { phase: 0 }, loadComponent: doorNote },
   { path: 'consultation', title: 'Door note · Ninti', data: { phase: 0 }, loadComponent: doorNote },
   { path: 'door-note', pathMatch: 'full', redirectTo: 'consultation' },
   { path: 'interview/:caseId', title: 'Interview · Ninti', data: { phase: 1 }, loadComponent: interview },
   { path: 'interview', title: 'Interview · Ninti', data: { phase: 1 }, loadComponent: interview },
-  {
-    path: 'feedback',
-    title: 'Feedback · Ninti',
-    data: { phase: 2 },
-    loadComponent: () => import('./features/feedback/feedback').then((module) => module.Feedback),
-  },
+  { path: 'feedback', title: 'Feedback · Ninti', data: { phase: 2 }, loadComponent: feedback },
+  { path: 'feedback/:interviewId', title: 'Past interview · Ninti', data: { crumb: 'Past interview' }, loadComponent: feedback },
   { path: '**', redirectTo: 'cases' },
 ];

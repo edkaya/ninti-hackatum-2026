@@ -13,6 +13,11 @@
       <ng-icon name="lucideUsers" aria-hidden="true" />
       <span [class.sr-only]="rail">Personalities</span>
     </a>
+    <a class="nav-item" routerLink="/history" routerLinkActive="active"
+       ariaCurrentWhenActive="page" [attr.title]="rail ? 'History' : null" (click)="drawerOpen.set(false)">
+      <ng-icon name="lucideHistory" aria-hidden="true" />
+      <span [class.sr-only]="rail">History</span>
+    </a>
   </nav>
   @let current = phase();
   @if (current !== undefined) {

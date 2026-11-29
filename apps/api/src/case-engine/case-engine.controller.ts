@@ -27,8 +27,8 @@ export class CaseEngineController {
 
   @Delete(':caseId')
   @HttpCode(204)
-  delete(@Param('caseId') caseId: string): void {
-    this.cases.delete(caseId);
+  delete(@Param('caseId') caseId: string): Promise<void> {
+    return this.cases.delete(caseId);
   }
 
   /** Teacher view behind "Reveal the case": the planned facts, never the diagnosis. Not used by the interview flow. */

@@ -95,7 +95,7 @@ export class Interview {
     this.finishing = true;
     const attempt = this.attempts.finish({ coverage: this.call.coverage(), communication: this.call.tally(), moments: this.call.cues() });
     if (attempt) {
-      void this.call.finish(attempt.notes).then((report) => this.attempts.setFeedback(attempt, report));
+      void this.call.finish(attempt.notes).then((record) => this.attempts.setFeedback(attempt, record?.feedback ?? null, record?.id));
     } else {
       void this.call.end();
     }

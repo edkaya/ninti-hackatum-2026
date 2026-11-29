@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
-import type { AvatarName, CallEvent, CoverageAreaId, CoverageState, CueEvent, InterviewFeedback, Mood, PersonalityId, RealtimeCallAnswer, RealtimeCallOffer, StudentSignal, TranscriptEvent } from '@ninti/shared';
+import type { AvatarName, CallEvent, CoverageAreaId, CoverageState, CueEvent, InterviewRecord, Mood, PersonalityId, RealtimeCallAnswer, RealtimeCallOffer, StudentSignal, TranscriptEvent } from '@ninti/shared';
 import { noCoverage, noTally } from '../attempt/coverage-areas';
 import { firstValueFrom } from 'rxjs';
 
@@ -94,7 +94,7 @@ export class RealtimeCall {
     this.muted.set(muted);
   }
 
-  async finish(notes: string): Promise<InterviewFeedback | null> {
+  async finish(notes: string): Promise<InterviewRecord | null> {
     const sessionId = this.sessionId;
     if (!sessionId) {
       await this.end();
@@ -104,7 +104,7 @@ export class RealtimeCall {
     for (const track of this.microphone?.getAudioTracks() ?? []) track.enabled = false;
     try {
       return await firstValueFrom(
-        this.http.post<InterviewFeedback>(`/api/realtime/calls/${sessionId}/finish`, { notes }),
+        this.http.post<InterviewRecord>(`/api/realtime/calls/${sessionId}/finish`, { notes }),
       );
     } catch {
       await this.release(sessionId);

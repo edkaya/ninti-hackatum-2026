@@ -4,6 +4,8 @@ import { provideRouter } from '@angular/router';
 import { provideIcons } from '@ng-icons/core';
 import {
   lucideArrowLeft,
+  lucideHistory,
+  lucideSheet,
   lucideArrowRight,
   lucideCheck,
   lucideChevronLeft,
@@ -47,6 +49,8 @@ export const appConfig: ApplicationConfig = {
     provideSpartanHlm(),
     provideIcons({
       lucideArrowLeft,
+      lucideHistory,
+      lucideSheet,
       lucideArrowRight,
       lucideCheck,
       lucideChevronLeft,
