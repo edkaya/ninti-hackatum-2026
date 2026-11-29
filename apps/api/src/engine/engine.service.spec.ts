@@ -185,13 +185,13 @@ describe('EngineService (engine + gate, fixture case)', () => {
 
       engine.studentSaid('session-1', "Seriously? You should know that's bad for you.");
       await settle();
-      expect(moods.at(-1)).toMatchObject({ mood: 'irritated', instructions: expect.stringContaining('clipped, short answers') });
+      expect(moods.at(-1)).toMatchObject({ mood: 'irritated', trust: 1, moodChanged: true, instructions: expect.stringContaining('clipped, short answers') });
       const guarded = await ask('How much do you smoke?');
       expect(guarded).toMatchObject({ you_can_say: ['Now and then.'], holding_back: expect.any(String), delivery: 'clipped, short answers' });
 
       engine.studentSaid('session-1', "I'm sorry, that came out wrong. I understand it's hard.");
       await settle();
-      expect(moods.at(-1)).toMatchObject({ mood: 'relieved' });
+      expect(moods.at(-1)).toMatchObject({ mood: 'relieved', trust: 2 });
       expect((await ask('How much do you smoke?')).you_can_say).toEqual(["Well… about a pack a day, if I'm honest."]);
     });
 

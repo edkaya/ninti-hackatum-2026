@@ -1,3 +1,4 @@
+import type { Mood } from '@ninti/shared';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -57,6 +58,16 @@ export class Interview {
   });
 
   protected readonly ageLabel = patientAgeLabel;
+  protected readonly moodLabels: Record<Mood, string> = { neutral: 'Calm', anxious: 'Anxious', sad: 'Low', irritated: 'Irritated', relieved: 'Relieved' };
+  private readonly trustLabels = ['Wary', 'Guarded', 'Neutral', 'Open', 'Trusting'];
+  protected readonly trustLevels = [0, 1, 2, 3, 4];
+  /** Mood and trust for the overlay on the avatar; null until the call has a patient state. */
+  protected readonly patientState = computed(() => {
+    const mood = this.call.mood();
+    const trust = this.call.trust();
+    if (mood === null || trust === null) return null;
+    return { mood, trust, trustLabel: this.trustLabels[Math.max(0, Math.min(4, trust))] };
+  });
   /** The last few lines, newest at the bottom, so captions never crowd the avatar. */
   protected readonly captions = computed(() => this.call.transcript().slice(-4));
   private finishing = false;

@@ -6,25 +6,27 @@
   margin-inline: auto;
 }
 
-// Patient: portrait beside a compact record; the reason for visit is the anchor.
-.patient-card {
-  display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  overflow: hidden;
-}
+// Patient: a clinical door note. A small portrait (the avatar renders soft when large) beside the name, then the
+// reason for visit as the anchor and the consultation steps.
+.patient-card { display: flex; flex-direction: column; overflow: hidden; }
+.details { display: flex; flex-direction: column; flex: 1; gap: 20px; padding: 20px 24px 24px; }
+.small { font-size: 12px; }
 
-.portrait-frame { background: var(--muted); }
-.portrait-frame img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
+.identity { display: flex; align-items: center; gap: 16px; }
+.portrait { flex: none; width: 88px; height: 88px; border: 1px solid var(--border); border-radius: var(--radius); object-fit: cover; object-position: center 20%; background: var(--muted); }
+.who { display: grid; gap: 4px; min-width: 0; }
+.who h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
+.demographics { font-size: 14px; }
 
-.details { display: flex; flex-direction: column; gap: 16px; padding: 20px 24px; }
-.identity { display: grid; gap: 6px; }
-.identity h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.chips li { padding: 2px 8px; border: 1px solid var(--border); border-radius: 2px; font-size: 12px; color: var(--muted-foreground); }
+.complaint { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--background); }
+.complaint .micro-label { color: var(--brand-accent); }
+.reason { font-size: 22px; font-weight: 600; line-height: 1.3; color: var(--foreground); }
 
-.complaint { display: grid; gap: 4px; padding: 12px 16px; border-radius: var(--radius); background: var(--primary-soft); }
-.complaint .micro-label { color: var(--primary); }
-.reason { font-size: 20px; font-weight: 600; line-height: 1.3; color: var(--foreground); }
+.plan-steps { display: grid; gap: 8px; }
+.plan-steps ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.plan-steps li { display: flex; align-items: baseline; gap: 10px; font-size: 14px; line-height: 1.45; color: var(--muted-foreground); }
+.plan-steps strong { font-weight: 600; color: var(--foreground); }
+.plan-steps .step-no { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border: 1px solid var(--border); border-radius: 2px; font-size: 11px; font-weight: 600; color: var(--foreground); }
 
 .record { margin: 0; }
 .row { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; padding-block: 8px; border-bottom: 1px solid var(--border); }
@@ -35,7 +37,7 @@ dd { margin: 0; }
 .vitals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin: 0; }
 .vitals-grid dd { font-size: 15px; }
 
-.briefing { display: flex; align-items: flex-start; gap: 8px; margin-top: auto; font-size: 13px; color: var(--muted-foreground); }
+.briefing { display: flex; align-items: flex-start; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted-foreground); }
 .briefing ng-icon { flex: none; margin-top: 2px; color: var(--brand-accent); }
 .secondary { font-size: 13px; }
 
@@ -104,8 +106,7 @@ dd { margin: 0; }
 .error { color: var(--destructive); font-size: 13px; }
 
 @media (max-width: 640px) {
-  .patient-card { grid-template-columns: minmax(0, 1fr); }
-  .portrait-frame { height: 260px; border-right: 0; border-bottom: 1px solid var(--border); }
+  .portrait { width: 64px; height: 64px; }
   .details { padding: 16px; }
   .row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 }

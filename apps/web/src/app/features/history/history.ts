@@ -6,6 +6,7 @@ import { NgIcon } from '@ng-icons/core';
 import type { InterviewRecordSummary } from '@ninti/shared';
 import { catchError, map, of, startWith } from 'rxjs';
 import { avatarPortraitUrl } from '../../core/avatar/avatar-presets';
+import { scoreTone } from '../../core/attempt/score-tone';
 
 type HistoryState = { status: 'loading' | 'error' } | { status: 'ready'; interviews: InterviewRecordSummary[] };
 
@@ -27,6 +28,7 @@ export class History {
   );
 
   protected readonly portraitUrl = avatarPortraitUrl;
+  protected readonly tone = scoreTone;
   protected readonly diagnosisLabels: Record<InterviewRecordSummary['diagnosis'], string> = {
     identified: 'Diagnosis identified',
     considered: 'Diagnosis considered',

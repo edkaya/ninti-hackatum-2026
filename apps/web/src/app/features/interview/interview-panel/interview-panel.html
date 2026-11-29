@@ -1,5 +1,5 @@
-<section class="coverage" aria-labelledby="coverage-heading">
-  <div class="section-head">
+<section class="panel coverage" aria-labelledby="coverage-heading">
+  <div class="box-head">
     <h2 id="coverage-heading"><ng-icon name="lucideListChecks" aria-hidden="true" /> Coverage</h2>
     <span class="muted tabular small">{{ coveredCount() }} of {{ areas.length }} areas</span>
   </div>
@@ -17,8 +17,8 @@
   </ul>
 </section>
 
-<section class="communication" aria-labelledby="communication-heading">
-  <div class="section-head">
+<section class="panel communication" aria-labelledby="communication-heading">
+  <div class="box-head">
     <h2 id="communication-heading"><ng-icon name="lucideMessageCircle" aria-hidden="true" /> Behaviour</h2>
     @if (filter()) {
       <button type="button" class="clear-filter" (click)="filter.set(null)">Show all</button>

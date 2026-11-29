@@ -1,9 +1,9 @@
-:host { display: flex; flex-direction: column; gap: 16px; min-height: 0; padding: 0 16px 16px; overflow: hidden; }
+:host { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
 .small { font-size: 12px; }
-.section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 -16px; padding: 10px 16px; background: var(--primary-soft); }
-.section-head h2 { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--primary); }
+.panel { padding: 0 16px 16px; overflow: hidden; }
+.box-head { margin: 0 -16px 4px; }
 
-.coverage { display: grid; gap: 8px; }
+.coverage { display: grid; gap: 8px; flex: none; }
 .areas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
 .area { display: flex; align-items: flex-start; gap: 8px; padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--background); transition: border-color 300ms ease-out; }
 .area-dot { flex: none; width: 8px; height: 8px; margin-top: 5px; border: 1px solid var(--muted-foreground); border-radius: 50%; transition: background-color 300ms ease-out; }

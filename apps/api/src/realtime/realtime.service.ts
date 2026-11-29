@@ -65,7 +65,7 @@ export class RealtimeService implements OnModuleDestroy {
       callId = call.callId;
       const session = this.createSession(sessionId, patient, voice);
       this.engine.onMoodChange(sessionId, (change) => this.changeMood(sessionId, change));
-      const moods = new BehaviorSubject<MoodEvent>({ type: 'mood', mood: this.engine.mood(sessionId) ?? 'neutral' });
+      const moods = new BehaviorSubject<MoodEvent>({ type: 'mood', mood: this.engine.mood(sessionId) ?? 'neutral', trust: this.engine.trust(sessionId) ?? 2 });
       this.calls.set(sessionId, {
         callId, session, patient, moods, transcripts: new Subject<TranscriptEvent | CoverageEvent | CueEvent>(),
         startedAt: new Date(), coverage: coverageStates({}), moments: [],
@@ -252,9 +252,10 @@ export class RealtimeService implements OnModuleDestroy {
   private changeMood(sessionId: string, change: MoodChange): void {
     const call = this.calls.get(sessionId);
     if (!call) return;
+    call.moods.next({ type: 'mood', mood: change.mood, trust: change.trust });
+    if (!change.moodChanged) return;
     const agent = new RealtimeAgent({ name: 'patient', instructions: change.instructions, tools: call.patient.tools });
     call.session.updateAgent(agent).catch((error: unknown) => this.logger.warn(`Mood update failed (session ${sessionId}): ${String(error)}`));
-    call.moods.next({ type: 'mood', mood: change.mood });
     this.logger.log(`Mood (session ${sessionId}) → ${change.mood}`);
   }
 

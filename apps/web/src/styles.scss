@@ -137,3 +137,20 @@ button, input, textarea, select { font: inherit; }
 @media (max-width: 650px) {
   .page { padding: 16px; }
 }
+
+// Box headers: white, dark title, accent icon and a hairline. Never a tinted band (metrics shouldn't read as
+// "good" by colour) and never grey (it blends into the grey page).
+.box-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--card); }
+.box-head h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15px; font-weight: 600; color: var(--foreground); }
+.box-head h2 ng-icon { flex: none; font-size: 16px; color: var(--brand-accent); }
+
+// Score colours by thirds (core/attempt/score-tone.ts). Darker on light cards, brighter on the green band.
+.tone-low { --tone: #c2413a; }
+.tone-mid { --tone: #d9771a; }
+.tone-high { --tone: #1f8a5b; }
+.brand-band .tone-low, .report-head .tone-low { --tone: #ff8a80; }
+.brand-band .tone-mid, .report-head .tone-mid { --tone: #ffb74d; }
+.brand-band .tone-high, .report-head .tone-high { --tone: #7fd6bd; }
+:root.dark .tone-low { --tone: #ff8a80; }
+:root.dark .tone-mid { --tone: #ffb74d; }
+:root.dark .tone-high { --tone: #7fd6bd; }

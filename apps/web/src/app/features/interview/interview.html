@@ -22,6 +22,23 @@
         <section class="stage" aria-label="Patient">
           <div class="stage-view">
             <app-realtime-avatar #avatar [preset]="attempt.avatar" [stream]="call.remoteStream()" [mood]="call.mood()" class="patient-stage" />
+            @if (patientState(); as state) {
+              <dl class="patient-state" aria-label="Patient state" aria-live="polite">
+                <div class="state-item">
+                  <dt>Mood</dt>
+                  <dd><span class="mood-dot" [attr.data-mood]="state.mood" aria-hidden="true"></span>{{ moodLabels[state.mood] }}</dd>
+                </div>
+                <div class="state-item">
+                  <dt>Trust</dt>
+                  <dd>
+                    <span class="meter" aria-hidden="true">
+                      @for (level of trustLevels; track level) { <span class="seg" [class.on]="level <= state.trust"></span> }
+                    </span>
+                    {{ state.trustLabel }}
+                  </dd>
+                </div>
+              </dl>
+            }
             @if (captions().length) {
               <ol class="captions" aria-label="Transcript" aria-live="polite">
                 @for (line of captions(); track line.id) {
@@ -54,16 +71,16 @@
         </section>
 
         <section class="panel notes" aria-labelledby="notes-heading">
-          <div class="notes-head">
-            <label id="notes-heading" class="micro-label" for="interview-notes">Interview notes</label>
-            <span class="micro-label">Your notes appear in the review</span>
+          <div class="box-head">
+            <h2><ng-icon name="lucideNotebookPen" aria-hidden="true" /> <label id="notes-heading" for="interview-notes">Interview notes</label></h2>
+            <span class="muted small">Saved with your review</span>
           </div>
           <textarea hlmTextarea id="interview-notes" maxlength="20000" [ngModel]="attempt.notes"
                     (ngModelChange)="setNotes($event)" placeholder="Record what the patient tells you…"></textarea>
         </section>
       </div>
 
-      <app-interview-panel class="panel help" />
+      <app-interview-panel class="help" />
     </div>
   </section>
 } @else {

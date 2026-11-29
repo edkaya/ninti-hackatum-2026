@@ -30,9 +30,11 @@ export interface PatientAgentConfig {
   tools: ReturnType<typeof createPatientTools>;
 }
 
-/** The patient's mood changed: the voice gets new instructions, the avatar a new face. */
+/** Mood or trust changed. Only a mood change gives the voice new instructions; both update the interview room. */
 export interface MoodChange {
   mood: Mood;
+  trust: number;
+  moodChanged: boolean;
   instructions: string;
 }
 
@@ -205,13 +207,19 @@ export class EngineService {
     if (assessment.signals.length > 0) {
       this.logger.log(`Assess (session ${sessionId}) [${assessment.signals.join(', ')}] trust ${before.trust}→${session.state.trust} mood ${before.mood}→${session.state.mood}`);
     }
-    if (session.state.mood !== before.mood) {
-      session.moodListener?.({ mood: session.state.mood, instructions: compileInstructions(session.caseSheet, session.personality, session.state.mood) });
+    const moodChanged = session.state.mood !== before.mood;
+    if (moodChanged || session.state.trust !== before.trust) {
+      const { mood, trust } = session.state;
+      session.moodListener?.({ mood, trust, moodChanged, instructions: compileInstructions(session.caseSheet, session.personality, mood) });
     }
   }
 
   mood(sessionId: string): Mood | null {
     return this.sessions.get(sessionId)?.state.mood ?? null;
+  }
+
+  trust(sessionId: string): number | null {
+    return this.sessions.get(sessionId)?.state.trust ?? null;
   }
 
   patientSaid(sessionId: string, text: string): void {

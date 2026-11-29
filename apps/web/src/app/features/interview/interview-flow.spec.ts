@@ -37,6 +37,7 @@ describe('interview flow', () => {
       status,
       remoteStream: signal(null),
       mood: signal(null),
+      trust: signal<number | null>(1),
       coverage: signal({ complaint: 'notYet', symptoms: 'notYet', other: 'notYet', history: 'notYet', medication: 'notYet', lifestyle: 'notYet', family: 'notYet', worries: 'notYet' }),
       tally: signal({ 'open-question': 0, empathy: 0, summary: 0, jargon: 0, judgemental: 0 }),
       cues: signal<unknown[]>([]),

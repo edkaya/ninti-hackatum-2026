@@ -38,18 +38,15 @@
 .small-value { font-size: 16px; }
 .state { grid-column: 1 / -1; padding: 12px 16px; font-size: 13px; }
 
-.bar { display: flex; height: 6px; margin-top: 4px; overflow: hidden; border-radius: 2px; background: rgb(255 255 255 / 15%); }
-.bar .fully { background: #7fd6bd; }
-.bar .partial { background: var(--warning); }
-.bar .hidden { background: transparent; }
+.bar { height: 6px; margin-top: 4px; overflow: hidden; border-radius: 2px; background: rgb(255 255 255 / 15%); }
+.bar .fill { display: block; height: 100%; background: var(--tone); transition: width 300ms ease-out; }
+.toned { color: var(--tone); }
 .coverage-legend { display: flex; gap: 12px; margin: 4px 0 0; font-size: 11px; color: var(--band-muted); }
 .coverage-legend div { display: flex; gap: 4px; }
 .coverage-legend dd { margin: 0; font-weight: 600; color: var(--band-fg); }
 
 // Grouped boxes: behaviour, areas and notes side by side; facts and transcript full width.
-.summary { display: grid; gap: 12px; padding: 16px 20px; margin-bottom: 16px; }
-.summary h2 { display: flex; align-items: center; gap: 8px; font-size: 15px; }
-.summary h2 ng-icon { color: var(--primary); }
+.summary { margin-bottom: 16px; }
 .overview { font-size: 15px; line-height: 1.6; }
 .summary-points { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .point { display: grid; gap: 4px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--background); font-size: 13px; line-height: 1.5; }
@@ -59,10 +56,7 @@
 .groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
 .box { display: grid; align-content: start; gap: 12px; padding: 0 16px 16px; overflow: hidden; }
 // Box titles sit on a light green strip, edge to edge.
-.box > h2, .box > .box-head { margin: 0 -16px; padding: 12px 16px; background: var(--primary-soft); color: var(--primary); }
-.box h2 { font-size: 15px; }
-.box > .box-head h2 { color: var(--primary); }
-.box-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.box > .box-head { margin: 0 -16px; }
 .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; }
 // Side by side and the same height; each scrolls inside so a long case or conversation doesn't stretch the page.
 .facts-box, .transcript-box { grid-template-rows: auto minmax(0, 1fr); height: 600px; }
@@ -91,8 +85,8 @@
 
 .filters { display: flex; gap: 4px; }
 .filter { height: 28px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); font-size: 12px; cursor: pointer; transition: border-color 150ms ease-out, background-color 150ms ease-out; }
-.filter:hover { border-color: var(--primary); }
-.filter.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+.filter:hover { border-color: var(--foreground); }
+.filter.active { border-color: var(--foreground); background: var(--foreground); color: var(--background); }
 .fact-rows { display: grid; margin: 0; padding: 0; list-style: none; }
 .fact-row { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); }
 .fact-row:first-child { border-top: 0; }
@@ -100,7 +94,9 @@
 .fact-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; }
 .fact-title strong { font-weight: 600; }
 .badge { padding: 1px 6px; border-radius: 2px; background: var(--muted); font-size: 11px; font-weight: 500; }
-.badge.status[data-status='revealed'] { background: var(--primary-soft); color: var(--primary); }
+.badge { font-weight: 600; color: var(--muted-foreground); }
+.badge.key { background: var(--brand-accent-soft); color: var(--brand-accent); }
+.badge.status[data-status='revealed'] { background: transparent; border: 1px solid var(--foreground); color: var(--foreground); }
 
 .feedback-transcript { display: grid; align-content: start; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.5; }
 .feedback-transcript .speaker { margin-right: 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted-foreground); }

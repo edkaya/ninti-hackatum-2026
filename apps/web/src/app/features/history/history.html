@@ -30,8 +30,9 @@
                   <p class="muted reason">{{ entry.reasonForVisit }}</p>
                   <p class="muted meta tabular">{{ date(entry.finishedAt) }} · {{ duration(entry) }} · {{ entry.personalityLabel }}</p>
                 </div>
-                <div class="scores">
+                <div class="scores" [class]="'scores tone-' + tone(entry.weightedPercent ?? 0, 100)">
                   <span class="score tabular">{{ entry.weightedPercent === null ? '–' : entry.weightedPercent + '%' }}</span>
+                  <span class="bar" aria-hidden="true"><span class="fill" [style.width.%]="entry.weightedPercent ?? 0"></span></span>
                   <span class="muted small tabular">{{ entry.factsRevealed }}/{{ entry.factsTotal }} facts</span>
                   <span class="chip" [class.good]="entry.diagnosis === 'identified'">{{ diagnosisLabels[entry.diagnosis] }}</span>
                 </div>

@@ -29,14 +29,12 @@
       <div class="scores coverage">
         @if (feedback) {
           @let coverage = feedback.coverage;
-          <div class="score">
+          <div class="score" [class]="'tone-' + tone(coverage.revealed, coverage.total)">
             <span class="micro-label">Facts reached</span>
-            <span class="score-value tabular coverage-count">{{ coverage.revealed }} / {{ coverage.total }}</span>
+            <span class="score-value tabular coverage-count toned">{{ coverage.revealed }} / {{ coverage.total }}</span>
             @if (coverage.total > 0) {
               <div class="bar" aria-hidden="true">
-                <span class="fully" [style.flex-grow]="coverage.fullyRevealed"></span>
-                <span class="partial" [style.flex-grow]="coverage.revealed - coverage.fullyRevealed"></span>
-                <span class="hidden" [style.flex-grow]="coverage.total - coverage.revealed"></span>
+                <span class="fill" [style.width.%]="(coverage.revealed / coverage.total) * 100"></span>
               </div>
               <dl class="coverage-legend">
                 <div class="fully"><dt>Full</dt><dd class="tabular">{{ coverage.fullyRevealed }}</dd></div>
@@ -71,8 +69,8 @@
     </header>
 
     @if (feedback?.summary; as summary) {
-      <section class="panel summary" aria-labelledby="summary-heading">
-        <h2 id="summary-heading"><ng-icon name="lucideSparkles" aria-hidden="true" /> Summary</h2>
+      <section class="panel box summary" aria-labelledby="summary-heading">
+        <div class="box-head"><h2 id="summary-heading"><ng-icon name="lucideSparkles" aria-hidden="true" /> Summary</h2></div>
         <p class="overview">{{ summary.overview }}</p>
         <div class="summary-points">
           <div class="point"><span class="micro-label">Strength</span><p>{{ summary.strength }}</p></div>
@@ -85,7 +83,7 @@
 
     <div class="groups">
       <section class="panel box behaviour" aria-labelledby="communication-heading">
-        <h2 id="communication-heading">Behaviour</h2>
+        <div class="box-head"><h2 id="communication-heading"><ng-icon name="lucideMessageCircle" aria-hidden="true" /> Behaviour</h2></div>
         <ul class="communication">
           @for (item of review.communication; track item.signal) {
             <li class="tally" [class.watch]="item.watch && item.count > 0"><span class="tabular count">{{ item.count }}</span> {{ item.label }}</li>
@@ -117,7 +115,7 @@
 
       <section class="panel box areas" aria-labelledby="covered-heading">
         <div class="box-head">
-          <h2 id="covered-heading">History areas</h2>
+          <h2 id="covered-heading"><ng-icon name="lucideListChecks" aria-hidden="true" /> History areas</h2>
           <span class="muted tabular small">{{ review.covered.length }} of {{ total }}</span>
         </div>
         @if (review.covered.length) {
@@ -140,7 +138,7 @@
       </section>
 
       <section class="panel box notes" aria-labelledby="notes-heading">
-        <h2 id="notes-heading">Your notes</h2>
+        <div class="box-head"><h2 id="notes-heading"><ng-icon name="lucideNotebookPen" aria-hidden="true" /> Your notes</h2></div>
         @if (review.attempt.notes.trim()) {
           <p class="saved-notes">{{ review.attempt.notes }}</p>
         } @else {
@@ -154,7 +152,7 @@
       <div class="pair">
         <section class="panel box facts-box" aria-labelledby="facts-heading">
           <div class="box-head">
-            <h2 id="facts-heading">Case facts</h2>
+            <h2 id="facts-heading"><ng-icon name="lucideClipboardList" aria-hidden="true" /> Case facts</h2>
             <div class="filters" role="group" aria-label="Filter facts">
               @for (option of factFilters(); track option.id) {
                 <button type="button" class="filter" [class.active]="factFilter() === option.id" [attr.aria-pressed]="factFilter() === option.id"
@@ -169,7 +167,7 @@
                 <div class="fact-body">
                   <div class="fact-title">
                     <strong>{{ fact.text }}</strong>
-                    @if (fact.critical) { <span class="badge">Key</span> }
+                    @if (fact.critical) { <span class="badge key">Key</span> }
                     <span class="badge status" [attr.data-status]="fact.status">{{ factLabels[fact.status] }}</span>
                   </div>
                   @if (fact.released.length) {
@@ -194,7 +192,7 @@
 
         <section class="panel box transcript-box" aria-labelledby="transcript-heading">
           <div class="box-head">
-            <h2 id="transcript-heading">Transcript</h2>
+            <h2 id="transcript-heading"><ng-icon name="lucideScrollText" aria-hidden="true" /> Transcript</h2>
             <span class="muted small">{{ feedback.transcript.length }} lines</span>
           </div>
           <ol class="feedback-transcript">

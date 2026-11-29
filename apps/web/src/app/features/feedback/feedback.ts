@@ -9,6 +9,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { InterviewAttempt, type ReviewedAttempt } from '../../core/attempt/interview-attempt';
 import { coverageAreas, signalCopy, signalOrder } from '../../core/attempt/coverage-areas';
 import { avatarPortraitUrl } from '../../core/avatar/avatar-presets';
+import { scoreTone } from '../../core/attempt/score-tone';
 
 @Component({
   selector: 'app-feedback',
@@ -104,6 +105,7 @@ export class Feedback {
   });
 
   protected readonly portraitUrl = avatarPortraitUrl;
+  protected readonly tone = scoreTone;
 
   protected retryLink(caseId: string | null): string[] {
     return caseId === null ? ['/consultation'] : ['/consultation', caseId];

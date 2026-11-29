@@ -23,6 +23,8 @@ export class RealtimeCall {
   readonly remoteStream = signal<MediaStream | null>(null);
   /** The patient's current mood, for the avatar's face. Null outside a call. */
   readonly mood = signal<Mood | null>(null);
+  /** The gate's trust level (0–4). Null outside a call. */
+  readonly trust = signal<number | null>(null);
   /** The conversation so far, for captions: one entry per line, patient lines grow while she speaks. */
   readonly transcript = signal<TranscriptEvent[]>([]);
   /** Which history areas the patient has answered, from the server; never what is left. */
@@ -130,7 +132,10 @@ export class RealtimeCall {
     events.onmessage = ({ data }: MessageEvent<string>) => {
       if (attempt !== this.attempt) return;
       const event = JSON.parse(data) as CallEvent;
-      if (event.type === 'mood') this.mood.set(event.mood);
+      if (event.type === 'mood') {
+        this.mood.set(event.mood);
+        this.trust.set(event.trust);
+      }
       else if (event.type === 'coverage') this.coverage.set(event.areas);
       else if (event.type === 'cue') {
         this.cues.update((cues) => [...cues, event]);
@@ -191,6 +196,7 @@ export class RealtimeCall {
     this.events?.close();
     this.events = null;
     this.mood.set(null);
+    this.trust.set(null);
     this.transcript.set([]);
     this.coverage.set(noCoverage);
     this.cues.set([]);

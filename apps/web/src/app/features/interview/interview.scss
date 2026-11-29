@@ -2,7 +2,7 @@
 .room {
   --room-header: 52px;
   --stage-controls: 64px;
-  --notes-height: 240px;
+  --notes-height: 300px;
   display: grid;
   grid-template-rows: var(--room-header) minmax(0, 1fr);
   gap: 12px;
@@ -85,6 +85,31 @@
 .captions .pending { opacity: 0.85; }
 .speaker { margin-right: 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--stage-accent); }
 
+// Patient state over the image: a dark glass strip, top left, readable on any room.
+.patient-state {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 8px 14px;
+  border: 1px solid rgb(234 242 239 / 14%);
+  border-radius: var(--radius);
+  background: rgb(15 26 23 / 72%);
+  backdrop-filter: blur(6px);
+}
+.state-item { display: grid; gap: 2px; }
+.state-item dt { font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--stage-muted); }
+.state-item dd { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; font-weight: 500; color: var(--stage-foreground); }
+.mood-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--stage-muted); transition: background-color 300ms ease-out; }
+.mood-dot[data-mood='relieved'] { background: var(--stage-accent); }
+.mood-dot[data-mood='anxious'], .mood-dot[data-mood='sad'] { background: var(--warning); }
+.mood-dot[data-mood='irritated'] { background: var(--destructive); }
+.meter { display: inline-flex; gap: 2px; }
+.seg { width: 10px; height: 6px; border-radius: 1px; background: rgb(234 242 239 / 20%); transition: background-color 300ms ease-out; }
+.seg.on { background: var(--stage-accent); }
+
 .stage-controls {
   position: absolute;
   inset: auto 0 0;
@@ -105,8 +130,7 @@
 .call-error { flex-basis: 100%; padding: 4px 8px; border-radius: var(--radius); background: rgb(15 26 23 / 70%); color: var(--stage-foreground); font-size: 13px; text-align: center; }
 
 .notes { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-.notes-head { display: flex; justify-content: space-between; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--primary-soft); }
-.notes-head .micro-label:first-child { color: var(--primary); }
+.notes .small { font-size: 12px; }
 .notes textarea { flex: 1; min-height: 0; margin: 12px 16px 16px; width: auto; resize: none; line-height: 1.6; }
 
 .help { display: flex; flex-direction: column; min-height: 0; }

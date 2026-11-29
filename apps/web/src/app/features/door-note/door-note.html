@@ -5,18 +5,20 @@
     @let note = patient.doorNote;
     <div class="door-note">
       <article class="panel patient-card" aria-labelledby="patient-name">
-        <div class="portrait-frame">
-          <img [src]="portraitUrl(patient.defaults.avatar)" alt="" />
+        <div class="box-head">
+          <h2><ng-icon name="lucideClipboardList" aria-hidden="true" /> Door note</h2>
+          <span class="muted small">History-taking consultation</span>
         </div>
         <div class="details">
           <div class="identity">
-            <span class="eyebrow">Door note</span>
-            <h1 id="patient-name">{{ note.name }}</h1>
-            <ul class="chips" aria-label="Patient">
-              <li>{{ note.sex === 'female' ? 'Female' : 'Male' }}</li>
-              <li>{{ ageLabel(note.age) }}</li>
-              @if (patient.speaker === 'mother') { <li>History from the mother</li> }
-            </ul>
+            <img class="portrait" [src]="portraitUrl(patient.defaults.avatar)" alt="" />
+            <div class="who">
+              <h1 id="patient-name">{{ note.name }}</h1>
+              <p class="muted demographics">
+                {{ note.sex === 'female' ? 'Female' : 'Male' }} · {{ ageLabel(note.age) }}
+                @if (patient.speaker === 'mother') { · History from the mother }
+              </p>
+            </div>
           </div>
           <div class="complaint">
             <span class="micro-label">Reason for visit</span>
@@ -42,7 +44,16 @@
               </dl>
             </section>
           }
-          <p class="briefing"><ng-icon name="lucideLightbulb" aria-hidden="true" /> Take a focused history. The patient only answers what you ask, and opens up with trust.</p>
+          <section class="plan-steps" aria-labelledby="steps-heading">
+            <h2 id="steps-heading" class="micro-label">Your consultation</h2>
+            <ol>
+              <li><span class="step-no tabular">1</span><span><strong>Introduce yourself</strong> and open with an open question.</span></li>
+              <li><span class="step-no tabular">2</span><span><strong>Explore the complaint</strong>, then the rest of the history.</span></li>
+              <li><span class="step-no tabular">3</span><span><strong>Take notes</strong> as you go; they appear in your review.</span></li>
+              <li><span class="step-no tabular">4</span><span><strong>End the interview</strong> to see your feedback.</span></li>
+            </ol>
+          </section>
+          <p class="briefing"><ng-icon name="lucideLightbulb" aria-hidden="true" /> The patient only answers what you ask, and opens up with trust.</p>
         </div>
       </article>
 
