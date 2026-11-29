@@ -8,7 +8,7 @@ import { routes } from '../../app.routes';
 const personalities = [{ id: 'neutral', label: 'Neutral', description: '', builtIn: true, speakingStyle: 'plain', traits: { anxiety: 1, talkativeness: 2, openness: 3, trustAtStart: 3, healthLiteracy: 2, humour: 1 } }];
 
 describe('Case routes', () => {
-  it('opens the homepage, links to cases, and requests a selected door note from its URL', async () => {
+  it('opens the homepage, links to Home, and requests a selected door note from its URL', async () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter(routes)],
     });
@@ -19,10 +19,11 @@ describe('Case routes', () => {
     const home = harness.routeNativeElement;
     expect(home?.querySelector('h1')?.textContent?.trim()).toBe('Ninti');
     expect(home?.querySelector('picture img')?.getAttribute('src')).toBe('consultation-hero.gif');
-    const casesHref = home?.querySelector('a')?.getAttribute('href');
-    expect(casesHref).toBe('/cases');
+    const start = home?.querySelector('a');
+    expect(start?.getAttribute('href')).toBe('/home');
+    expect(start?.textContent).toContain('Step into the clinic');
     http.expectNone('/api/cases');
-    await harness.navigateByUrl(casesHref!);
+    await harness.navigateByUrl('/cases');
     http.expectOne('/api/personalities').flush(personalities);
     http.expectOne('/api/cases').flush([
       {
