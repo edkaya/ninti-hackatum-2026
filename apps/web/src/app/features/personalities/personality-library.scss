@@ -1,10 +1,8 @@
-.count { font-size: 13px; }
-.intro { flex-basis: 100%; font-size: 14px; }
 .error { margin-bottom: 16px; color: var(--destructive); }
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(360px, 440px);
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   align-items: start;
 }
@@ -40,9 +38,19 @@
 .card-footer > span { margin-right: auto; }
 .delete { color: var(--destructive); }
 
-.editor-panel { position: sticky; top: 64px; }
+// Tailwind's preflight zeroes dialog margins; restore centring.
+.editor-dialog {
+  margin: auto;
+  width: min(640px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--foreground);
+}
+.editor-dialog::backdrop { background: rgb(15 26 23 / 50%); }
+.notice { margin-bottom: 16px; padding: 10px 14px; border-radius: var(--radius); background: var(--primary-soft); color: var(--primary); font-size: 13px; }
 
 @media (max-width: 1023px) {
-  .layout { grid-template-columns: minmax(0, 1fr); }
-  .editor-panel { position: static; order: -1; }
 }

@@ -8,7 +8,12 @@
   gap: 16px 24px;
   padding: 20px;
   margin-bottom: 16px;
+  border: 0;
+  background: var(--band-bg);
+  color: var(--band-fg);
 }
+.report-head .muted, .report-head .meta { color: var(--band-muted); }
+.report-head .micro-label { color: var(--band-eyebrow); }
 
 .identity { display: flex; align-items: center; gap: 16px; min-width: 0; }
 .portrait { width: 64px; height: 64px; flex: none; border-radius: var(--radius); object-fit: cover; object-position: center 30%; background: var(--muted); }
@@ -22,24 +27,24 @@
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  border: 1px solid var(--border);
+  border: 1px solid rgb(255 255 255 / 16%);
   border-radius: var(--radius);
-  background: var(--background);
+  background: rgb(255 255 255 / 8%);
 }
 
 .score { display: grid; align-content: start; gap: 4px; padding: 12px 16px; min-width: 0; }
-.score + .score { border-left: 1px solid var(--border); }
+.score + .score { border-left: 1px solid rgb(255 255 255 / 16%); }
 .score-value { font-size: 24px; font-weight: 600; line-height: 1.2; }
 .small-value { font-size: 16px; }
 .state { grid-column: 1 / -1; padding: 12px 16px; font-size: 13px; }
 
-.bar { display: flex; height: 6px; margin-top: 4px; overflow: hidden; border-radius: 2px; background: var(--muted); }
-.bar .fully { background: var(--primary); }
+.bar { display: flex; height: 6px; margin-top: 4px; overflow: hidden; border-radius: 2px; background: rgb(255 255 255 / 15%); }
+.bar .fully { background: #7fd6bd; }
 .bar .partial { background: var(--warning); }
-.bar .hidden { background: var(--muted); }
-.coverage-legend { display: flex; gap: 12px; margin: 4px 0 0; font-size: 11px; color: var(--muted-foreground); }
+.bar .hidden { background: transparent; }
+.coverage-legend { display: flex; gap: 12px; margin: 4px 0 0; font-size: 11px; color: var(--band-muted); }
 .coverage-legend div { display: flex; gap: 4px; }
-.coverage-legend dd { margin: 0; font-weight: 600; color: var(--foreground); }
+.coverage-legend dd { margin: 0; font-weight: 600; color: var(--band-fg); }
 
 // Grouped boxes: behaviour, areas and notes side by side; facts and transcript full width.
 .summary { display: grid; gap: 12px; padding: 16px 20px; margin-bottom: 16px; }
@@ -52,8 +57,11 @@
 
 // Boxes in a row share one height (stretch), and their content starts at the top.
 .groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
-.box { display: grid; align-content: start; gap: 12px; padding: 16px; }
+.box { display: grid; align-content: start; gap: 12px; padding: 0 16px 16px; overflow: hidden; }
+// Box titles sit on a light green strip, edge to edge.
+.box > h2, .box > .box-head { margin: 0 -16px; padding: 12px 16px; background: var(--primary-soft); color: var(--primary); }
 .box h2 { font-size: 15px; }
+.box > .box-head h2 { color: var(--primary); }
 .box-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; }
 // Side by side and the same height; each scrolls inside so a long case or conversation doesn't stretch the page.

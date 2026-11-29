@@ -1,32 +1,20 @@
 <section class="page" aria-labelledby="welcome-heading">
   @let entries = cases();
-  <div class="welcome">
-    <div class="welcome-text">
-      <p class="micro-label greeting">{{ greeting }}</p>
+  <div class="brand-band">
+    <div class="band-text">
+      <p class="eyebrow greeting">{{ greeting }}</p>
       <h1 id="welcome-heading">Who are you seeing today?</h1>
-      <p class="muted lead">Pick a patient from the library, build your own, or walk in blind, the way a real clinic works.</p>
-      <div class="action-row">
-        <button hlmBtn size="lg" type="button" (click)="creator.open()">
-          <ng-icon name="lucideUserPlus" aria-hidden="true" /> Build a patient
-        </button>
-        <a hlmBtn size="lg" variant="outline" routerLink="/personalities">
-          <ng-icon name="lucideUsers" aria-hidden="true" /> Personalities
-        </a>
-      </div>
+      <p class="band-lead">Pick a patient, build your own, or walk in blind, the way a real clinic works.</p>
     </div>
-    <aside class="panel mystery" aria-labelledby="mystery-heading">
-      <div class="mystery-head">
-        <span class="mystery-mark" aria-hidden="true">?</span>
-        <div>
-          <h2 id="mystery-heading">Mystery patient</h2>
-          <p class="muted secondary">Blind mode</p>
-        </div>
-      </div>
-      <p class="secondary">A random patient from the library. You walk in knowing only the door note, like a real clinic.</p>
-      <button hlmBtn variant="outline" size="lg" type="button" [disabled]="!entries?.length" (click)="walkInBlind()">
+    <div class="band-actions">
+      <button type="button" class="band-button primary" (click)="creator.open()">
+        <ng-icon name="lucideUserPlus" aria-hidden="true" /> Build a patient
+      </button>
+      <button type="button" class="band-button" [disabled]="!entries?.length" (click)="walkInBlind()"
+              title="A random patient: you only see the door note">
         <ng-icon name="lucideShuffle" aria-hidden="true" /> Walk in blind
       </button>
-    </aside>
+    </div>
   </div>
   <app-create-case #creator (created)="addCase($event)" />
 
@@ -139,13 +127,6 @@
             </footer>
           </li>
         }
-        <li class="build-card">
-          <button type="button" (click)="creator.open()">
-            <ng-icon name="lucidePlus" aria-hidden="true" />
-            <strong>Build a new patient</strong>
-            <span class="muted secondary">Name, reason for visit, what they say and which personality plays them.</span>
-          </button>
-        </li>
       </ul>
     } @else if (entries.length) {
       <div class="panel state-panel">

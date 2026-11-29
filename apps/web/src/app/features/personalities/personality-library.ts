@@ -28,9 +28,20 @@ export class PersonalityLibrary {
     return speakingStyleOptions.find((style) => style.id === id)?.label ?? id;
   }
 
-  protected startFrom(personality: PersonalitySummary, editor: HTMLElement): void {
-    this.seed.set({ ...personality });
-    editor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  protected readonly notice = signal('');
+
+  /** Opens the editor as a modal, blank or starting from a card's traits. */
+  protected openEditor(dialog: HTMLDialogElement, from: PersonalitySummary | null): void {
+    this.notice.set('');
+    // A new object each time, so the editor re-applies it: blank means start from Neutral.
+    const start = from ?? this.list().find((personality) => personality.id === 'neutral');
+    if (start) this.seed.set({ ...start });
+    dialog.showModal();
+  }
+
+  protected saved(dialog: HTMLDialogElement, personality: PersonalitySummary): void {
+    dialog.close();
+    this.notice.set(`${personality.label} saved. Pick it on any door note or new case.`);
   }
 
   protected async remove(personality: PersonalitySummary): Promise<void> {

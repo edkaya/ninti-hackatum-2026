@@ -17,8 +17,8 @@
         </div>
       </div>
       <div class="actions">
-        <a hlmBtn [routerLink]="retryLink(review.attempt.caseId)"><ng-icon name="lucideRotateCcw" aria-hidden="true" /> Try again</a>
-        <a hlmBtn variant="ghost" routerLink="/cases">Back to cases</a>
+        <a class="band-button primary" [routerLink]="retryLink(review.attempt.caseId)"><ng-icon name="lucideRotateCcw" aria-hidden="true" /> Try again</a>
+        <a class="band-button" routerLink="/cases">Back to cases</a>
       </div>
 
       <div class="scores coverage">

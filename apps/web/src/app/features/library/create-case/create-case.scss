@@ -1,9 +1,10 @@
 // Tailwind's preflight zeroes every margin, which pins a modal <dialog> to the top-left; restore centring.
 dialog {
   margin: auto;
-  width: min(672px, calc(100% - 32px));
+  width: min(960px, calc(100% - 32px));
   max-height: calc(100dvh - 32px);
-  padding: 24px;
+  padding: 0;
+  overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--card);
@@ -12,31 +13,29 @@ dialog {
 
 dialog::backdrop { background: rgb(15 26 23 / 50%); }
 
-header, footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-footer {
-  position: sticky;
-  bottom: -24px;
-  justify-content: flex-end;
-  gap: 8px;
-  margin: 16px -24px -24px;
-  padding: 16px 24px;
-  border-top: 1px solid var(--border);
-  background: var(--card);
-}
+// Header and footer stay put; only the body scrolls.
+form { display: flex; flex-direction: column; max-height: calc(100dvh - 34px); }
+.dialog-head { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.dialog-head h2 { font-size: 18px; }
+.small { font-size: 12px; }
 
-.fields {
+.body {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
   gap: 16px;
   min-width: 0;
-  margin: 16px 0 0;
-  padding: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 16px 20px;
+  overflow-y: auto;
   border: 0;
 }
 
-.wide { grid-column: 1 / -1; }
+.column { display: grid; align-content: start; gap: 16px; }
+.group { display: grid; align-content: start; gap: 10px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--background); }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 label { display: grid; gap: 4px; font-size: 13px; font-weight: 500; }
-input, select, textarea { width: 100%; }
+input, select, textarea { width: 100%; background: var(--card); }
 textarea { resize: vertical; }
 
 select {
@@ -44,20 +43,42 @@ select {
   padding: 0 8px;
   border: 1px solid var(--input);
   border-radius: var(--radius);
-  background: var(--card);
   color: var(--foreground);
   font-weight: 400;
 }
 
+.history { grid-template-rows: auto 1fr; }
+.history-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.tabs { display: flex; gap: 4px; }
+.tab {
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 150ms ease-out, color 150ms ease-out;
+}
+.tab:hover { border-color: var(--primary); }
+.tab.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+.tab .count { margin-left: 4px; font-weight: 600; }
+.tab-panel { display: grid; align-content: start; gap: 12px; }
 
-legend { padding-inline: 4px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted-foreground); }
-small, .hint { color: var(--muted-foreground); font-weight: 400; font-size: 13px; }
-.hint { margin: 4px 0 8px; }
-.error { margin-top: 12px; color: var(--destructive); }
-
-@media (max-width: 544px) {
-  .fields { grid-template-columns: 1fr; }
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
 }
 
-.history { display: grid; gap: 12px; }
+.status { margin-right: auto; }
+.error { color: var(--destructive); font-size: 13px; }
 
+@media (max-width: 760px) {
+  .body { grid-template-columns: minmax(0, 1fr); }
+}

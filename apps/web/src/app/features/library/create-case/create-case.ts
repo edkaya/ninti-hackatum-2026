@@ -11,6 +11,13 @@ import { Personalities } from '../../../core/patient/personalities';
 
 const nonBlank = Validators.pattern(/\S/);
 
+/** The overview, in three tabs so the dialog stays short: the complaint, the medical background, the person's life. */
+const historyGroups: { id: 'story' | 'background' | 'life'; label: string; keys: (keyof CaseHistory)[] }[] = [
+  { id: 'story', label: 'Story', keys: ['presentingComplaint', 'otherSymptoms', 'doesNotHave'] },
+  { id: 'background', label: 'Background', keys: ['pastMedicalHistory', 'medications', 'allergies'] },
+  { id: 'life', label: 'Life', keys: ['socialHistory', 'familyHistory', 'patientView'] },
+];
+
 const historyFields: { key: keyof CaseHistory; label: string; placeholder: string; required?: true }[] = [
   { key: 'presentingComplaint', label: 'Presenting complaint (required)', placeholder: 'Started a week ago, worse at night, better with honey tea.', required: true },
   { key: 'otherSymptoms', label: 'Other symptoms', placeholder: 'Feels tired; mild headache in the mornings.' },
@@ -69,11 +76,23 @@ export class CreateCase {
     ),
   });
   protected readonly historyFields = historyFields;
+  protected readonly historyGroups = historyGroups;
+  protected readonly tab = signal<(typeof historyGroups)[number]['id']>('story');
+
+  protected fieldsOf(keys: (keyof CaseHistory)[]) {
+    return keys.map((key) => historyFields.find((field) => field.key === key)!);
+  }
+
+  protected filled(keys: (keyof CaseHistory)[]): number {
+    const history = this.form.controls.history.getRawValue() as Record<string, string>;
+    return keys.filter((key) => history[key]?.trim()).length;
+  }
 
   /** Opened from the library's "Build a patient" buttons. */
   open(): void {
     const dialog = this.dialog().nativeElement;
     this.form.reset();
+    this.tab.set('story');
     this.error.set('');
     dialog.showModal();
   }
@@ -88,6 +107,7 @@ export class CreateCase {
     const { age, sex, avatar, history, ...details } = this.form.getRawValue();
     if (this.form.invalid || age === null || !sex || !avatar) {
       this.form.markAllAsTouched();
+      if (this.form.controls.history.invalid) this.tab.set('story');
       this.error.set('Fill in the patient, the reason for visit, the diagnosis and the presenting complaint, with a whole age from 0 to 120.');
       return;
     }

@@ -6,7 +6,8 @@
   min-height: 100dvh;
   overflow: hidden;
   background: var(--stage-bg);
-  color: var(--primary-foreground);
+  // The hero sits on a dark photo overlay in both themes, so its colours stay fixed.
+  color: #fff;
 }
 
 .hero-image,
@@ -76,15 +77,15 @@ p {
   min-height: clamp(3.25rem, 5vw, 4.25rem);
   padding-inline: clamp(1.25rem, 3vw, 2rem);
   font-size: clamp(1rem, 2vw, 1.375rem);
-  background: var(--primary-foreground);
-  color: var(--primary);
+  background: #fff;
+  color: #0f5c4e;
 }
 
 .hero-content a:hover {
-  background: var(--primary-soft);
+  background: #e6f0ec;
 }
 
 .hero-content a:focus-visible {
-  outline: 2px solid var(--primary-foreground);
+  outline: 2px solid #fff;
   outline-offset: 4px;
 }

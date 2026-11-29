@@ -3,11 +3,6 @@
 <ng-template #navigation let-rail="rail">
   <nav class="nav-group" aria-label="Main navigation">
     @if (!rail) { <p class="micro-label group-label">Library</p> }
-    <a class="nav-item" routerLink="/homepage" routerLinkActive="active"
-       ariaCurrentWhenActive="page" [attr.title]="rail ? 'Home' : null" (click)="drawerOpen.set(false)">
-      <ng-icon name="lucideHouse" aria-hidden="true" />
-      <span [class.sr-only]="rail">Home</span>
-    </a>
     <a class="nav-item" routerLink="/cases" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
        ariaCurrentWhenActive="page" [attr.title]="rail ? 'Cases' : null" (click)="drawerOpen.set(false)">
       <ng-icon name="lucideFolder" aria-hidden="true" />
@@ -41,23 +36,38 @@
 <div class="shell" [class.with-sidebar]="!fullScreen() && !compact()" [class.rail]="!fullScreen() && !compact() && collapsed()">
   @if (!fullScreen() && !compact()) {
     <aside class="sidebar" id="desktop-navigation">
-      <a class="brand" routerLink="/homepage" aria-label="Ninti home">
-        <img class="brand-mark" src="ninti-logo.png" alt="" width="28" height="28" />
-        @if (!collapsed()) { <span class="brand-name">Ninti</span> }
-      </a>
+      <div class="sidebar-head">
+        <a class="brand" routerLink="/cases" aria-label="Ninti cases">
+          <img class="brand-mark" src="ninti-logo.png" alt="" width="28" height="28" />
+          @if (!collapsed()) { <span class="brand-name">Ninti</span> }
+        </a>
+      </div>
       <ng-container [ngTemplateOutlet]="navigation" [ngTemplateOutletContext]="{ rail: collapsed() }" />
+      <div class="sidebar-foot">
+        <button type="button" class="side-button theme-toggle" (click)="theme.toggle()"
+                [attr.aria-label]="theme.theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'">
+          <ng-icon [name]="theme.theme() === 'dark' ? 'lucideSun' : 'lucideMoon'" aria-hidden="true" />
+          @if (!collapsed()) { <span>{{ theme.theme() === 'dark' ? 'Light mode' : 'Dark mode' }}</span> }
+        </button>
+        <button type="button" class="side-button navigation-toggle"
+                [attr.aria-label]="sidebarOpen() ? 'Collapse navigation' : 'Expand navigation'"
+                [attr.aria-expanded]="sidebarOpen()" aria-controls="desktop-navigation" (click)="toggleSidebar()">
+          <ng-icon [name]="sidebarOpen() ? 'lucidePanelLeftClose' : 'lucidePanelLeftOpen'" aria-hidden="true" />
+        </button>
+      </div>
     </aside>
   }
 
   <div class="main-column">
     @if (!fullScreen()) {
     <header class="top-bar">
-      <button hlmBtn variant="ghost" size="icon-sm" type="button" class="navigation-toggle"
-              [attr.aria-label]="sidebarOpen() ? 'Hide navigation' : 'Show navigation'"
-              [attr.aria-expanded]="sidebarOpen()"
-              [attr.aria-controls]="compact() ? null : 'desktop-navigation'" (click)="toggleSidebar()">
-        <ng-icon [name]="sidebarOpen() ? 'lucidePanelLeftClose' : 'lucidePanelLeftOpen'" aria-hidden="true" />
-      </button>
+      @if (compact()) {
+        <button hlmBtn variant="ghost" size="icon-sm" type="button"
+                [attr.aria-label]="sidebarOpen() ? 'Hide navigation' : 'Show navigation'"
+                [attr.aria-expanded]="sidebarOpen()" (click)="toggleSidebar()">
+          <ng-icon name="lucideMenu" aria-hidden="true" />
+        </button>
+      }
       @if (back(); as target) {
         <a hlmBtn variant="ghost" size="icon-sm" class="back-button" [routerLink]="target.link" [attr.aria-label]="'Back to ' + target.label">
           <ng-icon name="lucideArrowLeft" aria-hidden="true" />

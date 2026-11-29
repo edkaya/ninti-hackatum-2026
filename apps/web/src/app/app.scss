@@ -8,37 +8,51 @@
 .shell.with-sidebar.rail { grid-template-columns: 56px minmax(0, 1fr); }
 .main-column { min-width: 0; }
 
+// The sidebar is the brand surface: deep green, light text.
 .sidebar {
   position: sticky;
   top: 0;
   align-self: start;
+  display: flex;
+  flex-direction: column;
   height: 100dvh;
   overflow: hidden auto;
-  padding: 0 12px 16px;
-  border-right: 1px solid var(--border);
-  background: var(--card);
+  padding: 0 12px 12px;
+  background: var(--sidebar-bg);
+  color: var(--sidebar-fg);
 }
 
 .rail .sidebar { padding-inline: 8px; }
 
-.brand {
-  display: flex;
+.sidebar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 56px; margin-bottom: 8px; }
+.rail .sidebar-head { justify-content: center; }
+
+.brand { display: flex; align-items: center; gap: 8px; color: var(--sidebar-fg); text-decoration: none; }
+.brand-mark { flex: none; border-radius: 50%; background: #fff; }
+.brand-name { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+
+.side-button {
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  height: 48px;
-  margin-bottom: 12px;
-  padding-inline: 4px;
-  color: var(--foreground);
-  text-decoration: none;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--sidebar-muted);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
 }
+.side-button:hover { background: var(--sidebar-active); color: var(--sidebar-fg); }
+.side-button ng-icon { font-size: 16px; }
 
-.rail .brand { justify-content: center; padding-inline: 0; }
-.brand-mark { flex: none; }
-.brand-name { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
-
-.nav-group { display: grid; gap: 4px; }
-.nav-group + .nav-group { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); }
-.group-label { padding-inline: 8px; margin-bottom: 4px; }
+.nav-group { display: grid; gap: 2px; }
+.nav-group + .nav-group { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--sidebar-border); }
+.group-label { padding-inline: 8px; margin-bottom: 4px; color: var(--sidebar-muted); }
 
 .nav-item, .step {
   display: flex;
@@ -47,32 +61,38 @@
   min-height: 36px;
   padding: 4px 8px;
   border-radius: var(--radius);
-  color: var(--muted-foreground);
+  color: var(--sidebar-muted);
   font-size: 13px;
 }
 
 .rail .nav-item, .rail .step { justify-content: center; padding-inline: 0; }
 .nav-item { text-decoration: none; transition: background-color 150ms ease-out, color 150ms ease-out; }
-.nav-item:hover { background: var(--muted); color: var(--foreground); }
-.nav-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+.nav-item:hover { background: var(--sidebar-active); color: var(--sidebar-fg); }
+.nav-item.active { background: var(--sidebar-active); color: var(--sidebar-fg); font-weight: 600; box-shadow: inset 0 0 0 1px var(--sidebar-border); }
 .nav-item ng-icon { font-size: 16px; }
 
-.stepper { list-style: none; display: grid; gap: 4px; margin: 0; padding: 0; }
+.stepper { list-style: none; display: grid; gap: 2px; margin: 0; padding: 0; }
 .step-marker {
   display: grid;
   place-items: center;
   flex: none;
   width: 20px;
   height: 20px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--sidebar-border);
   border-radius: 2px;
   font-size: 11px;
 }
 
-.step.active { color: var(--foreground); font-weight: 600; }
-.step.active .step-marker { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
-.step.done .step-marker { border-color: var(--primary-soft); background: var(--primary-soft); color: var(--primary); }
+.step.active { color: var(--sidebar-fg); font-weight: 600; }
+.step.active .step-marker { border-color: var(--sidebar-fg); background: var(--sidebar-fg); color: var(--sidebar-bg); }
+.step.done .step-marker { border-color: transparent; background: var(--sidebar-active); color: var(--sidebar-fg); }
 .step.done .step-marker ng-icon { font-size: 12px; }
+
+.sidebar-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--sidebar-border); }
+.sidebar-foot { display: flex; align-items: center; gap: 4px; }
+.sidebar-foot .theme-toggle { flex: 1; justify-content: flex-start; }
+.rail .sidebar-foot { flex-direction: column; }
+.rail .sidebar-foot .theme-toggle { justify-content: center; width: 100%; }
 
 .top-bar {
   position: sticky;
@@ -101,7 +121,15 @@
 .breadcrumb ng-icon { font-size: 14px; }
 .breadcrumb [aria-current] { color: var(--foreground); font-weight: 500; }
 
-.sheet-navigation { padding: 0 16px 16px; }
+.sheet-navigation {
+  // The drawer is a light surface: map the sidebar's colours back to the page's.
+  --sidebar-fg: var(--foreground);
+  --sidebar-muted: var(--muted-foreground);
+  --sidebar-active: var(--muted);
+  --sidebar-border: var(--border);
+  --sidebar-bg: var(--card);
+  padding: 0 16px 16px;
+}
 
 .skip-link {
   position: fixed;

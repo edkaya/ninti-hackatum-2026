@@ -54,7 +54,10 @@ button, input, textarea, select { font: inherit; }
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--card);
+  box-shadow: var(--card-shadow);
 }
+
+.eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--brand-accent); }
 
 .native-select {
   height: 36px;
@@ -67,6 +70,48 @@ button, input, textarea, select { font: inherit; }
 }
 
 .native-select:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+// The green page band (cases, personalities): the brand colour at the top of each library page.
+.brand-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-bottom: 24px;
+  padding: 20px 24px;
+  border-radius: var(--radius);
+  background: var(--band-bg);
+  color: var(--band-fg);
+}
+
+.band-text { display: grid; gap: 4px; }
+.brand-band .eyebrow { color: var(--band-eyebrow); }
+.brand-band h1 { font-size: 24px; }
+.band-lead { font-size: 14px; color: var(--band-muted); }
+.band-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.band-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+.band-button:hover:not(:disabled) { background: rgb(255 255 255 / 12%); }
+.band-button:disabled { opacity: 0.5; cursor: default; }
+.band-button.primary { border-color: transparent; background: #ffffff; color: #0f5c4e; }
+.band-button.primary:hover { background: #e6f0ec; }
+
 
 .action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 

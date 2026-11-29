@@ -6,6 +6,7 @@ import { NgIcon } from '@ng-icons/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 import { filter, map } from 'rxjs';
+import { ThemeService } from './core/layout/theme';
 import { viewportMatches } from './core/layout/viewport-matches';
 
 interface RouteInfo {
@@ -24,6 +25,7 @@ interface RouteInfo {
 })
 export class App {
   private readonly router = inject(Router);
+  protected readonly theme = inject(ThemeService);
   protected readonly sections = ['Door note', 'Interview', 'Feedback'];
   protected readonly compact = viewportMatches('(max-width: 800px)');
   /** The student's own choice for the desktop sidebar; kept in memory only. */

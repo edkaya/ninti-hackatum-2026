@@ -57,6 +57,7 @@
     <p [class]="note.kind" [attr.role]="note.kind === 'error' ? 'alert' : 'status'">{{ note.text }}</p>
   }
   <footer>
+    <button hlmBtn variant="outline" type="button" (click)="cancelled.emit()">Cancel</button>
     <button hlmBtn size="lg" type="submit" [disabled]="saving()">
       <ng-icon name="lucidePlus" aria-hidden="true" /> {{ saving() ? 'Saving…' : 'Save personality' }}
     </button>

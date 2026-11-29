@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, output, signal, untracked } from '@angular/core';
 import type { PersonalitySummary, PersonalityTraits, SpeakingStyle } from '@ninti/shared';
 import { NgIcon } from '@ng-icons/core';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -20,6 +20,9 @@ export class PersonalityEditor {
   private readonly personalities = inject(Personalities);
   /** A personality to copy the traits from (set by "Start from this" on a card). */
   readonly seed = input<PersonalitySummary | null>(null);
+  /** Emitted after a successful save, and when the user cancels; the modal closes on both. */
+  readonly saved = output<PersonalitySummary>();
+  readonly cancelled = output<void>();
   protected readonly options = this.personalities.list;
   protected readonly scales = traitScales;
   protected readonly styles = speakingStyleOptions;
@@ -78,7 +81,7 @@ export class PersonalityEditor {
       });
       this.label.set('');
       this.description.set('');
-      this.message.set({ kind: 'saved', text: `${created.label} saved. Pick it on any door note or new case.` });
+      this.saved.emit(created);
     } catch {
       this.message.set({ kind: 'error', text: 'The personality could not be saved. Try again.' });
     } finally {

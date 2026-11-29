@@ -31,12 +31,12 @@ describe('App', () => {
     expect(shell.querySelector('aside nav')?.textContent).toContain('Cases');
     expect(shell.querySelector('aside img')?.getAttribute('src')).toBe('ninti-logo.png');
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
-    expect(toggle.getAttribute('aria-label')).toBe('Hide navigation');
+    expect(toggle.getAttribute('aria-label')).toBe('Collapse navigation');
     toggle.click();
     fixture.detectChanges();
     expect(shell.querySelector('.shell')?.classList).toContain('rail');
     expect(shell.querySelector('aside nav')?.textContent).toContain('Cases');
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
-    expect(toggle.getAttribute('aria-label')).toBe('Show navigation');
+    expect(toggle.getAttribute('aria-label')).toBe('Expand navigation');
   });
 });

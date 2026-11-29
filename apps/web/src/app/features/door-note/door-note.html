@@ -10,19 +10,20 @@
         </div>
         <div class="details">
           <div class="identity">
-            <span class="micro-label">Door note</span>
+            <span class="eyebrow">Door note</span>
             <h1 id="patient-name">{{ note.name }}</h1>
-            <p class="muted">{{ note.sex === 'female' ? 'Female' : 'Male' }} · {{ ageLabel(note.age) }}</p>
+            <ul class="chips" aria-label="Patient">
+              <li>{{ note.sex === 'female' ? 'Female' : 'Male' }}</li>
+              <li>{{ ageLabel(note.age) }}</li>
+              @if (patient.speaker === 'mother') { <li>History from the mother</li> }
+            </ul>
           </div>
           <div class="complaint">
             <span class="micro-label">Reason for visit</span>
             <p class="reason">{{ note.reasonForVisit }}</p>
           </div>
-          @if (patient.speaker === 'mother' || patient.task || patient.timeLimitMinutes) {
+          @if (patient.task || patient.timeLimitMinutes) {
             <dl class="record">
-              @if (patient.speaker === 'mother') {
-                <div class="row"><dt class="micro-label">History from</dt><dd>The patient’s mother</dd></div>
-              }
               @if (patient.task) {
                 <div class="row"><dt class="micro-label">Task</dt><dd>{{ patient.task }}</dd></div>
               }
@@ -41,7 +42,7 @@
               </dl>
             </section>
           }
-          <p class="muted secondary briefing">Take a focused history. The patient only answers what you ask.</p>
+          <p class="briefing"><ng-icon name="lucideLightbulb" aria-hidden="true" /> Take a focused history. The patient only answers what you ask, and opens up with trust.</p>
         </div>
       </article>
 
@@ -76,27 +77,39 @@
       </header>
       @let plan = casePlan();
       @if (plan.status === 'ready') {
-        <ul class="plan-list">
-          @for (fact of plan.plan.facts; track fact.id) {
-            <li class="plan-fact">
-              <div class="fact-head">
-                <span class="micro-label">{{ fact.topic }}</span>
-                <span class="tags">
-                  @if (fact.key) { <span hlmBadge variant="soft">Key</span> }
-                  @if (fact.needsTrust) { <span hlmBadge variant="secondary">Needs trust</span> }
-                  @if (fact.normal) { <span hlmBadge variant="secondary">Normal answer</span> }
-                  @if (!fact.present) { <span hlmBadge variant="secondary">Doesn’t have</span> }
-                  @if (fact.stages.length > 1) { <span hlmBadge variant="secondary">{{ fact.stages.length }} steps</span> }
-                </span>
+        <div class="case-groups">
+          @for (group of planGroups(); track group.id) {
+            <section class="case-group" [attr.aria-label]="group.label">
+              <div class="group-head">
+                <h3>{{ group.label }}</h3>
+                <span class="muted tabular small">{{ group.facts.length }}</span>
               </div>
-              <ol class="stages">
-                @for (stage of fact.stages; track $index) {
-                  <li>“{{ stage }}”</li>
+              <ul class="case-facts">
+                @for (fact of group.facts; track fact.id) {
+                  <li class="case-fact">
+                    <div class="fact-line">
+                      <span class="fact-topic">{{ fact.topic }}</span>
+                      <span class="fact-tags">
+                        @if (fact.key) { <span class="tag key">Key</span> }
+                        @if (fact.needsTrust) { <span class="tag trust">Needs trust</span> }
+                        @if (!fact.present) { <span class="tag neg">Doesn’t have</span> }
+                      </span>
+                    </div>
+                    @if (fact.stages.length > 1) {
+                      <ol class="steps">
+                        @for (stage of fact.stages; track $index) {
+                          <li><span class="step-no tabular">{{ $index + 1 }}</span>“{{ stage }}”</li>
+                        }
+                      </ol>
+                    } @else {
+                      <p class="said">“{{ fact.stages[0] }}”</p>
+                    }
+                  </li>
                 }
-              </ol>
-            </li>
+              </ul>
+            </section>
           }
-        </ul>
+        </div>
         <button hlmBtn variant="ghost" type="button" class="hide-plan" (click)="hidePlan()">Hide the case</button>
       } @else {
         <!-- Placeholder rows only: the real plan is fetched on click, so blur can't be undone in dev tools. -->

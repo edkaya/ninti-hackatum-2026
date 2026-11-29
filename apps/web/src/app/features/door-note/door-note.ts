@@ -4,7 +4,6 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import type { CasePlan, PatientSummary, PersonalityId } from '@ninti/shared';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { HlmBadge } from '@spartan-ng/helm/badge';
 import { NgIcon } from '@ng-icons/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { BehaviorSubject, catchError, combineLatest, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
@@ -14,6 +13,7 @@ import { Personalities } from '../../core/patient/personalities';
 import { patientAgeLabel } from '../../core/patient/patient-age-label';
 import { avatarPortraitUrl } from '../../core/avatar/avatar-presets';
 import { MicrophoneCheck } from './microphone-check/microphone-check';
+import { areaOfCategory, coverageAreas } from '../../core/attempt/coverage-areas';
 
 type DoorNoteState =
   | { status: 'loading' | 'unavailable' }
@@ -21,7 +21,7 @@ type DoorNoteState =
 
 @Component({
   selector: 'app-door-note',
-  imports: [HlmBadge, HlmButton, MicrophoneCheck, NgIcon, RouterLink],
+  imports: [HlmButton, MicrophoneCheck, NgIcon, RouterLink],
   templateUrl: './door-note.html',
   styleUrl: './door-note.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -74,6 +74,21 @@ export class DoorNote {
   protected readonly casePlan = linkedSignal<PatientSummary | null, { status: 'hidden' | 'loading' | 'error' } | { status: 'ready'; plan: CasePlan }>({
     source: () => this.ready(),
     computation: () => ({ status: 'hidden' }),
+  });
+
+  /** The case by history area, in interview order; everyday normal answers last. Key facts first in each group. */
+  protected readonly planGroups = computed(() => {
+    const plan = this.casePlan();
+    if (plan.status !== 'ready') return [];
+    const facts = plan.plan.facts;
+    const byKey = (a: { key: boolean }, b: { key: boolean }) => Number(b.key) - Number(a.key);
+    const groups = coverageAreas.map((area) => ({
+      id: area.id as string,
+      label: area.label,
+      facts: facts.filter((fact) => !fact.normal && areaOfCategory[fact.category] === area.id).sort(byKey),
+    }));
+    groups.push({ id: 'normal', label: 'Everyday answers', facts: facts.filter((fact) => fact.normal) });
+    return groups.filter((group) => group.facts.length);
   });
 
   protected async revealPlan(caseId: string): Promise<void> {

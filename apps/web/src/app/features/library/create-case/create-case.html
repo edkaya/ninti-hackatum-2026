@@ -1,81 +1,94 @@
 <dialog #editor (cancel)="preventClose($event)" aria-labelledby="create-case-title">
   <form [formGroup]="form" (ngSubmit)="submit(editor)">
-    <header>
-      <h2 id="create-case-title">Build a patient</h2>
+    <header class="dialog-head">
+      <div>
+        <h2 id="create-case-title">Build a patient</h2>
+        <p class="muted small">A planner turns this overview into an interview: what the patient says when, and how much each question reveals.</p>
+      </div>
     </header>
 
-    <fieldset class="fields" [disabled]="saving()">
-      <label
-        >Patient name <input hlmInput formControlName="name" maxlength="100" required autofocus
-      /></label>
-      <label
-        >Age in years
-        <input hlmInput type="number" formControlName="age" min="0" max="120" step="1" required
-      /></label>
-      <label>
-        Sex
-        <select formControlName="sex" required>
-          <option value="" disabled>Select sex</option>
-          <option value="female">Female</option>
-          <option value="male">Male</option>
-        </select>
-      </label>
-      <label>
-        Default personality
-        <select formControlName="personalityId">
-          @for (option of personalities(); track option.id) {
-            <option [value]="option.id">{{ option.label }}{{ option.builtIn ? '' : ' (custom)' }}</option>
-          }
-        </select>
-      </label>
-      <label>
-        Avatar preset
-        <select formControlName="avatar" required>
-          <option value="" disabled>Select an avatar</option>
-          @for (name of avatars; track name) {
-            <option [value]="name">{{ name }}</option>
-          }
-        </select>
-      </label>
-      <label class="wide">
-        Reason for visit
-        <input
-          hlmInput
-          formControlName="reasonForVisit"
-          maxlength="150"
-          placeholder="I’ve had a cough for a week."
-          required
-        />
-      </label>
-      <label class="wide">
-        Underlying cause or diagnosis
-        <textarea hlmTextarea formControlName="diagnosis" rows="2" maxlength="1000" required></textarea>
-        <small>Kept in the case record and hidden from the consultation.</small>
-      </label>
+    <fieldset class="body" [disabled]="saving()">
+      <div class="column">
+        <section class="group" aria-labelledby="patient-title">
+          <h3 id="patient-title" class="micro-label">Patient</h3>
+          <label>Name <input hlmInput formControlName="name" maxlength="100" required autofocus /></label>
+          <div class="pair">
+            <label>Age (years) <input hlmInput type="number" formControlName="age" min="0" max="120" step="1" required /></label>
+            <label>
+              Sex
+              <select formControlName="sex" required>
+                <option value="" disabled>Select</option>
+                <option value="female">Female</option>
+                <option value="male">Male</option>
+              </select>
+            </label>
+          </div>
+          <div class="pair">
+            <label>
+              Avatar
+              <select formControlName="avatar" required>
+                <option value="" disabled>Select</option>
+                @for (name of avatars; track name) {
+                  <option [value]="name">{{ name }}</option>
+                }
+              </select>
+            </label>
+            <label>
+              Personality
+              <select formControlName="personalityId">
+                @for (option of personalities(); track option.id) {
+                  <option [value]="option.id">{{ option.label }}{{ option.builtIn ? '' : ' (custom)' }}</option>
+                }
+              </select>
+            </label>
+          </div>
+        </section>
 
-      <section class="wide history" formGroupName="history" aria-labelledby="history-title">
-        <h3 id="history-title">What the patient knows</h3>
-        <p class="hint">
-          Write an overview in plain sentences. A planner turns it into an interview: what the patient says when, how
-          much each question reveals, and safe everyday answers. Only the presenting complaint is required.
-        </p>
-        @for (field of historyFields; track field.key) {
-          <label [class.required]="field.required">
-            {{ field.label }}
-            <textarea hlmTextarea [formControlName]="field.key" rows="2" maxlength="2000" [placeholder]="field.placeholder"
-                      [required]="!!field.required"></textarea>
+        <section class="group" aria-labelledby="case-title">
+          <h3 id="case-title" class="micro-label">Case</h3>
+          <label>Reason for visit <input hlmInput formControlName="reasonForVisit" maxlength="150" placeholder="Cough for a week" required /></label>
+          <label>
+            Diagnosis
+            <textarea hlmTextarea formControlName="diagnosis" rows="2" maxlength="1000" required></textarea>
+            <small class="muted">Hidden from the student; keeps hints out of the patient’s words.</small>
           </label>
+        </section>
+      </div>
+
+      <section class="group history" formGroupName="history" aria-labelledby="history-title">
+        <div class="history-head">
+          <h3 id="history-title" class="micro-label">What the patient knows</h3>
+          <div class="tabs" role="tablist" aria-label="History sections">
+            @for (group of historyGroups; track group.id) {
+              <button type="button" role="tab" class="tab" [class.active]="tab() === group.id" [attr.aria-selected]="tab() === group.id"
+                      (click)="tab.set(group.id)">
+                {{ group.label }} <span class="tabular count">{{ filled(group.keys) }}/{{ group.keys.length }}</span>
+              </button>
+            }
+          </div>
+        </div>
+        @for (group of historyGroups; track group.id) {
+          @if (tab() === group.id) {
+            <div class="tab-panel" role="tabpanel">
+              @for (field of fieldsOf(group.keys); track field.key) {
+                <label>
+                  {{ field.label }}
+                  <textarea hlmTextarea [formControlName]="field.key" rows="3" maxlength="2000" [placeholder]="field.placeholder"
+                            [required]="!!field.required"></textarea>
+                </label>
+              }
+            </div>
+          }
         }
       </section>
     </fieldset>
 
-    @if (saving()) {
-      <p class="hint" role="status">Planning what the patient says and when. This takes about 40 seconds.</p>
-    }
-    @if (error(); as message) {
-      <p class="error" role="alert">{{ message }}</p>
-    }
     <footer>
+      @if (saving()) {
+        <p class="muted small status" role="status">Planning what the patient says and when. This takes about 40 seconds.</p>
+      } @else if (error(); as message) {
+        <p class="error status" role="alert">{{ message }}</p>
+      }
       <button hlmBtn type="button" variant="outline" [disabled]="saving()" (click)="editor.close()">Cancel</button>
       <button hlmBtn type="submit" [disabled]="saving()">
         {{ saving() ? 'Building the interview…' : 'Save case' }}

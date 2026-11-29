@@ -1,4 +1,4 @@
-import type { CoverageAreaId, CoverageState, StudentSignal } from '@ninti/shared';
+import type { CoverageAreaId, CoverageState, FactCategory, StudentSignal } from '@ninti/shared';
 
 /** The history areas the interview panel and the review show, in interview order. */
 export const coverageAreas: { id: CoverageAreaId; label: string; prompt: string }[] = [
@@ -11,6 +11,12 @@ export const coverageAreas: { id: CoverageAreaId; label: string; prompt: string 
   { id: 'family', label: 'Family history', prompt: 'Does anything run in your family?' },
   { id: 'worries', label: 'Worries & wishes', prompt: 'What do you think is going on? What worries you most?' },
 ];
+
+/** Same mapping as the server's coverage: which history area a fact's category belongs to. */
+export const areaOfCategory: Record<FactCategory, CoverageAreaId> = {
+  opening: 'complaint', hpi: 'symptoms', ros: 'other', pmh: 'history', medication: 'medication',
+  allergy: 'medication', social: 'lifestyle', family: 'family', ice: 'worries',
+};
 
 export const noCoverage: Record<CoverageAreaId, CoverageState> = {
   complaint: 'notYet', symptoms: 'notYet', other: 'notYet', history: 'notYet',

@@ -14,28 +14,43 @@
   --font-mono: var(--font-sans);
   --radius: 4px;
 
-  --background: #f6f4ef;
-  --foreground: #1b2421;
+  /* Ninti palette: green identity, warm grey page, navy ink, amber accent. */
+  --background: #efefef;
+  --foreground: #1f2041;
   --card: #ffffff;
-  --card-foreground: #1b2421;
+  --card-foreground: #1f2041;
   --popover: #ffffff;
-  --popover-foreground: #1b2421;
+  --popover-foreground: #1f2041;
   --primary: #0f5c4e;
   --primary-foreground: #ffffff;
-  --primary-soft: #dcefea;
-  --secondary: #efece5;
-  --secondary-foreground: #1b2421;
-  --muted: #efece5;
-  --muted-foreground: #5e6a65;
-  --accent: #efece5;
-  --accent-foreground: #1b2421;
+  --primary-soft: #dcebe6;
+  --secondary: #e6e6ea;
+  --secondary-foreground: #1f2041;
+  --muted: #e6e6ea;
+  --muted-foreground: #55566e;
+  --accent: #e6e6ea;
+  --accent-foreground: #1f2041;
+  --brand-accent: #944d00;
+  --brand-accent-soft: #f6e7d8;
   --accent-warn: #d9622b;
   --success: #2f8f5b;
   --warning: #c98a12;
   --destructive: #c2413a;
-  --border: #e3ded4;
-  --input: #e3ded4;
+  --border: #d9d9df;
+  --input: #cfcfd8;
   --ring: #0f5c4e;
+  --card-shadow: 0 1px 2px rgb(31 32 65 / 6%);
+
+  /* Brand surfaces stay deep green in both themes. */
+  --band-bg: #0f5c4e;
+  --band-fg: #ffffff;
+  --band-muted: rgb(255 255 255 / 80%);
+  --band-eyebrow: #f3c79a;
+  --sidebar-bg: #0b4a3f;
+  --sidebar-fg: #e6f0ec;
+  --sidebar-muted: #9fc9bc;
+  --sidebar-active: rgb(255 255 255 / 12%);
+  --sidebar-border: rgb(255 255 255 / 10%);
 
   /* Dark interview stage, used only inside focus mode. */
   --stage-bg: #0f1a17;
@@ -45,10 +60,43 @@
   --stage-accent: #3fc7a6;
 }
 
+/* Dark mode: green-tinted charcoal neutrals, so the brand green sits in its own family (navy beside green clashed). */
+:root.dark {
+  color-scheme: dark;
+  --background: #0f1513;
+  --foreground: #e8efec;
+  --card: #161e1b;
+  --card-foreground: #e8efec;
+  --popover: #1b2420;
+  --popover-foreground: #e8efec;
+  --primary: #5fc7ac;
+  --primary-foreground: #0b2a24;
+  --primary-soft: #1a3a33;
+  --secondary: #1e2925;
+  --secondary-foreground: #e8efec;
+  --muted: #1e2925;
+  --muted-foreground: #9aaca5;
+  --accent: #1e2925;
+  --accent-foreground: #e8efec;
+  --brand-accent: #d9a066;
+  --brand-accent-soft: #2b241c;
+  --border: #26322d;
+  --input: #2f3d37;
+  --ring: #5fc7ac;
+  --card-shadow: none;
+  --band-bg: #0f4a40;
+  --sidebar-bg: #0b2a24;
+  --sidebar-fg: #e6f0ec;
+  --sidebar-muted: #93b8ad;
+  --sidebar-active: rgb(255 255 255 / 10%);
+  --sidebar-border: rgb(255 255 255 / 8%);
+}
+
 /* Sharp corners everywhere: every Spartan radius step resolves to 4px. */
 @theme inline {
   --color-primary-soft: var(--primary-soft);
   --color-accent-warn: var(--accent-warn);
+  --color-brand-accent: var(--brand-accent);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-stage-bg: var(--stage-bg);
